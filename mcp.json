@@ -5,7 +5,7 @@
       "type": "stdio",
       "command": "python3",
       "args": [
-        "${CODEBUDDY_PLUGIN_ROOT}/mcp/server.py"
+        "${PLUGIN_ROOT}/mcp/server.py"
       ]
     }
   }
