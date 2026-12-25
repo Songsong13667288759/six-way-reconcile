@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "six-way-reconcile",
-  "version": "8.0.0",
+  "version": "8.1.0",
   "description": "跨行业财务级六相符对账引擎与离线网络安全体检：账号/实体/资产/清单/口径/权属六维互证，XLSX 原生读取，声明式勾稽规则，证据门控，审计链校验，看板与只读 MCP 服务；全本地运行，零网络、零凭据、零遥测。",
   "license": "MIT",
   "author": {
@@ -41,37 +41,69 @@
     "pii-scan",
     "secret-scan",
     "多厂家发行",
-    "vendor-editions"
+    "vendor-editions",
+    "cross-industry",
+    "multi-industry",
+    "data-sync",
+    "mcp-server",
+    "observability",
+    "context-compression",
+    "context-dashboard",
+    "sidebar-workbench",
+    "context-inspector",
+    "incremental-context",
+    "capability-catalog",
+    "offline-workbench",
+    "context-fold",
+    "reversible-compression",
+    "context-trend",
+    "command-palette",
+    "market-feed",
+    "composite-key",
+    "evidence-gated",
+    "声明式勾稽",
+    "amount-reconcile",
+    "date-limit",
+    "xlsx",
+    "redact",
+    "sample-mode",
+    "行业打分识别",
+    "industry-scoring",
+    "data-redaction",
+    "security-baseline",
+    "data-leakage",
+    "隐私合规",
+    "multi-vendor",
+    "claude-plugin",
+    "gemini-extension",
+    "mcp-distribution",
+    "T0数据洞察",
+    "数据洞察",
+    "data-insight",
+    "context-insight",
+    "panoramic-insight"
   ],
   "homepage": "https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK",
   "extensions": {
     "ai.workbuddy": {
       "schemaVersion": "1.0.0",
       "display": {
-        "displayName": {
-          "zh": "AllWays Reconcile Board",
-          "en": "AllWays Reconcile Board"
-        },
-        "description": {
-          "zh": "跨行业财务级六相符对账引擎（国内版）：一键核对六维并对比基线漂移；复合主键与证据门控（缺证据只 WARN，不伪造 PASS）、总索引反向核对、XLSX 读取、声明式勾稽规则（金额/数量×单价/日期时限）、--redact 脱敏与 --sample 样例标识；内置上下文账本、可逆分层折叠（原文可校验还原/嵌套再折叠/跨摘要检索）、上下文透视与历史趋势、离线侧栏工作台 2.0（折叠面板与命令面板）、能力目录 2.0（分面/推荐/市场 feed）；行业配置适配 360 行，音乐/音频已验证，9 行业固件实测 tested。全本地运行，零网络、零凭据、零遥测。v8.0.0 新增离线网络安全与数据泄露体检（零网络导入/零动态执行/子进程白名单基线；私钥·令牌·口令·身份证·银行卡·手机号·邮箱掩码扫描；风险分级与合规对照建议；--security-report 与 MCP security_audit），并附 16 家厂商应用市场发行级适配包；体检为工程清单，不构成渗透测试、法律意见或合规认证。",
-          "en": "Cross-industry reconciliation engine (Domestic CN edition) with an offline network & data security audit and 16 vendor distribution packages. Local-only, zero network, zero credentials, zero telemetry."
-        }
-      },
-      "connectors": [
-        {
-          "id": "six-way-reconcile.reconcile",
-          "name": "reconcile",
-          "displayName": {
-            "zh": "六相符核对引擎（本地只读）",
-            "en": "Six-way reconciliation engine (local, read-only on source)"
-          },
-          "description": {
-            "zh": "本地 MCP stdio 服务（十工具）：六相符核对、看板渲染、审计链校验、行业配置列表、上下文账本、可逆上下文折叠、上下文透视与趋势、离线侧栏工作台、能力目录（含分面/推荐/feed）、网络安全与数据泄露体检（security_audit）；无网络、无凭据、无遥测。",
-            "en": "Local MCP stdio server (ten tools): six-way check, dashboard render, audit-chain verification, industry profiles, context ledger, reversible context fold, context inspector with trend, offline workbench, capability catalog (facets/recommend/feed) and security audit (security_audit). No network, no credentials, no telemetry."
-          },
-          "provider": "six-way-reconcile"
-        }
-      ]
+        "name": "T0数据洞察",
+        "name_zh": "T0数据洞察",
+        "name_en": "T0 Data Insight",
+        "description_zh": "跨行业六相符对账 + 上下文账本 + 离线网络安全体检的一体化数据洞察工作台：六维互证、证据门控、审计链校验、可逆上下文折叠、安全风险体检与全景洞察看板；全本地运行，零网络、零凭据、零遥测。",
+        "description_en": "Unified data-insight workbench for cross-industry six-way reconciliation, the context ledger and an offline network-security audit: six-dimension cross-verification, evidence gating, audit-chain verification, reversible context folding, security risk checks and a panoramic insight dashboard. Fully local: zero network, zero credentials, zero telemetry.",
+        "examples_zh": [
+          "对这组台账做六相符对账并生成全景洞察看板",
+          "检查工作区里的密钥与个人信息泄露风险",
+          "做上下文构成透视并查看审计链是否被篡改"
+        ],
+        "examples_en": [
+          "Run a six-way reconciliation on these ledgers and render the panoramic insight board",
+          "Check the workspace for leaked secrets and personal data",
+          "Inspect context composition and verify the audit chain"
+        ]
+      }
     }
   }
 }
