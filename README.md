@@ -1,5 +1,7 @@
 # AllWays Reconcile Board · 国内版
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
+
 **English**: [README_EN.md](README_EN.md) · **Website**: https://songsong13667288759.github.io/six-way-reconcile/ · **Latest release**: [v8.1.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.1.0)
 
 > 海外安装：Claude Code `/plugin marketplace add Songsong13667288759/six-way-reconcile`；Gemini CLI `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile`；通用 MCP 见 [README_EN.md](README_EN.md)。

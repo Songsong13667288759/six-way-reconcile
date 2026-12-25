@@ -1,5 +1,7 @@
 # AllWays Reconcile Board · T0 Data Insight
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
+
 **Offline, audit-grade six-way reconciliation for any industry — packaged as a Claude Code plugin, a Gemini CLI extension, a WorkBuddy / CodeBuddy plugin and a plain MCP stdio server.**
 
 [中文 README](README.md) · [Release v8.1.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.1.0) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
