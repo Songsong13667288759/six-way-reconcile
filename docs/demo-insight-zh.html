@@ -278,8 +278,20 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
 .t0-kv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t0-kv b{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);font-weight:640;font-variant-numeric:tabular-nums;white-space:nowrap}
 .t0-note{margin-top:10px;font-size:11px;color:var(--faint);line-height:1.5}
+.t0-groups{display:grid;gap:7px}
+.t0-grp{padding:8px 9px;border-radius:9px;background:var(--card);border:1px solid var(--border);min-width:0}
+.t0-grp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-width:0}
+.t0-grp-name{font-size:11.5px;font-weight:680;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t0-grp-stat{font-size:9.5px;font-weight:520;color:var(--faint);letter-spacing:.03em;margin-left:6px}
+.t0-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.t0-slot{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:9.5px;color:var(--muted);
+  padding:3px 6px;border-radius:6px;background:var(--card-2);border:1px solid var(--border);min-width:0}
+.t0-slot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.t0-slot b{font-family:var(--mono);font-size:8.5px;letter-spacing:.03em;flex:0 0 auto}
+.t0-slot.pass b{color:var(--ok)}.t0-slot.warn b{color:var(--warn)}.t0-slot.fail b{color:var(--bad)}
+.t0-sub{margin:9px 0 3px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:680}
 @media (max-width:1020px){.t0-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:720px){.t0-grid,.t0-split{grid-template-columns:1fr}}
+@media (max-width:720px){.t0-grid,.t0-split{grid-template-columns:1fr}.t0-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ---------- footer ---------- */
 .foot{position:relative;z-index:1;text-align:center;padding:22px 20px 40px;color:var(--faint);font-size:10.5px;letter-spacing:.03em}
@@ -326,7 +338,7 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
         </nav>
         <div class="top-right">
           <span class="chip live"><i></i><span>离线运行 · 零遥测</span></span>
-          <span class="chip mono">v8.3.0</span>
+          <span class="chip mono">v8.4.0</span>
           <button id="themeBtn" class="icon-btn" type="button" aria-pressed="false"
             data-title-dark="切换到浅色主题" data-title-light="切换到深色主题" title="切换到浅色主题">
             <svg class="ico ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></svg><svg class="ico ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
@@ -344,8 +356,8 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
       </div>
       <div class="page-meta">
         <span class="chip">金融与支付 · tested</span>
-        <span class="chip mono">生成于 2026-12-25 23:28:59</span>
-        <span class="chip mono">0.021s</span>
+        <span class="chip mono">生成于 2026-12-25 23:52:35</span>
+        <span class="chip mono">0.022s</span>
       </div>
     </div>
 
@@ -458,7 +470,7 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
             <span><i class="dot bad"></i>不符</span>
           </div>
         </div>
-        <div class="chart-wrap"><svg class="trend-svg" viewBox="0 0 760 252" role="img" aria-label="通过趋势（最近 30 次）"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399" stop-opacity=".30"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></linearGradient></defs><line x1="44" y1="218.0" x2="746" y2="218.0" stroke="var(--grid)" stroke-width="1"/><text x="34" y="221.5" text-anchor="end" class="ax">0</text><line x1="44" y1="167.5" x2="746" y2="167.5" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="171.0" text-anchor="end" class="ax">2</text><line x1="44" y1="117.0" x2="746" y2="117.0" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="120.5" text-anchor="end" class="ax">4</text><line x1="44" y1="66.5" x2="746" y2="66.5" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="70.0" text-anchor="end" class="ax">6</text><line x1="44" y1="16.0" x2="746" y2="16.0" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="19.5" text-anchor="end" class="ax">8</text><text x="44.0" y="243" text-anchor="middle" class="ax">#1</text><text x="746.0" y="243" text-anchor="middle" class="ax">#3</text><path d="M 44.0 218.0 L 44.0 66.5 L 395.0 66.5 L 746.0 66.5 L 746.0 218.0 Z" fill="url(#gArea)"/><polyline points="44.0,66.5 395.0,66.5 746.0,66.5" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="44.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2"><title>2026-12-25 23:28 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="395.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2"><title>2026-12-25 23:28 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="746.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2"><title>2026-12-25 23:29 · pass 6 · warn 0 · fail 0 · risk -</title></circle></svg></div>
+        <div class="chart-wrap"><svg class="trend-svg" viewBox="0 0 760 252" role="img" aria-label="通过趋势（最近 30 次）"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399" stop-opacity=".30"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></linearGradient></defs><line x1="44" y1="218.0" x2="746" y2="218.0" stroke="var(--grid)" stroke-width="1"/><text x="34" y="221.5" text-anchor="end" class="ax">0</text><line x1="44" y1="167.5" x2="746" y2="167.5" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="171.0" text-anchor="end" class="ax">2</text><line x1="44" y1="117.0" x2="746" y2="117.0" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="120.5" text-anchor="end" class="ax">4</text><line x1="44" y1="66.5" x2="746" y2="66.5" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="70.0" text-anchor="end" class="ax">6</text><line x1="44" y1="16.0" x2="746" y2="16.0" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="19.5" text-anchor="end" class="ax">8</text><text x="44.0" y="243" text-anchor="middle" class="ax">#1</text><text x="746.0" y="243" text-anchor="middle" class="ax">#3</text><path d="M 44.0 218.0 L 44.0 66.5 L 395.0 66.5 L 746.0 66.5 L 746.0 218.0 Z" fill="url(#gArea)"/><polyline points="44.0,66.5 395.0,66.5 746.0,66.5" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="44.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2"><title>2026-12-25 23:52 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="395.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2"><title>2026-12-25 23:52 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="746.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2"><title>2026-12-25 23:52 · pass 6 · warn 0 · fail 0 · risk -</title></circle></svg></div>
       </article>
       <article class="card">
         <div class="card-head">
@@ -497,7 +509,7 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
         <div class="tiles">
           <div class="tile"><span>疑似敏感发现</span><b class="ok-txt">0</b></div>
           <div class="tile"><span>扫描文件</span><b>13</b></div>
-          <div class="tile"><span>扫描字节</span><b>22516</b></div>
+          <div class="tile"><span>扫描字节</span><b>22518</b></div>
           <div class="tile"><span>源码文件</span><b>15</b></div>
         </div>
         <div class="chips"><span class="chip"><span class="k">源码体检</span><span class="v">true</span></span><span class="chip"><span class="k">网络导入</span><span class="v">0</span></span><span class="chip"><span class="k">动态调用</span><span class="v">0</span></span><span class="chip"><span class="k">凭据字面量</span><span class="v">0</span></span><span class="chip"><span class="k">敏感文件</span><span class="v">0</span></span><span class="chip"><span class="k">子进程</span><span class="v">3</span></span><span class="chip"><span class="k">白名单外</span><span class="v">0</span></span></div>
@@ -524,12 +536,12 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
         <span class="t0-arrow">→</span><span>T0结</span><b>619.50</b>
         <span class="t0-arrow">→</span><span>未结</span><b>0.00</b>
       </div>
-      <div class="t0-grid" style="margin-top:12px"><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">事件账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账账相符·总账</div><div class="t0-led-tie">输入行 = 入账一次 + 幂等重复 + 拒绝</div><div class="t0-led-foot"><span>账行 8</span></div></div><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">清分账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账账相符·明细</div><div class="t0-led-tie">事件账入账净额 = 清分净额（T0 清分批次）</div><div class="t0-led-foot"><span>账行 8</span></div></div><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">结算账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账款相符</div><div class="t0-led-tie">清分净额 = T0 结算到账（未结 / 超结逐户列明）</div><div class="t0-led-foot"><span>账行 2</span></div></div><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">头寸账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账实相符</div><div class="t0-led-tie">期初 + 清分净额 = 期末 = 实有余额</div><div class="t0-led-foot"><span>账行 2</span></div></div><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">凭证账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账据相符</div><div class="t0-led-tie">结算逐笔凭证链完整，凭证合计 = 结算合计</div><div class="t0-led-foot"><span>账行 3</span></div></div><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">差异账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账表相符</div><div class="t0-led-tie">未解释差异 = 0，或 100% 有凭证解释</div><div class="t0-led-foot"><span>账行 0</span></div></div></div>
+      <div class="t0-grid" style="margin-top:12px"><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">Token 消耗账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账账相符·总账</div><div class="t0-led-tie">调用行 = 入账一次 + 幂等重放 + 拒绝</div><div class="t0-led-foot"><span>账行 8</span></div></div><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">Token 清分账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账账相符·明细</div><div class="t0-led-tie">Token 消耗净额 = 清分明细净额（T0 清分批次）</div><div class="t0-led-foot"><span>账行 8</span></div></div><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">费用结算账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账款相符</div><div class="t0-led-tie">清分净额 = 费用结算到账（未结 / 超结逐项列明）</div><div class="t0-led-foot"><span>账行 2</span></div></div><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">配额头寸账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账实相符</div><div class="t0-led-tie">期初配额 + 清分净额 = 期末配额 = 实有余额</div><div class="t0-led-foot"><span>账行 2</span></div></div><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">调用凭证账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账据相符</div><div class="t0-led-tie">结算逐笔调用凭证链完整，凭证合计 = 结算合计</div><div class="t0-led-foot"><span>账行 3</span></div></div><div class="t0-led pass"><div class="t0-led-top"><span class="t0-led-name">未归属差异账</span><span class="pill pass">PASS</span></div><div class="t0-led-bank">账表相符</div><div class="t0-led-tie">未解释差异 / 未归属 = 0，或 100% 有凭证解释</div><div class="t0-led-foot"><span>账行 0</span></div></div></div>
       <div class="t0-split">
-        <div class="t0-panel"><h4>其他数据账本相符（内外账）</h4><div class="t0-kv"><span>订单 ↔ 收款</span><b class="ok-txt">PASS · 3/3</b></div></div>
-        <div class="t0-panel"><h4>清分与结算摘要</h4><div class="t0-kv"><span>输入行 → 入账一次</span><b>9 → 8</b></div><div class="t0-kv"><span>幂等重复已拦截</span><b>1</b></div><div class="t0-kv"><span>当日冲正笔数</span><b>1</b></div><div class="t0-kv"><span>已结 / 清分净额</span><b>619.50 / 619.50</b></div><div class="t0-kv"><span>凭证 · 哈希链</span><b>3 · OK</b></div></div>
+        <div class="t0-panel"><h4>其他数据六本账相符 · 四组六本账（内外账）</h4><div class="t0-groups"><div class="t0-grp"><div class="t0-grp-head"><span class="t0-grp-name">Token 构成六本账<span class="t0-grp-stat">Token 统计</span></span><span class="pill pass">PASS 6/6</span></div><div class="t0-slots"><div class="t0-slot pass"><span>输入账</span><b>PASS</b></div><div class="t0-slot pass"><span>输出账</span><b>PASS</b></div><div class="t0-slot pass"><span>工具账</span><b>PASS</b></div><div class="t0-slot pass"><span>缓存命中账</span><b>PASS</b></div><div class="t0-slot pass"><span>缓存写入账</span><b>PASS</b></div><div class="t0-slot pass"><span>未归属账</span><b>PASS</b></div></div></div><div class="t0-grp"><div class="t0-grp-head"><span class="t0-grp-name">耗时六本账<span class="t0-grp-stat">耗时统计</span></span><span class="pill pass">PASS 6/6</span></div><div class="t0-slots"><div class="t0-slot pass"><span>模型等待账</span><b>PASS</b></div><div class="t0-slot pass"><span>模型思考账</span><b>PASS</b></div><div class="t0-slot pass"><span>模型回复账</span><b>PASS</b></div><div class="t0-slot pass"><span>工具参数账</span><b>PASS</b></div><div class="t0-slot pass"><span>工具执行账</span><b>PASS</b></div><div class="t0-slot pass"><span>其他开销账</span><b>PASS</b></div></div></div><div class="t0-grp"><div class="t0-grp-head"><span class="t0-grp-name">调用六本账<span class="t0-grp-stat">调用统计</span></span><span class="pill pass">PASS 6/6</span></div><div class="t0-slots"><div class="t0-slot pass"><span>全部会话账</span><b>PASS</b></div><div class="t0-slot pass"><span>轮次账</span><b>PASS</b></div><div class="t0-slot pass"><span>模型调用账</span><b>PASS</b></div><div class="t0-slot pass"><span>工具调用账</span><b>PASS</b></div><div class="t0-slot pass"><span>技能加载账</span><b>PASS</b></div><div class="t0-slot pass"><span>命令执行账</span><b>PASS</b></div></div></div><div class="t0-grp"><div class="t0-grp-head"><span class="t0-grp-name">费用六本账<span class="t0-grp-stat">费用统计</span></span><span class="pill pass">PASS 6/6</span></div><div class="t0-slots"><div class="t0-slot pass"><span>输入费用账</span><b>PASS</b></div><div class="t0-slot pass"><span>输出费用账</span><b>PASS</b></div><div class="t0-slot pass"><span>缓存读费用账</span><b>PASS</b></div><div class="t0-slot pass"><span>缓存写费用账</span><b>PASS</b></div><div class="t0-slot pass"><span>工具费用账</span><b>PASS</b></div><div class="t0-slot pass"><span>费用差异账</span><b>PASS</b></div></div></div></div><div class="t0-sub">其他对账规则</div><div class="t0-kv"><span>订单 ↔ 收款</span><b class="ok-txt">PASS · 3/3</b></div><div class="t0-note" style="margin-top:7px">组内规则 24 条随组卡片展示</div></div>
+        <div class="t0-panel"><h4>清分与结算摘要</h4><div class="t0-kv"><span>输入行 → 入账一次</span><b>9 → 8</b></div><div class="t0-kv"><span>幂等重复已拦截</span><b>1</b></div><div class="t0-kv"><span>当日冲正笔数</span><b>1</b></div><div class="t0-kv"><span>已结 / 清分净额</span><b>619.50 / 619.50</b></div><div class="t0-kv"><span>凭证 · 哈希链</span><b>3 · OK</b></div><div class="t0-kv"><span>其他四组六本账（槽位）</span><b>4/4 PASS</b></div></div>
       </div>
-      <div class="t0-note">银行「日清月结六相符」→ T0 升级：T0清（幂等清分）· T0结（当日结算 + 凭证链）· 六本数据洞察账本 · 其他数据账本相符；本地留痕，不移动资金。</div>
+      <div class="t0-note">命名：大模型 / Token 统计口径（Token 消耗账 · Token 清分账 · 费用结算账 · 配额头寸账 · 调用凭证账 · 未归属差异账）+ 四组六本账（Token 构成 / 耗时 / 调用 / 费用）；银行「日清月结六相符」→ T0清（幂等清分）· T0结（当日结算 + 凭证链）· 其他数据账本相符；本地留痕，不移动资金。</div>
     </section>
 
     <section class="card" id="actions">
@@ -541,7 +553,7 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
     </section>
 </main>
 
-    <footer class="foot">T0数据洞察 · 由 render_insight.py 离线生成 · 本地数据 · 零网络 · 零凭据 · 零遥测<span class="sep">·</span>v8.3.0<span class="sep">·</span>生成于 2026-12-25 23:28:59</footer>
+    <footer class="foot">T0数据洞察 · 由 render_insight.py 离线生成 · 本地数据 · 零网络 · 零凭据 · 零遥测<span class="sep">·</span>v8.4.0<span class="sep">·</span>生成于 2026-12-25 23:52:35</footer>
 <script>
 (function(){
   var root=document.documentElement, btn=document.getElementById('themeBtn');

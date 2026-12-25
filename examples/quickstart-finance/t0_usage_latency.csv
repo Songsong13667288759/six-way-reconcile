@@ -1,0 +1,5 @@
+﻿request_id,model_wait_ms,thinking_ms,output_ms,tool_args_ms,tool_exec_ms,other_ms
+R1,820,2400,640,310,120,15
+R2,260,410,180,90,0,4
+R3,610,1500,420,220,80,9
+R4,140,260,90,0,0,2

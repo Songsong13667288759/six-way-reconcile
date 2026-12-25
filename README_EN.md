@@ -2,7 +2,7 @@
 
 **Offline, audit-grade six-way reconciliation for any industry — packaged as a Claude Code plugin, a Gemini CLI extension, a WorkBuddy / CodeBuddy plugin and a plain MCP stdio server.**
 
-[中文 README](README.md) · [Release v8.3.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.3.0) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
+[中文 README](README.md) · [Release v8.4.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.4.0) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
 
 > One local capability, zero network, zero credentials, zero telemetry. Everything runs on Python 3 standard library.
 
@@ -19,11 +19,29 @@ Reproduce locally on the bundled fixture (`examples/quickstart-finance/`):
 
 ```bash
 python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en
-# SIX-CHECK v8.3.0 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
+# SIX-CHECK v8.4.0 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
 python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html
 ```
 
 The fixture ships with its six-dimension evidence (realtime snapshot, entity index, synced assets with magic headers, layered inventory, full manifest, ownership document), a 2-event SHA-256 audit chain, both English boards and four fault-injection expectations — see [`examples/README.md`](examples/README.md).
+
+---
+
+## What v8.4.0 adds — LLM / Token statistics naming + four six-ledger groups
+
+**Naming upgrade**: every T0 ledger display name follows mainstream LLM-vendor Token statistics (OpenAI, Anthropic, Gemini, DeepSeek usage fields) and the DSH-ecosystem stats panels (Billion Context, DSH context, Better Sidebar, DSH market: Token stats, Latency stats, Invocation stats, Cost stats). Legacy keys remain aliases and output file names do not change.
+
+| Upgrade | Before → After | Detail |
+|---|---|---|
+| **Six T0 data-insight ledgers** | 事件账 → **Token 消耗账** `token_consumption` · 清分账 → **Token 清分账** `token_breakdown` · 结算账 → **费用结算账** `cost_settlement` · 头寸账 → **配额头寸账** `quota_position` · 凭证账 → **调用凭证账** `call_voucher` · 差异账 → **未归属差异账** `unattributed_variance` | `ledgers[]` gains `alias` / `aliases`; bank tie-out roles kept; report adds a `Key` column |
+| **Token 构成六本账** (`token_mix`, Token stats) | — | `input_tokens` · `output_tokens` · `tool_tokens` · `cache_read_tokens` · `cache_write_tokens` · `unattributed` |
+| **耗时六本账** (`latency`, Latency stats) | — | `model_wait` · `thinking_time` · `output_time` · `tool_args_time` · `tool_exec_time` · `other_overhead` |
+| **调用六本账** (`invocation`, Invocation stats) | — | `sessions` · `turns` · `model_calls` · `tool_calls` · `skill_loads` · `command_runs` |
+| **费用六本账** (`cost`, Cost stats) | — | `input_cost` · `output_cost` · `cache_read_cost` · `cache_write_cost` · `tool_cost` · `cost_variance` |
+| **Groups in `t0_ledgers.json`** | pairs only → optional `groups` | Each group maps six slots to `pairs[].id`; per-group PASS/WARN/FAIL; missing slot → `other_group_incomplete` WARN; unknown group / slot / missing pair → FAIL; explanations downgrade group variances to WARN |
+| **Sample & board** | — | `--init-sample` adds 8 usage ↔ bill sample files; sample declares 4 groups × 6 slots + orders ↔ receipts (25 rules, all PASS); insight board shows four group cards with slot chips and a group summary row |
+
+**Roadmap — six foundations · eight reserves**: the six bundled function classes (① T0 clear / settle + six Token-named data-insight ledgers ② layered context ledger ③ reversible fold + context inspector ④ offline sidebar workbench ⑤ capability catalog + market feed ⑥ offline network-security audit) keep iterating in lock-step; two reserve classes are queued for v8.5+ — ⑦ variance root-cause attribution, ⑧ release-readiness & compliance evidence pack (not implemented yet, not claimed as available in this version).
 
 ---
 
@@ -107,7 +125,7 @@ No API key, no account, no outbound connection is needed or used.
 | `inspect_context` | Context composition and trend inspector (`track` / `trend`) |
 | `render_workbench` | Offline sidebar workbench HTML (7 tabs, dark mode, command palette, copy-only) |
 | `security_audit` | Offline source baseline + masked workspace scan for secrets and personal data |
-| `t0_ledger` | T0 clear / T0 settle and the six data-insight ledgers, plus other ledger pairs (`--sample` runs a built-in synthetic fixture) |
+| `t0_ledger` | T0 clear / T0 settle, six Token-named data-insight ledgers, and four six-slot groups (token_mix / latency / invocation / cost) plus other ledger pairs (`--sample` runs a built-in synthetic fixture) |
 | `capability_catalog` | Search the bundled 13-capability catalog and market feed |
 
 ---
@@ -122,7 +140,7 @@ No API key, no account, no outbound connection is needed or used.
 - **Audit chain**: every check appends a chained SHA-256 event; `verify_audit_chain` detects tampering, and the dashboard shows pass/warn/fail trend, activity heatmap and security posture.
 - **Security audit** (`modules/netsec_guard.py`): AST baseline of bundled scripts (0 network imports, 0 dynamic code execution, `subprocess` only in a disclosed allowlist), plus a bounded workspace scan for private keys, cloud/API tokens, JWTs, password assignments, resident IDs, bank cards, phones, e-mails and key files. Every hit is masked (`••••[length]`) — raw values never leave the file, never printed, never stored. Risk levels `high` / `medium` / `low`. It is a hygiene checklist — **not** a penetration test, legal advice or a compliance certificate.
 - **Shareable by default**: `--redact` hashes identifiers across Markdown / CSV / JSON / stdout; `--sample` marks demo output.
-- **T0 clear / settle ledgers (v8.3.0)**: `modules/t0_ledger.py` clears events idempotently, settles same-day with hash-chained vouchers and ties out six data-insight ledgers; `render_insight.py` renders the T0 section.
+- **T0 clear / settle ledgers (v8.4.0)**: `modules/t0_ledger.py` clears events idempotently, settles same-day with hash-chained vouchers and ties out six Token-named data-insight ledgers plus four six-ledger groups; `render_insight.py` renders the T0 section.
 - **Panoramic insight board (v8.2.0, "Aurora Glass")**: `render_insight.py` fuses summary, audit events, context history, T0 ledgers and catalog into one offline HTML — animated SVG health gauge with grade, six ring meters, verdict trend chart, 26-week activity heat-map, full check registry, security posture scale, footprint tiles and ranked advice; dark theme by default with a persistent light theme, zero external assets.
 
 ---
@@ -131,7 +149,7 @@ No API key, no account, no outbound connection is needed or used.
 
 ```bash
 python3 modules/catalog.py check
-python3 modules/t0_ledger.py <workspace> [--init-sample]      # T0 clear + T0 settle + six data-insight ledgers
+python3 modules/t0_ledger.py <workspace> --init-sample --sample   # T0 clear + T0 settle + six Token-named ledgers + four six-ledger groups
 python3 modules/netsec_guard.py                                  # expect risk=low on source baseline
 python3 skills/six-way-reconcile-dashboard/scripts/six_check.py <workspace> --security-report
 python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py <workspace>

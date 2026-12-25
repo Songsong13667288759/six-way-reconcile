@@ -1,9 +1,9 @@
 ---
 name: six-way-reconcile-dashboard
-description: Use when the user needs cross-industry reconciliation of local data, audit of persisted asset/manifest snapshots, baseline drift comparison, or a "AllWays Reconcile Board" / "Real-Time Clear, Real-Time Settle, Real-Time Six-Way Reconcile" dashboard — for music, e-commerce, finance, SaaS, logistics, healthcare, manufacturing, education, government or any of the 360 lines. Typical Chinese prompts: 「跑一下六相符核对」「按电商/金融/物流口径做对账」「保存基线，对比上次差异」「生成实时六相符看板」「核对一下资产和清单有没有对上」「验证审计日志有没有被篡改」「做一份跨行业清分结算看板」「把长会话压到预算内并保留出处」「看看上下文被什么占满了」「生成离线侧栏工作台」「搜一下上下文压缩能力」「做一次网络安全与数据泄露体检」「生成全部厂商发行包」. Typical English prompts: "run a six-way reconciliation", "save a baseline and compare drift", "reconcile with industry ecommerce", "generate the English reconcile board", "verify the audit chain", "compress these notes within a token budget", "inspect what the context is made of", "build the offline sidebar workbench", "search bundled capabilities", "run a network-security and data-leak audit", "run T0 clearing and settlement", "reconcile the six T0 data-insight ledgers and other ledgers", "upgrade daily clearing / monthly settlement to T0", "build all vendor distribution packages". 「T0清、T0结、六本账对一下」「按日清月结六相符做 T0 升级版清分结算」「把事件流水、结算、余额和其他账本对平」.
+description: Use when the user needs cross-industry reconciliation of local data, audit of persisted asset/manifest snapshots, baseline drift comparison, or a "AllWays Reconcile Board" / "Real-Time Clear, Real-Time Settle, Real-Time Six-Way Reconcile" dashboard — for music, e-commerce, finance, SaaS, logistics, healthcare, manufacturing, education, government or any of the 360 lines. Typical Chinese prompts: 「跑一下六相符核对」「按电商/金融/物流口径做对账」「保存基线，对比上次差异」「生成实时六相符看板」「核对一下资产和清单有没有对上」「验证审计日志有没有被篡改」「做一份跨行业清分结算看板」「把长会话压到预算内并保留出处」「看看上下文被什么占满了」「生成离线侧栏工作台」「搜一下上下文压缩能力」「做一次网络安全与数据泄露体检」「生成全部厂商发行包」. Typical English prompts: "run a six-way reconciliation", "save a baseline and compare drift", "reconcile with industry ecommerce", "generate the English reconcile board", "verify the audit chain", "compress these notes within a token budget", "inspect what the context is made of", "build the offline sidebar workbench", "search bundled capabilities", "run a network-security and data-leak audit", "run T0 clearing and settlement", "reconcile the six Token-named T0 data-insight ledgers and other ledgers", "upgrade daily clearing / monthly settlement to T0", "name the six ledgers after Token statistics", "tie out token_mix / latency / invocation / cost six-ledger groups", "build all vendor distribution packages". 「T0清、T0结、六本账对一下」「按日清月结六相符做 T0 升级版清分结算」「把事件流水、结算、余额和其他账本对平」.
 ---
 
-# AllWays Reconcile Board — Cross-Industry Six-Way Reconciliation Skill (v8.3.0)
+# AllWays Reconcile Board — Cross-Industry Six-Way Reconciliation Skill (v8.4.0)
 
 Follow the financial control model of **four ledgers** (Entitlement / Entity /
 Asset / Compliance) × **four layers** (Real-Time Clear → Reconcile → Real-Time
@@ -112,9 +112,13 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
       clearing by `event_id`, duplicate blocking, same-day reversals, batch
       `T0C-YYYYMMDD-xxxxxxxx`), **T0结** (same-day settlement tie-out per account or
       clearing batch, hash-chained vouchers `T0V-...`, late-settlement warnings),
-      **six T0 data-insight ledgers** (事件账 / 清分账 / 结算账 / 头寸账 / 凭证账 /
-      差异账 ↔ 账账 / 账款 / 账实 / 账据 / 账表) and **other data ledgers** via
-      `t0_ledgers.json` (`allways-t0-ledgers/1`). Writes `T0清结_六本账.json`/`.md`,
+      **six Token-named T0 data-insight ledgers** — **Token 消耗账** `token_consumption` (event) ·
+      **Token 清分账** `token_breakdown` (clear) · **费用结算账** `cost_settlement` (settle) ·
+      **配额头寸账** `quota_position` (position) · **调用凭证账** `call_voucher` (voucher) ·
+      **未归属差异账** `unattributed_variance` (variance) ↔ 账账 / 账款 / 账实 / 账据 / 账表 — and
+      **other data ledgers** via `t0_ledgers.json` (`allways-t0-ledgers/1`: `pairs` plus optional
+      `groups` — four six-slot families `token_mix` Token 构成, `latency` 耗时, `invocation` 调用,
+      `cost` 费用; a missing slot is WARN, never a fabricated PASS). Writes `T0清结_六本账.json`/`.md`,
       six `T0清结_*账.csv`, vouchers, settlement detail and variance CSV; missing
       evidence is WARN (never a fabricated PASS); it reconciles records only — it
       never moves money, calls a platform API or invents an event stream;

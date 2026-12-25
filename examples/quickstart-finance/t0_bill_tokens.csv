@@ -1,0 +1,5 @@
+﻿request_id,input_tokens,output_tokens,tool_tokens,cache_read_tokens,cache_write_tokens,unattributed
+R1,12000,3200,480,6400,512,0
+R2,2400,860,150,1200,0,0
+R3,8600,1700,360,3000,256,0
+R4,1500,420,0,0,0,0

@@ -2,6 +2,534 @@
   "schema": "allways-t0-ledgers/1",
   "pairs": [
     {
+      "id": "token_mix_input_tokens",
+      "name": "Token 统计 · 输入账（用量 ↔ 账单）",
+      "nameEn": "Token stats · Input tokens (usage vs bill)",
+      "group": "token_mix",
+      "slot": "input_tokens",
+      "left": {
+        "file": "t0_usage_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "input_tokens"
+      },
+      "right": {
+        "file": "t0_bill_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "input_tokens"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "token_mix_output_tokens",
+      "name": "Token 统计 · 输出账（用量 ↔ 账单）",
+      "nameEn": "Token stats · Output tokens (usage vs bill)",
+      "group": "token_mix",
+      "slot": "output_tokens",
+      "left": {
+        "file": "t0_usage_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "output_tokens"
+      },
+      "right": {
+        "file": "t0_bill_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "output_tokens"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "token_mix_tool_tokens",
+      "name": "Token 统计 · 工具账（用量 ↔ 账单）",
+      "nameEn": "Token stats · Tool tokens (usage vs bill)",
+      "group": "token_mix",
+      "slot": "tool_tokens",
+      "left": {
+        "file": "t0_usage_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "tool_tokens"
+      },
+      "right": {
+        "file": "t0_bill_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "tool_tokens"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "token_mix_cache_read_tokens",
+      "name": "Token 统计 · 缓存命中账（用量 ↔ 账单）",
+      "nameEn": "Token stats · Cache-read (usage vs bill)",
+      "group": "token_mix",
+      "slot": "cache_read_tokens",
+      "left": {
+        "file": "t0_usage_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "cache_read_tokens"
+      },
+      "right": {
+        "file": "t0_bill_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "cache_read_tokens"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "token_mix_cache_write_tokens",
+      "name": "Token 统计 · 缓存写入账（用量 ↔ 账单）",
+      "nameEn": "Token stats · Cache-write (usage vs bill)",
+      "group": "token_mix",
+      "slot": "cache_write_tokens",
+      "left": {
+        "file": "t0_usage_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "cache_write_tokens"
+      },
+      "right": {
+        "file": "t0_bill_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "cache_write_tokens"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "token_mix_unattributed",
+      "name": "Token 统计 · 未归属账（用量 ↔ 账单）",
+      "nameEn": "Token stats · Unattributed (usage vs bill)",
+      "group": "token_mix",
+      "slot": "unattributed",
+      "left": {
+        "file": "t0_usage_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "unattributed"
+      },
+      "right": {
+        "file": "t0_bill_tokens.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "unattributed"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "latency_model_wait",
+      "name": "耗时统计 · 模型等待账（用量 ↔ 账单）",
+      "nameEn": "Latency stats · Model wait (usage vs bill)",
+      "group": "latency",
+      "slot": "model_wait",
+      "left": {
+        "file": "t0_usage_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "model_wait_ms"
+      },
+      "right": {
+        "file": "t0_bill_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "model_wait_ms"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "latency_thinking_time",
+      "name": "耗时统计 · 模型思考账（用量 ↔ 账单）",
+      "nameEn": "Latency stats · Thinking (usage vs bill)",
+      "group": "latency",
+      "slot": "thinking_time",
+      "left": {
+        "file": "t0_usage_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "thinking_ms"
+      },
+      "right": {
+        "file": "t0_bill_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "thinking_ms"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "latency_output_time",
+      "name": "耗时统计 · 模型回复账（用量 ↔ 账单）",
+      "nameEn": "Latency stats · Model reply (usage vs bill)",
+      "group": "latency",
+      "slot": "output_time",
+      "left": {
+        "file": "t0_usage_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "output_ms"
+      },
+      "right": {
+        "file": "t0_bill_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "output_ms"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "latency_tool_args_time",
+      "name": "耗时统计 · 工具参数账（用量 ↔ 账单）",
+      "nameEn": "Latency stats · Tool args (usage vs bill)",
+      "group": "latency",
+      "slot": "tool_args_time",
+      "left": {
+        "file": "t0_usage_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "tool_args_ms"
+      },
+      "right": {
+        "file": "t0_bill_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "tool_args_ms"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "latency_tool_exec_time",
+      "name": "耗时统计 · 工具执行账（用量 ↔ 账单）",
+      "nameEn": "Latency stats · Tool exec (usage vs bill)",
+      "group": "latency",
+      "slot": "tool_exec_time",
+      "left": {
+        "file": "t0_usage_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "tool_exec_ms"
+      },
+      "right": {
+        "file": "t0_bill_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "tool_exec_ms"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "latency_other_overhead",
+      "name": "耗时统计 · 其他开销账（用量 ↔ 账单）",
+      "nameEn": "Latency stats · Other overhead (usage vs bill)",
+      "group": "latency",
+      "slot": "other_overhead",
+      "left": {
+        "file": "t0_usage_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "other_ms"
+      },
+      "right": {
+        "file": "t0_bill_latency.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "other_ms"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "invocation_sessions",
+      "name": "调用统计 · 全部会话账（用量 ↔ 账单）",
+      "nameEn": "Invocation stats · All sessions (usage vs bill)",
+      "group": "invocation",
+      "slot": "sessions",
+      "left": {
+        "file": "t0_usage_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "sessions"
+      },
+      "right": {
+        "file": "t0_bill_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "sessions"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "invocation_turns",
+      "name": "调用统计 · 轮次账（用量 ↔ 账单）",
+      "nameEn": "Invocation stats · Turns (usage vs bill)",
+      "group": "invocation",
+      "slot": "turns",
+      "left": {
+        "file": "t0_usage_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "turns"
+      },
+      "right": {
+        "file": "t0_bill_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "turns"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "invocation_model_calls",
+      "name": "调用统计 · 模型调用账（用量 ↔ 账单）",
+      "nameEn": "Invocation stats · Model calls (usage vs bill)",
+      "group": "invocation",
+      "slot": "model_calls",
+      "left": {
+        "file": "t0_usage_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "model_calls"
+      },
+      "right": {
+        "file": "t0_bill_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "model_calls"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "invocation_tool_calls",
+      "name": "调用统计 · 工具调用账（用量 ↔ 账单）",
+      "nameEn": "Invocation stats · Tool calls (usage vs bill)",
+      "group": "invocation",
+      "slot": "tool_calls",
+      "left": {
+        "file": "t0_usage_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "tool_calls"
+      },
+      "right": {
+        "file": "t0_bill_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "tool_calls"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "invocation_skill_loads",
+      "name": "调用统计 · 技能加载账（用量 ↔ 账单）",
+      "nameEn": "Invocation stats · Skill loads (usage vs bill)",
+      "group": "invocation",
+      "slot": "skill_loads",
+      "left": {
+        "file": "t0_usage_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "skill_loads"
+      },
+      "right": {
+        "file": "t0_bill_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "skill_loads"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "invocation_command_runs",
+      "name": "调用统计 · 命令执行账（用量 ↔ 账单）",
+      "nameEn": "Invocation stats · Command runs (usage vs bill)",
+      "group": "invocation",
+      "slot": "command_runs",
+      "left": {
+        "file": "t0_usage_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "command_runs"
+      },
+      "right": {
+        "file": "t0_bill_calls.csv",
+        "key": [
+          "session_id"
+        ],
+        "amount": "command_runs"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "cost_input_cost",
+      "name": "费用统计 · 输入费用账（用量 ↔ 账单）",
+      "nameEn": "Cost stats · Input cost (usage vs bill)",
+      "group": "cost",
+      "slot": "input_cost",
+      "left": {
+        "file": "t0_usage_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "input_cost"
+      },
+      "right": {
+        "file": "t0_bill_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "input_cost"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "cost_output_cost",
+      "name": "费用统计 · 输出费用账（用量 ↔ 账单）",
+      "nameEn": "Cost stats · Output cost (usage vs bill)",
+      "group": "cost",
+      "slot": "output_cost",
+      "left": {
+        "file": "t0_usage_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "output_cost"
+      },
+      "right": {
+        "file": "t0_bill_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "output_cost"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "cost_cache_read_cost",
+      "name": "费用统计 · 缓存读费用账（用量 ↔ 账单）",
+      "nameEn": "Cost stats · Cache-read cost (usage vs bill)",
+      "group": "cost",
+      "slot": "cache_read_cost",
+      "left": {
+        "file": "t0_usage_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "cache_read_cost"
+      },
+      "right": {
+        "file": "t0_bill_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "cache_read_cost"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "cost_cache_write_cost",
+      "name": "费用统计 · 缓存写费用账（用量 ↔ 账单）",
+      "nameEn": "Cost stats · Cache-write cost (usage vs bill)",
+      "group": "cost",
+      "slot": "cache_write_cost",
+      "left": {
+        "file": "t0_usage_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "cache_write_cost"
+      },
+      "right": {
+        "file": "t0_bill_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "cache_write_cost"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "cost_tool_cost",
+      "name": "费用统计 · 工具费用账（用量 ↔ 账单）",
+      "nameEn": "Cost stats · Tool cost (usage vs bill)",
+      "group": "cost",
+      "slot": "tool_cost",
+      "left": {
+        "file": "t0_usage_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "tool_cost"
+      },
+      "right": {
+        "file": "t0_bill_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "tool_cost"
+      },
+      "tol": 0.01
+    },
+    {
+      "id": "cost_cost_variance",
+      "name": "费用统计 · 费用差异账（用量 ↔ 账单）",
+      "nameEn": "Cost stats · Cost variance (usage vs bill)",
+      "group": "cost",
+      "slot": "cost_variance",
+      "left": {
+        "file": "t0_usage_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "cost_variance"
+      },
+      "right": {
+        "file": "t0_bill_cost.csv",
+        "key": [
+          "request_id"
+        ],
+        "amount": "cost_variance"
+      },
+      "tol": 0.01
+    },
+    {
       "id": "orders_receipts",
       "name": "订单 ↔ 收款",
       "nameEn": "Orders vs receipts",
@@ -20,6 +548,52 @@
         "amount": "amount"
       },
       "tol": 0.01
+    }
+  ],
+  "groups": [
+    {
+      "id": "token_mix",
+      "slots": {
+        "input_tokens": "token_mix_input_tokens",
+        "output_tokens": "token_mix_output_tokens",
+        "tool_tokens": "token_mix_tool_tokens",
+        "cache_read_tokens": "token_mix_cache_read_tokens",
+        "cache_write_tokens": "token_mix_cache_write_tokens",
+        "unattributed": "token_mix_unattributed"
+      }
+    },
+    {
+      "id": "latency",
+      "slots": {
+        "model_wait": "latency_model_wait",
+        "thinking_time": "latency_thinking_time",
+        "output_time": "latency_output_time",
+        "tool_args_time": "latency_tool_args_time",
+        "tool_exec_time": "latency_tool_exec_time",
+        "other_overhead": "latency_other_overhead"
+      }
+    },
+    {
+      "id": "invocation",
+      "slots": {
+        "sessions": "invocation_sessions",
+        "turns": "invocation_turns",
+        "model_calls": "invocation_model_calls",
+        "tool_calls": "invocation_tool_calls",
+        "skill_loads": "invocation_skill_loads",
+        "command_runs": "invocation_command_runs"
+      }
+    },
+    {
+      "id": "cost",
+      "slots": {
+        "input_cost": "cost_input_cost",
+        "output_cost": "cost_output_cost",
+        "cache_read_cost": "cost_cache_read_cost",
+        "cache_write_cost": "cost_cache_write_cost",
+        "tool_cost": "cost_tool_cost",
+        "cost_variance": "cost_cost_variance"
+      }
     }
   ]
 }

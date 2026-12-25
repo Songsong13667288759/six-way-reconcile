@@ -2,9 +2,9 @@
   "schema": "allways-t0-summary/1",
   "tool": "t0_ledger.py",
   "plugin": "AllWays Reconcile Board",
-  "plugin_version": "8.3.0",
+  "plugin_version": "8.4.0",
   "policy_version": "t0-1.0",
-  "generated_at": "2026-12-25 23:29:00",
+  "generated_at": "2026-12-25 23:52:36",
   "locale": "zh",
   "workspace": "quickstart-finance",
   "date": "2026-12-25",
@@ -12,73 +12,97 @@
   "pass": 6,
   "warn": 0,
   "fail": 0,
-  "summary": "PASS · 六本账 6 PASS / 0 WARN / 0 FAIL · 其他账本 PASS",
+  "summary": "PASS · 六本账 6 PASS / 0 WARN / 0 FAIL · 其他账本 PASS · 账本组 4 组 4 PASS",
   "ledgers": [
     {
-      "id": "event",
-      "name": "事件账",
-      "nameEn": "Event ledger",
+      "id": "token_consumption",
+      "alias": "event",
+      "aliases": [
+        "event"
+      ],
+      "name": "Token 消耗账",
+      "nameEn": "Token Consumption Ledger",
       "bank": "账账相符·总账",
       "bankEn": "Books tie · journal",
       "status": "PASS",
       "rows": 8,
-      "tie": "输入行 = 入账一次 + 幂等重复 + 拒绝",
-      "tieEn": "rows = applied once + idempotent replays + rejects"
+      "tie": "调用行 = 入账一次 + 幂等重放 + 拒绝",
+      "tieEn": "usage rows = applied once + idempotent replays + rejects"
     },
     {
-      "id": "clear",
-      "name": "清分账",
-      "nameEn": "Clearing ledger",
+      "id": "token_breakdown",
+      "alias": "clear",
+      "aliases": [
+        "clear"
+      ],
+      "name": "Token 清分账",
+      "nameEn": "Token Breakdown Ledger",
       "bank": "账账相符·明细",
       "bankEn": "Books tie · sub-ledger",
       "status": "PASS",
       "rows": 8,
-      "tie": "事件账入账净额 = 清分净额（T0 清分批次）",
-      "tieEn": "journal applied net = cleared net (T0 clearing batch)"
+      "tie": "Token 消耗净额 = 清分明细净额（T0 清分批次）",
+      "tieEn": "consumption net = breakdown net (T0 clearing batch)"
     },
     {
-      "id": "settle",
-      "name": "结算账",
-      "nameEn": "Settlement ledger",
+      "id": "cost_settlement",
+      "alias": "settle",
+      "aliases": [
+        "settle"
+      ],
+      "name": "费用结算账",
+      "nameEn": "Cost Settlement Ledger",
       "bank": "账款相符",
       "bankEn": "Books tie · cash",
       "status": "PASS",
       "rows": 2,
-      "tie": "清分净额 = T0 结算到账（未结 / 超结逐户列明）",
-      "tieEn": "cleared net = T0 settled cash (unsettled / excess listed per scope)"
+      "tie": "清分净额 = 费用结算到账（未结 / 超结逐项列明）",
+      "tieEn": "broken-down net = settled cost (unsettled / excess per scope)"
     },
     {
-      "id": "position",
-      "name": "头寸账",
-      "nameEn": "Position ledger",
+      "id": "quota_position",
+      "alias": "position",
+      "aliases": [
+        "position"
+      ],
+      "name": "配额头寸账",
+      "nameEn": "Quota Position Ledger",
       "bank": "账实相符",
       "bankEn": "Books tie · physical",
       "status": "PASS",
       "rows": 2,
-      "tie": "期初 + 清分净额 = 期末 = 实有余额",
-      "tieEn": "opening + cleared net = closing = declared balance"
+      "tie": "期初配额 + 清分净额 = 期末配额 = 实有余额",
+      "tieEn": "opening quota + cleared net = closing quota = declared balance"
     },
     {
-      "id": "voucher",
-      "name": "凭证账",
-      "nameEn": "Voucher ledger",
+      "id": "call_voucher",
+      "alias": "voucher",
+      "aliases": [
+        "voucher"
+      ],
+      "name": "调用凭证账",
+      "nameEn": "Call Voucher Ledger",
       "bank": "账据相符",
       "bankEn": "Books tie · vouchers",
       "status": "PASS",
       "rows": 3,
-      "tie": "结算逐笔凭证链完整，凭证合计 = 结算合计",
+      "tie": "结算逐笔调用凭证链完整，凭证合计 = 结算合计",
       "tieEn": "voucher chain intact; voucher total = settled total"
     },
     {
-      "id": "variance",
-      "name": "差异账",
-      "nameEn": "Variance ledger",
+      "id": "unattributed_variance",
+      "alias": "variance",
+      "aliases": [
+        "variance"
+      ],
+      "name": "未归属差异账",
+      "nameEn": "Unattributed Variance Ledger",
       "bank": "账表相符",
       "bankEn": "Books tie · statements",
       "status": "PASS",
       "rows": 0,
-      "tie": "未解释差异 = 0，或 100% 有凭证解释",
-      "tieEn": "unexplained differences = 0, or 100% explained with evidence"
+      "tie": "未解释差异 / 未归属 = 0，或 100% 有凭证解释",
+      "tieEn": "unexplained differences / unattributed = 0, or 100% explained with evidence"
     }
   ],
   "variances": [],
@@ -161,12 +185,228 @@
     },
     "other": {
       "configured": true,
-      "ruleCount": 1,
-      "matched": 3,
+      "ruleCount": 25,
+      "matched": 87,
       "varianceCount": 0,
       "errorCount": 0,
       "status": "pass",
       "rules": [
+        {
+          "id": "token_mix_input_tokens",
+          "name": "Token 统计 · 输入账（用量 ↔ 账单）",
+          "nameEn": "Token stats · Input tokens (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "token_mix_output_tokens",
+          "name": "Token 统计 · 输出账（用量 ↔ 账单）",
+          "nameEn": "Token stats · Output tokens (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "token_mix_tool_tokens",
+          "name": "Token 统计 · 工具账（用量 ↔ 账单）",
+          "nameEn": "Token stats · Tool tokens (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "token_mix_cache_read_tokens",
+          "name": "Token 统计 · 缓存命中账（用量 ↔ 账单）",
+          "nameEn": "Token stats · Cache-read (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "token_mix_cache_write_tokens",
+          "name": "Token 统计 · 缓存写入账（用量 ↔ 账单）",
+          "nameEn": "Token stats · Cache-write (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "token_mix_unattributed",
+          "name": "Token 统计 · 未归属账（用量 ↔ 账单）",
+          "nameEn": "Token stats · Unattributed (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "latency_model_wait",
+          "name": "耗时统计 · 模型等待账（用量 ↔ 账单）",
+          "nameEn": "Latency stats · Model wait (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "latency_thinking_time",
+          "name": "耗时统计 · 模型思考账（用量 ↔ 账单）",
+          "nameEn": "Latency stats · Thinking (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "latency_output_time",
+          "name": "耗时统计 · 模型回复账（用量 ↔ 账单）",
+          "nameEn": "Latency stats · Model reply (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "latency_tool_args_time",
+          "name": "耗时统计 · 工具参数账（用量 ↔ 账单）",
+          "nameEn": "Latency stats · Tool args (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "latency_tool_exec_time",
+          "name": "耗时统计 · 工具执行账（用量 ↔ 账单）",
+          "nameEn": "Latency stats · Tool exec (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "latency_other_overhead",
+          "name": "耗时统计 · 其他开销账（用量 ↔ 账单）",
+          "nameEn": "Latency stats · Other overhead (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "invocation_sessions",
+          "name": "调用统计 · 全部会话账（用量 ↔ 账单）",
+          "nameEn": "Invocation stats · All sessions (usage vs bill)",
+          "type": "amount",
+          "matched": 2,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "invocation_turns",
+          "name": "调用统计 · 轮次账（用量 ↔ 账单）",
+          "nameEn": "Invocation stats · Turns (usage vs bill)",
+          "type": "amount",
+          "matched": 2,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "invocation_model_calls",
+          "name": "调用统计 · 模型调用账（用量 ↔ 账单）",
+          "nameEn": "Invocation stats · Model calls (usage vs bill)",
+          "type": "amount",
+          "matched": 2,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "invocation_tool_calls",
+          "name": "调用统计 · 工具调用账（用量 ↔ 账单）",
+          "nameEn": "Invocation stats · Tool calls (usage vs bill)",
+          "type": "amount",
+          "matched": 2,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "invocation_skill_loads",
+          "name": "调用统计 · 技能加载账（用量 ↔ 账单）",
+          "nameEn": "Invocation stats · Skill loads (usage vs bill)",
+          "type": "amount",
+          "matched": 2,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "invocation_command_runs",
+          "name": "调用统计 · 命令执行账（用量 ↔ 账单）",
+          "nameEn": "Invocation stats · Command runs (usage vs bill)",
+          "type": "amount",
+          "matched": 2,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "cost_input_cost",
+          "name": "费用统计 · 输入费用账（用量 ↔ 账单）",
+          "nameEn": "Cost stats · Input cost (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "cost_output_cost",
+          "name": "费用统计 · 输出费用账（用量 ↔ 账单）",
+          "nameEn": "Cost stats · Output cost (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "cost_cache_read_cost",
+          "name": "费用统计 · 缓存读费用账（用量 ↔ 账单）",
+          "nameEn": "Cost stats · Cache-read cost (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "cost_cache_write_cost",
+          "name": "费用统计 · 缓存写费用账（用量 ↔ 账单）",
+          "nameEn": "Cost stats · Cache-write cost (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "cost_tool_cost",
+          "name": "费用统计 · 工具费用账（用量 ↔ 账单）",
+          "nameEn": "Cost stats · Tool cost (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
+        {
+          "id": "cost_cost_variance",
+          "name": "费用统计 · 费用差异账（用量 ↔ 账单）",
+          "nameEn": "Cost stats · Cost variance (usage vs bill)",
+          "type": "amount",
+          "matched": 4,
+          "varianceCount": 0,
+          "error": null
+        },
         {
           "id": "orders_receipts",
           "name": "订单 ↔ 收款",
@@ -176,14 +416,288 @@
           "varianceCount": 0,
           "error": null
         }
-      ]
+      ],
+      "groups": [
+        {
+          "id": "token_mix",
+          "name": "Token 构成六本账",
+          "nameEn": "Token mix · six ledgers",
+          "stats": "Token 统计",
+          "statsEn": "Token stats",
+          "status": "PASS",
+          "slots": [
+            {
+              "slot": "input_tokens",
+              "name": "输入账",
+              "nameEn": "Input tokens",
+              "pair": "token_mix_input_tokens",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "output_tokens",
+              "name": "输出账",
+              "nameEn": "Output tokens",
+              "pair": "token_mix_output_tokens",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "tool_tokens",
+              "name": "工具账",
+              "nameEn": "Tool tokens",
+              "pair": "token_mix_tool_tokens",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "cache_read_tokens",
+              "name": "缓存命中账",
+              "nameEn": "Cache-read",
+              "pair": "token_mix_cache_read_tokens",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "cache_write_tokens",
+              "name": "缓存写入账",
+              "nameEn": "Cache-write",
+              "pair": "token_mix_cache_write_tokens",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "unattributed",
+              "name": "未归属账",
+              "nameEn": "Unattributed",
+              "pair": "token_mix_unattributed",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            }
+          ],
+          "pass": 6,
+          "warn": 0,
+          "fail": 0
+        },
+        {
+          "id": "latency",
+          "name": "耗时六本账",
+          "nameEn": "Latency · six ledgers",
+          "stats": "耗时统计",
+          "statsEn": "Latency stats",
+          "status": "PASS",
+          "slots": [
+            {
+              "slot": "model_wait",
+              "name": "模型等待账",
+              "nameEn": "Model wait",
+              "pair": "latency_model_wait",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "thinking_time",
+              "name": "模型思考账",
+              "nameEn": "Thinking",
+              "pair": "latency_thinking_time",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "output_time",
+              "name": "模型回复账",
+              "nameEn": "Model reply",
+              "pair": "latency_output_time",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "tool_args_time",
+              "name": "工具参数账",
+              "nameEn": "Tool args",
+              "pair": "latency_tool_args_time",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "tool_exec_time",
+              "name": "工具执行账",
+              "nameEn": "Tool exec",
+              "pair": "latency_tool_exec_time",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "other_overhead",
+              "name": "其他开销账",
+              "nameEn": "Other overhead",
+              "pair": "latency_other_overhead",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            }
+          ],
+          "pass": 6,
+          "warn": 0,
+          "fail": 0
+        },
+        {
+          "id": "invocation",
+          "name": "调用六本账",
+          "nameEn": "Invocation · six ledgers",
+          "stats": "调用统计",
+          "statsEn": "Invocation stats",
+          "status": "PASS",
+          "slots": [
+            {
+              "slot": "sessions",
+              "name": "全部会话账",
+              "nameEn": "All sessions",
+              "pair": "invocation_sessions",
+              "status": "PASS",
+              "matched": 2,
+              "varianceCount": 0
+            },
+            {
+              "slot": "turns",
+              "name": "轮次账",
+              "nameEn": "Turns",
+              "pair": "invocation_turns",
+              "status": "PASS",
+              "matched": 2,
+              "varianceCount": 0
+            },
+            {
+              "slot": "model_calls",
+              "name": "模型调用账",
+              "nameEn": "Model calls",
+              "pair": "invocation_model_calls",
+              "status": "PASS",
+              "matched": 2,
+              "varianceCount": 0
+            },
+            {
+              "slot": "tool_calls",
+              "name": "工具调用账",
+              "nameEn": "Tool calls",
+              "pair": "invocation_tool_calls",
+              "status": "PASS",
+              "matched": 2,
+              "varianceCount": 0
+            },
+            {
+              "slot": "skill_loads",
+              "name": "技能加载账",
+              "nameEn": "Skill loads",
+              "pair": "invocation_skill_loads",
+              "status": "PASS",
+              "matched": 2,
+              "varianceCount": 0
+            },
+            {
+              "slot": "command_runs",
+              "name": "命令执行账",
+              "nameEn": "Command runs",
+              "pair": "invocation_command_runs",
+              "status": "PASS",
+              "matched": 2,
+              "varianceCount": 0
+            }
+          ],
+          "pass": 6,
+          "warn": 0,
+          "fail": 0
+        },
+        {
+          "id": "cost",
+          "name": "费用六本账",
+          "nameEn": "Cost · six ledgers",
+          "stats": "费用统计",
+          "statsEn": "Cost stats",
+          "status": "PASS",
+          "slots": [
+            {
+              "slot": "input_cost",
+              "name": "输入费用账",
+              "nameEn": "Input cost",
+              "pair": "cost_input_cost",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "output_cost",
+              "name": "输出费用账",
+              "nameEn": "Output cost",
+              "pair": "cost_output_cost",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "cache_read_cost",
+              "name": "缓存读费用账",
+              "nameEn": "Cache-read cost",
+              "pair": "cost_cache_read_cost",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "cache_write_cost",
+              "name": "缓存写费用账",
+              "nameEn": "Cache-write cost",
+              "pair": "cost_cache_write_cost",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "tool_cost",
+              "name": "工具费用账",
+              "nameEn": "Tool cost",
+              "pair": "cost_tool_cost",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            },
+            {
+              "slot": "cost_variance",
+              "name": "费用差异账",
+              "nameEn": "Cost variance",
+              "pair": "cost_cost_variance",
+              "status": "PASS",
+              "matched": 4,
+              "varianceCount": 0
+            }
+          ],
+          "pass": 6,
+          "warn": 0,
+          "fail": 0
+        }
+      ],
+      "groupCount": 4,
+      "groupPass": 4,
+      "groupWarn": 0,
+      "groupFail": 0
     },
     "accounts": {
       "alice": "349.50",
       "bob": "270.00"
     }
   },
-  "elapsed": 0.021,
+  "elapsed": 0.039,
   "sample": true,
   "redacted": false
 }

@@ -1,4 +1,4 @@
-# Capability Modules — v8.3.0 Suite
+# Capability Modules — v8.4.0 Suite
 
 Nine modules are bundled as independent, Python standard-library
 implementations: five context-suite capability classes (below), two
@@ -170,7 +170,7 @@ it uses no popularity data. `feed` emits `allways-market-feed/2` with entries,
 per-edition availability and a tag facet.
 
 
-## 6. `t0_ledger.py` — T0 clearing, settlement & six data-insight ledgers
+## 6. `t0_ledger.py` — T0 clearing, settlement & six Token-named data-insight ledgers
 
 Upgrades the bank accounting doctrine 「日清月结六相符」 (daily clearing, monthly
 settlement, six-way tie-out) to T0. Pure standard library, offline, read-only on
@@ -193,12 +193,30 @@ python3 modules/t0_ledger.py <workspace> [--init-sample] [--locale zh|en] [--red
   `t0_late_settlement` WARN; every valid line gets a hash-chained voucher
   `T0V-YYYYMMDD-0001-xxxxxxxx` (written to `T0清结_凭证.jsonl`) and both the
   chain and voucher total are re-verified.
-- **Six T0 data-insight ledgers**: 事件账 (账账·总账), 清分账 (账账·明细), 结算账
-  (账款), 头寸账 (账实: opening + cleared net = closing vs declared balance),
-  凭证账 (账据), 差异账 (账表: unexplained differences = 0, or 100% explained).
+- **Six Token-named T0 data-insight ledgers** (v8.4; legacy keys kept as aliases):
+  1. **Token 消耗账** `token_consumption` (alias `event`, 账账·总账) — usage rows = applied once + idempotent replays + rejects
+  2. **Token 清分账** `token_breakdown` (alias `clear`, 账账·明细) — consumption net = breakdown net
+  3. **费用结算账** `cost_settlement` (alias `settle`, 账款) — broken-down net = settled cost
+  4. **配额头寸账** `quota_position` (alias `position`, 账实) — opening quota + net = closing quota = declared balance
+  5. **调用凭证账** `call_voucher` (alias `voucher`, 账据) — voucher chain intact; voucher total = settled total
+  6. **未归属差异账** `unattributed_variance` (alias `variance`, 账表) — unexplained differences / unattributed = 0, or 100% explained
+  Names follow mainstream LLM / Token statistics (OpenAI, Anthropic, Gemini, DeepSeek usage fields) and the
+  DSH-ecosystem stats panels (Billion Context, DSH context, Better Sidebar, DSH market).
 - **Other data ledgers** (`t0_ledgers.json`, schema `allways-t0-ledgers/1`):
   arbitrary pairs (`left`/`right` file, key columns, `amount` or `qty`×`unit`,
   `tol`) evaluated by `reconcile_rules`; variances join the variance ledger.
+  `--init-sample` also writes 8 usage ↔ bill sample files
+  (`t0_usage_*` / `t0_bill_*`) for the four groups below.
+- **Four six-ledger groups** (`groups` in `t0_ledgers.json`; each slot maps to a `pairs[].id`):
+  - `token_mix` **Token 构成六本账** (Token 统计): `input_tokens` 输入账 · `output_tokens` 输出账 · `tool_tokens` 工具账 · `cache_read_tokens` 缓存命中账 · `cache_write_tokens` 缓存写入账 · `unattributed` 未归属账
+  - `latency` **耗时六本账** (耗时统计): `model_wait` 模型等待账 · `thinking_time` 模型思考账 · `output_time` 模型回复账 · `tool_args_time` 工具参数账 · `tool_exec_time` 工具执行账 · `other_overhead` 其他开销账
+  - `invocation` **调用六本账** (调用统计): `sessions` 全部会话账 · `turns` 轮次账 · `model_calls` 模型调用账 · `tool_calls` 工具调用账 · `skill_loads` 技能加载账 · `command_runs` 命令执行账
+  - `cost` **费用六本账** (费用统计): `input_cost` 输入费用账 · `output_cost` 输出费用账 · `cache_read_cost` 缓存读费用账 · `cache_write_cost` 缓存写费用账 · `tool_cost` 工具费用账 · `cost_variance` 费用差异账
+  - Per-group PASS/WARN/FAIL in `t0.other.groups`; an unfilled slot is `other_group_incomplete` WARN
+    (never a fabricated PASS); unknown group `other_group_unknown`, unknown slot
+    `other_group_unknown_slot`, missing pair `other_group_missing_pair` are FAIL; explanations
+    downgrade group variances to WARN.
+    Example: `{"groups": [{"id": "token_mix", "slots": {"input_tokens": "token_mix_input_tokens", ...}}]}`
 - **Evidence gating**: no settlement / balance / other-ledger evidence → WARN
   (`settlement_unverified`, `position_unverified`, `other_ledgers_unconfigured`);
   never a fabricated PASS. `t0_explanations.*` (`key -> reason`) turns blocking

@@ -218,11 +218,16 @@ group; reversals must share account, opposite direction, equal amount and single
 use; deterministic batch `T0C-YYYYMMDD-xxxxxxxx`), **T0结** (settlement tie-out per
 account, or per clearing batch when every valid line carries `batch`; `unsettled`
 / `settlement_excess` variances; cross-day `t0_late_settlement` WARN; hash-chained
-vouchers `T0V-...` whose chain and total are re-verified), the **six T0
-data-insight ledgers** (事件账 / 清分账 / 结算账 / 头寸账 / 凭证账 / 差异账, mapped
-to 账账 / 账款 / 账实 / 账据 / 账表) and **other data ledgers** declared in
-`t0_ledgers.json` (`allways-t0-ledgers/1`: `key` + `amount` or `qty`×`unit` +
-`tol`) evaluated by `reconcile_rules`. All inputs are CSV / XLSX (events also
+vouchers `T0V-...` whose chain and total are re-verified), the **six Token-named T0
+data-insight ledgers** (Token 消耗账 `token_consumption` / Token 清分账 `token_breakdown` /
+费用结算账 `cost_settlement` / 配额头寸账 `quota_position` / 调用凭证账 `call_voucher` /
+未归属差异账 `unattributed_variance`, legacy keys `event / clear / settle / position /
+voucher / variance` kept as aliases, mapped to 账账 / 账款 / 账实 / 账据 / 账表) and
+**other data ledgers** declared in `t0_ledgers.json` (`allways-t0-ledgers/1`: `key` +
+`amount` or `qty`×`unit` + `tol`, optional `groups` mapping each of `token_mix` /
+`latency` / `invocation` / `cost` six-slot families to `pairs[].id`; missing slot is
+`other_group_incomplete` WARN, unknown group / slot / missing pair are FAIL)
+evaluated by `reconcile_rules`. All inputs are CSV / XLSX (events also
 JSONL), auto-discovered in the workspace unless passed explicitly; outputs are
 confined to the workspace; amounts use `Decimal` to the cent; raw inputs are never
 modified. Missing settlement / balance / other-ledger evidence yields WARN, never

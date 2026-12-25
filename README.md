@@ -1,6 +1,6 @@
 # AllWays Reconcile Board
 
-**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.3.0** (Cross-Industry · Dual Edition: Domestic CN + Global)
+**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.4.0** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
 A local, financial-grade reconciliation and dashboard plugin for multi-platform
 data synchronization — **any industry plugs in via configuration; music & audio is
@@ -14,6 +14,24 @@ asset integrity, manifests and reports, scope layers, and ownership & compliance
 layers** (Real-Time Clear → Reconcile → Real-Time Settle → Evidence). Produces
 reproducible Markdown, CSV, JSON and self-contained HTML dashboards, plus a
 tamper-evident chained SHA-256 audit log.
+
+## What v8.4.0 adds — LLM / Token statistics naming + four six-ledger groups
+
+**Naming upgrade**: every T0 ledger display name now follows mainstream LLM-vendor Token statistics (OpenAI, Anthropic, Gemini, DeepSeek usage fields) and the DSH-ecosystem stats panels (Billion Context, DSH context, Better Sidebar, DSH market: Token stats, Latency stats, Invocation stats, Cost stats). Legacy keys stay as aliases and output file names are unchanged.
+
+| Upgrade | Before → After | Detail |
+|---|---|---|
+| **Six T0 data-insight ledgers** | 事件账 → **Token 消耗账** `token_consumption` · 清分账 → **Token 清分账** `token_breakdown` · 结算账 → **费用结算账** `cost_settlement` · 头寸账 → **配额头寸账** `quota_position` · 凭证账 → **调用凭证账** `call_voucher` · 差异账 → **未归属差异账** `unattributed_variance` | `ledgers[]` gains `alias` / `aliases`; bank tie-out roles kept (账账·总账 / 账账·明细 / 账款 / 账实 / 账据 / 账表); report shows a `Key` column |
+| **Token 构成六本账** (`token_mix`, Token 统计) | — | `input_tokens` 输入账 · `output_tokens` 输出账 · `tool_tokens` 工具账 · `cache_read_tokens` 缓存命中账 · `cache_write_tokens` 缓存写入账 · `unattributed` 未归属账 |
+| **耗时六本账** (`latency`, 耗时统计) | — | `model_wait` 模型等待账 · `thinking_time` 模型思考账 · `output_time` 模型回复账 · `tool_args_time` 工具参数账 · `tool_exec_time` 工具执行账 · `other_overhead` 其他开销账 |
+| **调用六本账** (`invocation`, 调用统计) | — | `sessions` 全部会话账 · `turns` 轮次账 · `model_calls` 模型调用账 · `tool_calls` 工具调用账 · `skill_loads` 技能加载账 · `command_runs` 命令执行账 |
+| **费用六本账** (`cost`, 费用统计) | — | `input_cost` 输入费用账 · `output_cost` 输出费用账 · `cache_read_cost` 缓存读费用账 · `cache_write_cost` 缓存写费用账 · `tool_cost` 工具费用账 · `cost_variance` 费用差异账 |
+| **Groups in `t0_ledgers.json`** | pairs only → optional `groups` | Each group maps six slot names to `pairs[].id`; per-group PASS/WARN/FAIL; missing slot → `other_group_incomplete` WARN (evidence gating); unknown group / slot / missing pair → FAIL; explanations downgrade group variances to WARN |
+| **Sample & board** | — | `--init-sample` adds 8 usage ↔ bill sample files (tokens / latency / calls / cost); sample declares 4 groups × 6 slots + orders ↔ receipts (25 rules, all PASS); insight board T0 panel shows four group cards with slot status chips and a group summary row |
+
+**Roadmap — 六底蕴 · 八储备**: the six bundled function classes (① T0清 / T0结 + 六本数据洞察账本 ② 分层上下文账本 ③ 可逆折叠 + 上下文透视 ④ 离线侧栏工作台 ⑤ 能力目录 + 市场 feed ⑥ 离线网络安全体检) keep iterating in lock-step; two reserve function classes are queued for v8.5+ — ⑦ 差异根因归因（方差归因与预测）and ⑧ 发行就绪度与合规证据包（尚未实现，仅作储备，不在此版本宣称可用）. 中文：**六大功能持续同步迭代，两大储备功能继往开来（v8.5+，未落地不宣称）**。
+
+**Roadmap — 六底蕴 · 八储备**: the six bundled function classes (① T0清 / T0结 + 六本数据洞察账本 ② 分层上下文账本 ③ 可逆折叠 + 上下文透视 ④ 离线侧栏工作台 ⑤ 能力目录 + 市场 feed ⑥ 离线网络安全体检) keep iterating in lock-step; two reserve function classes are queued for v8.5+ — ⑦ 差异根因归因（方差归因与预测）and ⑧ 发行就绪度与合规证据包（尚未实现，仅作储备，不在此版本宣称可用）. 中文：**六大功能持续同步迭代，两大储备功能继往开来（v8.5+，未落地不宣称）**。
 
 ## What v8.3.0 adds — T0 Clear, T0 Settle & six data-insight ledgers
 
@@ -138,7 +156,7 @@ not proof of production use.
 | `profiles/industries.json` | Industry adaptation layer with machine-readable `status` |
 | `modules/xlsx_lite.py`, `modules/reconcile_rules.py` | Stdlib XLSX first-sheet reader; declarative amount / date-limit rule engine |
 | `modules/netsec_guard.py` | Offline network-security baseline (AST) + masked workspace PII/secret scan + compliance-oriented recommendations (`--json`, `--report`, `--strict`) |
-| `modules/t0_ledger.py` | T0清 / T0结 / T0 六本数据洞察账本 / 其他数据账本相符: idempotent clearing, settlement tie-out, hash-chained vouchers, six ledger CSVs + report, other-ledger tie-out |
+| `modules/t0_ledger.py` | T0清 / T0结 / T0 六本数据洞察账本（Token 命名：Token 消耗账 / 清分账 / 费用结算账 / 配额头寸账 / 调用凭证账 / 未归属差异账）/ 其他数据四组六本账（Token 构成 / 耗时 / 调用 / 费用）+ 任意账本对相符: idempotent clearing, settlement tie-out, hash-chained vouchers, six ledger CSVs + report, group tie-out |
 | `tools/build_vendors.py`, `tools/vendors.json` | 16-vendor distribution packaging (Claude / Gemini / OpenAI-compatible / Bedrock / generic MCP) + `marketplace/VENDOR_MATRIX.md` |
 | `tools/build_official_pr.py` | Official CodeBuddy market (`cnb.cool/codebuddy/marketplace`) PR bundle builder: plugin tree + marketplace entry + patch + PR body + reviewer notes + manifest; refuses non-HTTPS or placeholder links |
 | `references/360行业适配指南.md`, `references/财务逻辑与接口建议.md` | 360-line mapping; four-ledger logic and P0–P2 API asks |
@@ -153,7 +171,7 @@ No external connector is enabled in the base/Domestic form, no credentials are
 required, and there are no network calls. Runs fully locally with Python 3
 standard library.
 
-## Capability modules (`modules/`, v8.3.0 suite)
+## Capability modules (`modules/`, v8.4.0 suite)
 
 Five capability classes, two reconciliation helpers (v7), one security guard
 (v8) and the T0 clearing/settlement ledger engine (v8.3) are bundled as independent Python standard-library implementations (no
@@ -169,7 +187,7 @@ classes they mirror — see `modules/README.md`):
 | `modules/catalog.py` + `modules/catalog/catalog.json` | plugin market browse | Browse / search / facets / recommend / integrity-check bundled capabilities (including profile key-field consistency) and scaffold new industry profiles (`new-industry`); export per-edition listing excerpts and a schema-2 local feed (`export`, `feed --edition cn\|global`) |
 | `modules/xlsx_lite.py` | spreadsheet ingest | Reads cached cell values of the first worksheet in `.xlsx` (shared strings, inline strings, basic numbers/booleans) for inventories and rule inputs |
 | `modules/reconcile_rules.py` | declarative tie-out | Amount (amount or qty × unit, tolerance) and date-limit rules with per-row variance rows and bilingual labels |
-| `modules/t0_ledger.py` | T0 clearing & settlement ledgers | **T0清** (idempotent clearing by `event_id`, duplicate blocking, same-day reversals, batch `T0C-…`), **T0结** (same-day settlement tie-out per account / batch, hash-chained `T0V-…` vouchers), **six T0 data-insight ledgers** (event / clearing / settlement / position / voucher / variance ↔ 账账 / 账款 / 账实 / 账据 / 账表) and **other data ledgers** via `t0_ledgers.json` |
+| `modules/t0_ledger.py` | T0 clearing & settlement ledgers | **T0清** (idempotent clearing by `event_id`, duplicate blocking, same-day reversals, batch `T0C-…`), **T0结** (same-day settlement tie-out per account / batch, hash-chained `T0V-…` vouchers), **six Token-named T0 data-insight ledgers** (Token Consumption `token_consumption` / Token Breakdown `token_breakdown` / Cost Settlement `cost_settlement` / Quota Position `quota_position` / Call Voucher `call_voucher` / Unattributed Variance `unattributed_variance` ↔ 账账 / 账款 / 账实 / 账据 / 账表) and **other data ledgers** via `t0_ledgers.json` (`pairs` + four six-slot groups `token_mix` / `latency` / `invocation` / `cost`) |
 | `modules/netsec_guard.py` | network & data security audit | Source baseline (no network imports, no dynamic execution, subprocess allowlist) + bounded workspace scan for keys, tokens, passwords, IDs, bank cards, phones and e-mails with masked hits, risk level and compliance-oriented recommendations |
 
 ```bash
@@ -233,6 +251,11 @@ unverified sync or industry claims, no data leaving the machine.
 音乐或任何单一行业，**音乐/音频只是首个已实测类别**。按四账（权益账 / 业务对象账 /
 资产账 / 合规账）× 四层（实时清 → 对账 → 实时结 → 凭证）对任意行业工作区做六维交叉
 互证，输出 Markdown/CSV/JSON/HTML 看板与防篡改 SHA-256 链式审计日志。
+
+**v8.4.0 新增（账本命名升级：大模型 / Token 统计口径 + 四组其他数据六本账）**：
+① T0 六本数据洞察账本改用主流大模型 / Token 统计名称（旧键保留为别名，输出文件名不变）：**Token 消耗账** `token_consumption`（旧 event）、**Token 清分账** `token_breakdown`（旧 clear）、**费用结算账** `cost_settlement`（旧 settle）、**配额头寸账** `quota_position`（旧 position）、**调用凭证账** `call_voucher`（旧 voucher）、**未归属差异账** `unattributed_variance`（旧 variance）；命名参照 OpenAI（prompt/completion/cached tokens）、Anthropic（input/output/cache_read/cache_creation tokens）、Gemini（promptTokenCount/candidatesTokenCount/cachedContentTokenCount）、DeepSeek（prompt_cache_hit/miss_tokens）与 DSH 生态统计面板（Billion Context / DSH context / Better Sidebar / DSH market 的 Token 统计、耗时统计、调用统计、费用统计）。
+② `t0_ledgers.json` 新增 `groups`：四组六本账各六槽位——**Token 构成六本账**（输入/输出/工具/缓存命中/缓存写入/未归属）、**耗时六本账**（模型等待/模型思考/模型回复/工具参数/工具执行/其他开销）、**调用六本账**（全部会话/轮次/模型调用/工具调用/技能加载/命令执行）、**费用六本账**（输入/输出/缓存读/缓存写/工具费用/费用差异）；槽位引用 `pairs[].id`，缺槽位 `other_group_incomplete` 只记 WARN，未知组/槽位/缺失规则记 FAIL，解释表可降级为 WARN。
+③ `--init-sample` 追加 8 个用量 ↔ 账单样例（Token / 耗时 / 调用 / 费用各一对），样例声明四组 24 槽位 + 订单↔收款，全部 PASS；洞察看板 T0 区块新增四组六本账卡片与槽位状态、账本组摘要。
 
 **v8.3.0 新增（底层逻辑：银行等金融机构账本基础理论「日清月结六相符」→ 提质升级为 T0清、T0结、T0六本数据洞察账本、以及其他数据六本账本相符；又名「T0数据洞察」）**：
 ① `modules/t0_ledger.py`（MCP 第 11 个工具 `t0_ledger`）：**T0清**——按 `event_id` 幂等清分，完全相同的重放只入账一次并拦截重复扣费，冲突整组拒绝；冲正（`reversal_of`）校验同账户/反方向/等金额/仅一次，孤立冲正、重复冲正、金额不符全部入差异账；确定性清分批次 `T0C-YYYYMMDD-xxxxxxxx`。**T0结**——按账户或清分批次勾稽清分净额与结算到账，输出未结 `unsettled` / 超结 `settlement_excess`，结算晚于清分日记 `t0_late_settlement`（跨日结）；逐笔哈希链凭证 `T0V-…` 落盘并复验链完整与凭证合计＝结算合计。**T0 六本数据洞察账本**——事件账（账账·总账）、清分账（账账·明细）、结算账（账款）、头寸账（账实：期初＋清分净额＝期末＝实有余额）、凭证账（账据）、差异账（账表：未解释差异＝0 或 100% 有凭证解释），每本给出 PASS/WARN/FAIL 与相符口径，金额全程 Decimal 两位小数。**其他数据六本账本相符（内外账相符）**——`t0_ledgers.json`（`allways-t0-ledgers/1`：主键＋金额或数量×单价＋容差）声明任意多组其他账本对（订单↔收款、库存↔出库…），复用 `reconcile_rules` 核对，差异并入差异账。

@@ -17,7 +17,7 @@ Tools (all local, all bounded to the workspace the caller passes):
   - render_workbench      : build the offline single-file sidebar workbench
   - capability_catalog    : list / search / inspect / check / export bundled capabilities
   - security_audit        : offline network-security baseline + masked workspace PII/secret scan
-  - t0_ledger             : T0 clearing + T0 settlement + six data-insight ledgers + other-ledger tie-out
+  - t0_ledger             : T0 clearing + T0 settlement + six Token-named data-insight ledgers, four six-ledger stats groups and other-ledger tie-out
 
 The server spawns only the bundled scripts in this plugin with a fixed argv
 list (no shell). Logs go to stderr; stdout carries JSON-RPC frames only.
@@ -304,18 +304,25 @@ TOOLS = [
     },
     {
         "name": "t0_ledger",
-        "title": "T0 clearing, settlement & six data-insight ledgers",
+        "title": "T0 clearing, settlement & six Token-named data-insight ledgers",
         "description": (
-            "Upgrade the bank doctrine 'daily clearing, monthly settlement, six-way tie-out' to T0: "
+            "Upgrade the bank doctrine 'daily clearing, monthly settlement, six-way tie-out' to T0, "
+            "naming every ledger after mainstream LLM / Token statistics (DeepSeek, OpenAI, Anthropic, "
+            "Gemini usage fields; Billion Context / DSH context / Better Sidebar / DSH market stats panels): "
             "T0 Clear (idempotent event clearing keyed by event_id, duplicate blocking, same-day "
             "reversals, deterministic T0C batch id), T0 Settle (same-day settlement tie-out per account "
             "or clearing batch, hash-chained T0V vouchers, late-settlement flags) and the six T0 "
-            "data-insight ledgers (event, clearing, settlement, position, voucher, variance) plus "
-            "other data ledger pairs (orders vs receipts, stock vs shipments ...) declared in "
-            "t0_ledgers.json. Reads CSV/XLSX/JSONL inputs in the workspace, writes only declared "
-            "T0清结_* outputs and appends one chained audit event; no network, no money movement. "
-            "Missing settlement/balance/other-ledger evidence yields WARN, never a fabricated PASS. "
-            "init_sample=true writes a deterministic sample dataset first (pass sample=true to mark it)."
+            "data-insight ledgers — Token Consumption (token_consumption), Token Breakdown (token_breakdown), "
+            "Cost Settlement (cost_settlement), Quota Position (quota_position), Call Voucher (call_voucher), "
+            "Unattributed Variance (unattributed_variance). Other data ledgers declared in t0_ledgers.json "
+            "may be grouped into four six-ledger families: token_mix (input/output/tool tokens, cache "
+            "read/write, unattributed), latency (model wait/thinking/output, tool args/exec, other "
+            "overhead), invocation (sessions, turns, model/tool calls, skill loads, command runs) and "
+            "cost (input/output/cache-read/cache-write/tool cost, cost variance). Reads CSV/XLSX/JSONL "
+            "inputs in the workspace, writes only declared T0清结_* outputs and appends one chained audit "
+            "event; no network, no money movement. Missing settlement/balance/other-ledger evidence or an "
+            "unfilled group slot yields WARN, never a fabricated PASS. init_sample=true writes a "
+            "deterministic sample dataset first (pass sample=true to mark it)."
         ),
         "inputSchema": {
             "type": "object",
@@ -341,7 +348,7 @@ TOOLS = [
             "required": ["workspace"],
             "additionalProperties": False
         },
-        "annotations": dict(WRITE_ANNOTATIONS, title="T0 clearing, settlement & six data-insight ledgers"),
+        "annotations": dict(WRITE_ANNOTATIONS, title="T0 clearing, settlement & six Token-named data-insight ledgers"),
     },
     {
         "name": "capability_catalog",
@@ -944,8 +951,10 @@ def handle(message):
                 "capability list/search/facets/recommend/info/check/export/feed), security_audit "
                 "(offline source baseline + masked workspace PII/secret scan, risk level and "
                 "compliance-oriented recommendations; not a penetration test or certificate), "
-                "and t0_ledger (T0 Clear + T0 Settle + six data-insight ledgers + other-ledger "
-                "tie-out; idempotent by event_id, hash-chained vouchers, local record reconciliation "
+                "and t0_ledger (T0 Clear + T0 Settle + six Token-named data-insight ledgers — "
+                "token_consumption, token_breakdown, cost_settlement, quota_position, call_voucher, "
+                "unattributed_variance — plus four six-ledger groups token_mix / latency / invocation / cost "
+                "and other-ledger tie-out; idempotent by event_id, hash-chained vouchers, local record reconciliation "
                 "only — it never moves money and never fabricates platform events). "
                 "Never claim platform-side auto-sync: event-driven persistence requires "
                 "platform APIs that this server does not have. Industry profiles on the "

@@ -4,6 +4,22 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.4.0 — 2026-12-25 (账本命名升级：大模型 / Token 统计口径 + 四组其他数据六本账)
+
+- **六本 T0 数据洞察账本改用主流大模型 / Token 统计命名**（旧键保留为别名，输出文件名不变，`ledgers[]` 增 `alias` / `aliases`）：
+  - 1 事件账 → **Token 消耗账** `token_consumption`（旧 `event`）· 2 清分账 → **Token 清分账** `token_breakdown`（旧 `clear`）· 3 结算账 → **费用结算账** `cost_settlement`（旧 `settle`）· 4 头寸账 → **配额头寸账** `quota_position`（旧 `position`）· 5 凭证账 → **调用凭证账** `call_voucher`（旧 `voucher`）· 6 差异账 → **未归属差异账** `unattributed_variance`（旧 `variance`）；相符口径同步改写为 Token / 调用 / 费用 / 配额语境，报告增列 `键 / Key` 与命名口径说明。
+  - 命名参照：OpenAI `prompt_tokens / completion_tokens / cached_tokens`、Anthropic `input_tokens / output_tokens / cache_read_input_tokens / cache_creation_input_tokens`、Gemini `promptTokenCount / candidatesTokenCount / cachedContentTokenCount`、DeepSeek `prompt_cache_hit_tokens / prompt_cache_miss_tokens`，以及 DSH 生态统计面板（Billion Context / DSH context / Better Sidebar / DSH market）的 Token 统计 / 耗时统计 / 调用统计 / 费用统计分类。
+- **其他数据六本账：四组六本账（`t0_ledgers.json` 新增 `groups`）**：
+  - `token_mix` **Token 构成六本账**（Token 统计）：输入账 `input_tokens` · 输出账 `output_tokens` · 工具账 `tool_tokens` · 缓存命中账 `cache_read_tokens` · 缓存写入账 `cache_write_tokens` · 未归属账 `unattributed`；
+  - `latency` **耗时六本账**（耗时统计）：模型等待账 `model_wait` · 模型思考账 `thinking_time` · 模型回复账 `output_time` · 工具参数账 `tool_args_time` · 工具执行账 `tool_exec_time` · 其他开销账 `other_overhead`；
+  - `invocation` **调用六本账**（调用统计）：全部会话账 `sessions` · 轮次账 `turns` · 模型调用账 `model_calls` · 工具调用账 `tool_calls` · 技能加载账 `skill_loads` · 命令执行账 `command_runs`；
+  - `cost` **费用六本账**（费用统计）：输入费用账 `input_cost` · 输出费用账 `output_cost` · 缓存读费用账 `cache_read_cost` · 缓存写费用账 `cache_write_cost` · 工具费用账 `tool_cost` · 费用差异账 `cost_variance`。
+  - 每个槽位引用 `pairs[].id`，每组独立给出 PASS/WARN/FAIL 与槽位状态；缺槽位 `other_group_incomplete` 只记 WARN（证据门控），未知组 `other_group_unknown` / 未知槽位 `other_group_unknown_slot` / 缺失规则 `other_group_missing_pair` 记 FAIL；`t0_explanations.*` 可把组内差异降级为 WARN。`t0.other` 新增 `groups / groupCount / groupPass / groupWarn / groupFail`。
+- **样例数据**：`--init-sample` 追加 8 个用量 ↔ 账单样例（`t0_usage_* / t0_bill_*`：Token、耗时、调用、费用各一对），样例 `t0_ledgers.json` 声明四组 24 个槽位 + 订单↔收款 1 对；样例仍 PASS（六本账 6/6，四组 24/24 槽位，25 条对账规则）。
+- **洞察看板**：T0 区块其他账本面板新增四组六本账卡片（组名 + 统计面板名 + 状态 pill + 六槽位状态芯片），摘要面板增加「其他四组六本账（槽位）N/N PASS」，底部命名口径更新；中英双语、深浅主题。
+- **MCP / 目录 / 文档**：`t0_ledger` 工具描述更新为 Token 命名与四组六本账；能力目录 `t0-ledger` 条目更新；`plugin.json` / 国内版与海外版 `plugin.ext.json`、README、README_EN、`modules/README.md`、`SKILL.md`、`references/tool-contract.md` 同步；版本 8.4.0（`+cn` / `+global`）。
+- **验证**：`tests/test_plugin.py` 58/58 OK、`tests/test_industry_trials.py` 5/5 OK、`catalog check` 13 capabilities / 0 problems、官方校验器 valid；样例与组边界路径（缺槽位 WARN、槽位失配 FAIL、解释降级、未知组/槽位/规则 FAIL、`--redact`）验证通过；headless Chromium 中英 / 深浅主题渲染 0 console error。
+
 ## 8.3.0 — 2026-12-25 (T0清 / T0结 / T0六本数据洞察账本：银行「日清月结六相符」升级为 T0)
 
 底层逻辑理论：银行等金融机构账本基础理论「**日清月结六相符**」，提质升级为 **T0清、T0结、T0六本数据洞察账本、以及其他数据六本账本相符**。

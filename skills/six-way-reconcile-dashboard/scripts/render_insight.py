@@ -682,8 +682,20 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
 .t0-kv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .t0-kv b{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);font-weight:640;font-variant-numeric:tabular-nums;white-space:nowrap}
 .t0-note{margin-top:10px;font-size:11px;color:var(--faint);line-height:1.5}
+.t0-groups{display:grid;gap:7px}
+.t0-grp{padding:8px 9px;border-radius:9px;background:var(--card);border:1px solid var(--border);min-width:0}
+.t0-grp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-width:0}
+.t0-grp-name{font-size:11.5px;font-weight:680;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t0-grp-stat{font-size:9.5px;font-weight:520;color:var(--faint);letter-spacing:.03em;margin-left:6px}
+.t0-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.t0-slot{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:9.5px;color:var(--muted);
+  padding:3px 6px;border-radius:6px;background:var(--card-2);border:1px solid var(--border);min-width:0}
+.t0-slot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.t0-slot b{font-family:var(--mono);font-size:8.5px;letter-spacing:.03em;flex:0 0 auto}
+.t0-slot.pass b{color:var(--ok)}.t0-slot.warn b{color:var(--warn)}.t0-slot.fail b{color:var(--bad)}
+.t0-sub{margin:9px 0 3px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:680}
 @media (max-width:1020px){.t0-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media (max-width:720px){.t0-grid,.t0-split{grid-template-columns:1fr}}
+@media (max-width:720px){.t0-grid,.t0-split{grid-template-columns:1fr}.t0-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 /* ---------- footer ---------- */
 .foot{position:relative;z-index:1;text-align:center;padding:22px 20px 40px;color:var(--faint);font-size:10.5px;letter-spacing:.03em}
@@ -820,8 +832,11 @@ def render(d, locale):
         "t0_batch": "清分批次" if zh else "Clearing batch",
         "t0_settle_lab": "T0结" if zh else "T0 Settle",
         "t0_unsettled": "未结" if zh else "Unsettled",
-        "t0_other": "其他数据账本相符（内外账）" if zh else "Other data ledgers (internal vs external)",
+        "t0_other": "其他数据六本账相符 · 四组六本账（内外账）" if zh else "Other six-ledger tie-out · four six-ledger groups (internal vs external)",
         "t0_other_none": "未声明其他数据账本（t0_ledgers.json）" if zh else "No other ledgers declared (t0_ledgers.json)",
+        "t0_pairs": "其他对账规则" if zh else "Other pair rules",
+        "t0_bound": "组内规则 {n} 条随组卡片展示" if zh else "{n} group-bound rules are shown in the group cards",
+        "t0_group_line": "其他四组六本账（槽位）" if zh else "Four six-ledger groups (slots)",
         "t0_more": "清分与结算摘要" if zh else "Clearing & settlement summary",
         "t0_rows": "账行" if zh else "rows",
         "t0_rows_in": "输入行 → 入账一次" if zh else "Input rows → applied once",
@@ -829,9 +844,9 @@ def render(d, locale):
         "t0_reversals": "当日冲正笔数" if zh else "Same-day reversals",
         "t0_settled": "已结 / 清分净额" if zh else "Settled / cleared net",
         "t0_vouchers": "凭证 · 哈希链" if zh else "Vouchers · hash chain",
-        "t0_note": ("银行「日清月结六相符」→ T0 升级：T0清（幂等清分）· T0结（当日结算 + 凭证链）· 六本数据洞察账本 · 其他数据账本相符；本地留痕，不移动资金。"
+        "t0_note": ("命名：大模型 / Token 统计口径（Token 消耗账 · Token 清分账 · 费用结算账 · 配额头寸账 · 调用凭证账 · 未归属差异账）+ 四组六本账（Token 构成 / 耗时 / 调用 / 费用）；银行「日清月结六相符」→ T0清（幂等清分）· T0结（当日结算 + 凭证链）· 其他数据账本相符；本地留痕，不移动资金。"
                     if zh else
-                    "Bank doctrine \u201cdaily clearing, monthly settlement, six-way tie-out\u201d upgraded to T0: T0 Clear (idempotent) · T0 Settle (same-day + voucher chain) · six data-insight ledgers · other data ledgers tied out. Local evidence only; no money moves."),
+                    "Naming: LLM / Token statistics vocabulary (Token Consumption · Token Breakdown · Cost Settlement · Quota Position · Call Voucher · Unattributed Variance ledger) + four six-ledger groups (Token mix / Latency / Invocation / Cost); bank doctrine \u201cdaily clearing, monthly settlement, six-way tie-out\u201d upgraded to T0 Clear (idempotent) · T0 Settle (same-day + voucher chain) · other data ledgers tied out. Local evidence only; no money moves."),
         "advice": "行动建议" if zh else "Actionable advice",
         "advice_badge": "按优先级排序" if zh else "ranked by priority",
         "none": "无" if zh else "none",
@@ -1113,8 +1128,40 @@ def render(d, locale):
                 f'<div class="t0-led-tie">{esc(l.get("tie" if zh else "tieEn") or l.get("tie") or "")}</div>'
                 f'<div class="t0-led-foot"><span>{esc(L["t0_rows"])} {esc(l.get("rows", 0))}</span></div>'
                 f'</div>')
+        groups = to.get("groups") or []
+        group_html = ""
+        if groups:
+            gcards = ""
+            for g in groups:
+                gs = str(g.get("status") or "").strip().lower()
+                gs = gs if gs in ("pass", "warn", "fail") else "warn"
+                slots_html = ""
+                for s in (g.get("slots") or []):
+                    ss = str(s.get("status") or "").strip().lower()
+                    ss = ss if ss in ("pass", "warn", "fail") else "warn"
+                    slots_html += (
+                        f'<div class="t0-slot {ss}">'
+                        f'<span>{esc(s.get("name" if zh else "nameEn") or s.get("slot") or "")}</span>'
+                        f'<b>{esc(ss.upper())}</b></div>')
+                gname = g.get("name" if zh else "nameEn") or g.get("id") or ""
+                gstat = g.get("stats" if zh else "statsEn") or ""
+                gcards += (
+                    f'<div class="t0-grp">'
+                    f'<div class="t0-grp-head"><span class="t0-grp-name">{esc(gname)}<span class="t0-grp-stat">{esc(gstat)}</span></span>'
+                    f'<span class="pill {gs}">{esc(gs.upper())} {esc(g.get("pass", 0))}/{esc(len(g.get("slots") or []))}</span></div>'
+                    f'<div class="t0-slots">{slots_html}</div></div>')
+            group_html = f'<div class="t0-groups">{gcards}</div>'
+        bound = set()
+        for g in groups:
+            for sl in (g.get("slots") or []):
+                if sl.get("pair"):
+                    bound.add(sl.get("pair"))
         other_rows = ""
+        skipped_bound = 0
         for r in (to.get("rules") or []):
+            if r.get("id") in bound:
+                skipped_bound += 1
+                continue
             try:
                 rst = "error" if r.get("error") else ("PASS" if int(r.get("varianceCount") or 0) == 0 else "FAIL")
             except (TypeError, ValueError):
@@ -1128,16 +1175,22 @@ def render(d, locale):
                 matched, vc = 0, 0
             other_rows += (f'<div class="t0-kv"><span>{esc(rname)}</span>'
                            f'<b class="{rcls}">{esc(rst)} · {matched}/{matched + vc}</b></div>')
+        if other_rows:
+            other_rows = f'<div class="t0-sub">{esc(L["t0_pairs"])}</div>' + other_rows
+        if skipped_bound:
+            other_rows += f'<div class="t0-note" style="margin-top:7px">{esc(L["t0_bound"].replace("{n}", str(skipped_bound)))}</div>'
         if not other_rows:
             ost = str(to.get("status") or "not_configured")
             other_rows = (f'<div class="t0-kv"><span>{esc(L["t0_other_none"])}</span>'
                           f'<b class="{"ok-txt" if ost == "pass" else "mid-txt"}">{esc(ost.upper())}</b></div>')
+        other_panel = group_html + other_rows
         summary_rows = (
             f'<div class="t0-kv"><span>{esc(L["t0_rows_in"])}</span><b>{esc(tc.get("rows", 0))} → {esc(tc.get("applied", 0))}</b></div>'
             f'<div class="t0-kv"><span>{esc(L["t0_dupes"])}</span><b>{esc(tc.get("duplicates", 0))}</b></div>'
             f'<div class="t0-kv"><span>{esc(L["t0_reversals"])}</span><b>{esc(tc.get("reversals", 0))}</b></div>'
             f'<div class="t0-kv"><span>{esc(L["t0_settled"])}</span><b>{esc(ts.get("settled", "-"))} / {esc(tc.get("net", "-"))}</b></div>'
             f'<div class="t0-kv"><span>{esc(L["t0_vouchers"])}</span><b>{esc(ts.get("vouchers", 0))} · {"OK" if ts.get("voucherChainOk") else "BROKEN"}</b></div>'
+            + ((f'<div class="t0-kv"><span>{esc(L["t0_group_line"])}</span><b>{esc(to.get("groupPass", 0))}/{esc(to.get("groupCount", 0))} PASS</b></div>') if to.get("groupCount") else "")
         )
         t0_section = f"""
     <section class="card" id="t0">
@@ -1153,7 +1206,7 @@ def render(d, locale):
       </div>
       <div class="t0-grid" style="margin-top:12px">{cards}</div>
       <div class="t0-split">
-        <div class="t0-panel"><h4>{esc(L['t0_other'])}</h4>{other_rows}</div>
+        <div class="t0-panel"><h4>{esc(L['t0_other'])}</h4>{other_panel}</div>
         <div class="t0-panel"><h4>{esc(L['t0_more'])}</h4>{summary_rows}</div>
       </div>
       <div class="t0-note">{esc(L['t0_note'])}</div>
