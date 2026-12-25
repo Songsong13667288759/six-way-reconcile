@@ -89,7 +89,7 @@ def compute(summary, events, ws, ctx_info):
     dims = {}
     for r in rows:
         dk = r.get("dimension") or "未分组"
-        st = r.get("status") or "warn"
+        st = str(r.get("status") or "warn").strip().lower()
         dims.setdefault(dk, {"pass": 0, "warn": 0, "fail": 0})
         if st in ("pass", "warn", "fail"):
             dims[dk][st] += 1
@@ -132,33 +132,47 @@ def compute(summary, events, ws, ctx_info):
             col.append((d, n, lv))
         heat.append(col)
 
-    # remediation advice
+    # remediation advice (bilingual: render picks by locale)
     advice = []
+
+    def _adv(zh_text, en_text):
+        advice.append({"zh": zh_text, "en": en_text})
+
     if not chain_total:
-        advice.append("尚无审计事件：先运行一次六相符对账（six_check / six_way_reconcile），生成链式审计记录。")
+        _adv("尚无审计事件：先运行一次六相符对账（six_check / six_way_reconcile），生成链式审计记录。",
+             "No audit events yet: run a six-way check (six_check / six_way_reconcile) once to create the hash-chained audit log.")
     elif not chain_good:
-        advice.append(f"审计链校验未通过（首个异常事件 #{first_bad}）：立即排查是否被人工改写，并重新基线化。")
+        _adv(f"审计链校验未通过（首个异常事件 #{first_bad}）：立即排查是否被人工改写，并重新基线化。",
+             f"Audit chain verification failed (first bad event #{first_bad}): check whether the log was edited by hand, then re-baseline.")
     if fail_n:
-        advice.append(f"存在 {fail_n} 项 fail：优先核对证据目录、复合主键与金额/数量勾稽差异，修复后重跑。")
+        _adv(f"存在 {fail_n} 项 fail：优先核对证据目录、复合主键与金额/数量勾稽差异，修复后重跑。",
+             f"{fail_n} failing checks: start with the evidence directory, composite primary keys and amount/quantity variances, then re-run.")
     if warn_n:
-        advice.append(f"存在 {warn_n} 项 warn：确认是口径分层差异还是缺证据，缺证据项只在有证据后再升 PASS。")
+        _adv(f"存在 {warn_n} 项 warn：确认是口径分层差异还是缺证据，缺证据项只在有证据后再升 PASS。",
+             f"{warn_n} warnings: confirm whether they are scope-layer differences or missing evidence; missing-evidence rows only turn PASS once evidence exists.")
     if ev_ok < ev_total:
-        advice.append(f"证据覆盖 {ev_ok}/{ev_total}：补齐未生成证据（实时/索引/清单/权属）后再签发报告。")
+        _adv(f"证据覆盖 {ev_ok}/{ev_total}：补齐未生成证据（实时/索引/清单/权属）后再签发报告。",
+             f"Evidence coverage {ev_ok}/{ev_total}: generate the missing evidence (realtime / index / inventory / ownership) before signing off.")
     if risk in ("medium", "high"):
         top = [r.get("title") or "" for r in (sec.get("recommendations") or [])][:2]
-        advice.append(f"安全风险等级 {risk.upper()}：工作区发现 {sec_ws.get('findingCount', 0)} 处疑似敏感信息"
-                      + ("；" + "、".join(t for t in top if t) if top else "") + "。")
+        _adv(f"安全风险等级 {risk.upper()}：工作区发现 {sec_ws.get('findingCount', 0)} 处疑似敏感信息"
+             + ("；" + "、".join(t for t in top if t) if top else "") + "。",
+             f"Security risk {risk.upper()}: {sec_ws.get('findingCount', 0)} suspected sensitive items in the workspace"
+             + (" — " + "; ".join(t for t in top if t) if top else "") + ".")
     if len(events) >= 2:
         last = events[-1].get("output") or {}
         prev = events[-2].get("output") or {}
         dp = int(last.get("pass") or 0) - int(prev.get("pass") or 0)
         df = int(last.get("fail") or 0) - int(prev.get("fail") or 0)
         if df < 0 or dp > 0:
-            advice.append(f"趋势向好：最近一次比较 pass {dp:+d}、fail {df:+d}，建议固化当前口径与证据基线。")
+            _adv(f"趋势向好：最近一次比较 pass {dp:+d}、fail {df:+d}，建议固化当前口径与证据基线。",
+                 f"Trend improving: latest delta pass {dp:+d}, fail {df:+d}; freeze the current definition and evidence baseline.")
         elif df > 0:
-            advice.append(f"趋势预警：最近一次 fail {df:+d}，检查新增文件或口径变更。")
+            _adv(f"趋势预警：最近一次 fail {df:+d}，检查新增文件或口径变更。",
+                 f"Trend warning: latest fail {df:+d}; inspect new files or definition changes.")
     if not advice:
-        advice.append("当前无阻断项：保持定期体检，留存基线用于漂移对比。")
+        _adv("当前无阻断项：保持定期体检，留存基线用于漂移对比。",
+             "Nothing blocking: keep periodic checks and store baselines for drift comparison.")
 
     dim_meters = []
     order = summary.get("profile", {}).get("dimensions") or []
@@ -206,6 +220,8 @@ def render(d, locale):
         "chain_bad": "校验异常" if zh else "broken",
         "chain_na": "暂无记录" if zh else "no events",
         "heat_less": "少" if zh else "less", "heat_more": "多" if zh else "more",
+        "footer": ("T0数据洞察 · 由 render_insight.py 离线生成 · 本地数据 · 零网络 · 零凭据 · 零遥测" if zh else
+                   "T0 Data Insight · generated offline by render_insight.py · local data · zero network · zero credentials · zero telemetry"),
     }
     s = d["summary"]
     prof = s.get("profile") or {}
@@ -228,7 +244,7 @@ def render(d, locale):
       <div class="kpi"><div class="k-lab">{esc(L['chain'])}</div><div class="k-num {chain_cls}-txt">{chain_txt}</div>
         <div class="k-sub">{d['chain_ok']}/{d['chain_total']} events</div></div>
       <div class="kpi"><div class="k-lab">{esc(L['verdict'])}</div><div class="k-verdict">{esc(s.get('summary') or '-')}</div>
-        <div class="k-sub">{esc(prof.get('label') or prof.get('key') or '-')} · {esc(prof.get('status') or '-')}</div></div>
+        <div class="k-sub">{esc((prof.get('label') if zh else (prof.get('labelEn') or prof.get('label'))) or prof.get('key') or '-')} · {esc(prof.get('status') or '-')}</div></div>
     </section>"""
 
     dims_html = "".join(f"""
@@ -237,10 +253,10 @@ def render(d, locale):
         <div class="dim-s"><span class="ok-txt">{m['pass']} pass</span> · <span class="mid-txt">{m['warn']} warn</span> · <span class="bad-txt">{m['fail']} fail</span></div></div>"""
                             for m in d["dims"])
 
-    bad_rows = [r for r in d["rows"] if (r.get("status") or "") in ("fail", "warn")]
+    bad_rows = [r for r in d["rows"] if str(r.get("status") or "").strip().lower() in ("fail", "warn")]
     bad_rows = (bad_rows[:24])
     an_html = "".join(f"""
-      <tr><td><span class="pill {esc(r.get('status'))}">{esc(r.get('status'))}</span></td>
+      <tr><td><span class="pill {esc(str(r.get('status') or '').lower())}">{esc(r.get('status'))}</span></td>
         <td>{esc(r.get('dimension') or '')}</td><td>{esc(r.get('item') or r.get('name') or '')}</td>
         <td class="mono">{esc(r.get('measured') or r.get('detail') or '')}</td></tr>""" for r in bad_rows) or \
              f'<tr><td colspan="4" class="muted">{esc(L["none"])}</td></tr>'
@@ -279,7 +295,7 @@ def render(d, locale):
     ctx_chips = "".join(f"<span class='chip'>{esc(k)}: {esc(v)}</span>" for k, v in ctx.items()) or \
                 f"<span class='muted'>{esc(L['none'])}</span>"
     tools_html = "".join(f"<span class='tool'>{esc(t)}</span>" for t in TOOLS)
-    advice_html = "".join(f"<li>{esc(a)}</li>" for a in d["advice"])
+    advice_html = "".join(f"<li>{esc(a['zh'] if zh else a['en'])}</li>" for a in d["advice"])
 
     return f"""<!DOCTYPE html>
 <html lang="{'zh-CN' if zh else 'en'}"><head><meta charset="utf-8">
@@ -354,7 +370,7 @@ footer{{color:var(--muted);font-size:11px;margin-top:18px;text-align:center}}
     <h2 style="margin-top:14px">{esc(L['tools'])}</h2><div class="chips">{tools_html}</div>
     <h2 style="margin-top:14px">{esc(L['advice'])}</h2><ol class="advice">{advice_html}</ol></div>
 </section>
-<footer>T0数据洞察 · 由 render_insight.py 离线生成 · 本地数据 · 零网络 · 零凭据 · 零遥测</footer>
+<footer>{esc(L['footer'])}</footer>
 </div></body></html>"""
 
 

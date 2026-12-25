@@ -1,0 +1,7 @@
+﻿相符维度,核对项,结果,实测,说明
+1 · Connection,Connection / credentials / identity / balance snapshot,PASS,"ok=True, credential=True, 试运行主体, balance=—",checked_at=2026-12-25 16:45; source=trial-fixture
+2 · Entity Index,Objects / entities / active / deleted / key cross-check,PASS,3 entities / 3 active / 0 deleted; key mismatch 0 / duplicate keys 0,key fields: transaction_id + account_id
+3 · Asset Integrity,Sync directory and asset inventory integrity,PASS,"sync rows 4, asset rows 5, deep checks 0, variances 0",size+header verification
+4 · Reports,Check flags / duplicate headers / bidirectional index check / reconciliation rules,PASS,"checks OK 4/4, duplicate headers 0, index gaps 0, ghost entries 0",Index compared against actual files in both directions
+5 · Scope Layers,A Core GL / B Clearing batch / B3 Bank receipt / C Manual voucher / D External match (redefinable per industry),PASS,A3组 / B1 + B3 4 / C0 / D1,Layers listed separately without double counting; unkeyed entries disclosed as boundaries
+6 · Ownership,Ownership/compliance evidence + path uniqueness,PASS,"0 duplicate paths; ownership doc 218 chars; cues hit: 冲正, 对账, 清算, 合规, 留痕",Ownership evidence cross-checked; unauthorized content never reported as synced

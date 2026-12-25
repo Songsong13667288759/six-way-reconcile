@@ -1,0 +1,380 @@
+{
+  "plugin": "AllWays Reconcile Board",
+  "plugin_version": "8.1.1",
+  "policy_version": "six-way-2.0",
+  "industry": "finance",
+  "industry_label": "Finance & Payments",
+  "industry_status": "tested",
+  "base": "/tmp/allways_demo/examples/quickstart-finance",
+  "checked_at": "2026-12-25 22:31:01",
+  "now": "2026-12-25 22:31",
+  "elapsed": 0.02,
+  "summary": "All six dimensions reconciled",
+  "pass": 6,
+  "warn": 0,
+  "fail": 0,
+  "rows": [
+    {
+      "id": "D1.connection",
+      "dimension": "1 · Connection",
+      "item": "Connection / credentials / identity / balance snapshot",
+      "status": "PASS",
+      "measured": "ok=True, credential=True, 试运行主体, balance=—",
+      "note": "checked_at=2026-12-25 16:45; source=trial-fixture"
+    },
+    {
+      "id": "D2.entity_index",
+      "dimension": "2 · Entity Index",
+      "item": "Objects / entities / active / deleted / key cross-check",
+      "status": "PASS",
+      "measured": "3 entities / 3 active / 0 deleted; key mismatch 0 / duplicate keys 0",
+      "note": "key fields: transaction_id + account_id"
+    },
+    {
+      "id": "D3.asset_integrity",
+      "dimension": "3 · Asset Integrity",
+      "item": "Sync directory and asset inventory integrity",
+      "status": "PASS",
+      "measured": "sync rows 4, asset rows 5, deep checks 0, variances 0",
+      "note": "size+header verification"
+    },
+    {
+      "id": "D4.reports",
+      "dimension": "4 · Reports",
+      "item": "Check flags / duplicate headers / bidirectional index check / reconciliation rules",
+      "status": "PASS",
+      "measured": "checks OK 4/4, duplicate headers 0, index gaps 0, ghost entries 0",
+      "note": "Index compared against actual files in both directions"
+    },
+    {
+      "id": "D5.scope_layers",
+      "dimension": "5 · Scope Layers",
+      "item": "A Core GL / B Clearing batch / B3 Bank receipt / C Manual voucher / D External match (redefinable per industry)",
+      "status": "PASS",
+      "measured": "A3组 / B1 + B3 4 / C0 / D1",
+      "note": "Layers listed separately without double counting; unkeyed entries disclosed as boundaries"
+    },
+    {
+      "id": "D6.ownership",
+      "dimension": "6 · Ownership",
+      "item": "Ownership/compliance evidence + path uniqueness",
+      "status": "PASS",
+      "measured": "0 duplicate paths; ownership doc 218 chars; cues hit: 冲正, 对账, 清算, 合规, 留痕",
+      "note": "Ownership evidence cross-checked; unauthorized content never reported as synced"
+    }
+  ],
+  "file_total": 13,
+  "size_mb": 0.0,
+  "audio_total": 5,
+  "asset_total": 5,
+  "layers": {
+    "A": 3,
+    "B": 1,
+    "B3": 4,
+    "C": 0,
+    "D": 1
+  },
+  "account": {
+    "nickname": "试运行主体",
+    "availablePoints": "—"
+  },
+  "detection": {
+    "method": "auto",
+    "ambiguous": false,
+    "chosen": "finance",
+    "candidates": [
+      {
+        "key": "finance",
+        "score": 5
+      }
+    ],
+    "scores": {
+      "finance": 5
+    }
+  },
+  "redacted": false,
+  "sample": false,
+  "profile": {
+    "key": "finance",
+    "label": "金融与支付",
+    "labelEn": "Finance & Payments",
+    "status": "tested",
+    "entityKey": "transaction_id / account_id",
+    "entityKeyFields": [
+      "transaction_id",
+      "account_id"
+    ],
+    "entityKeyNames": [
+      "transaction_id",
+      "txn_id",
+      "voucher_id",
+      "凭证号",
+      "流水号",
+      "交易流水号",
+      "entry_id",
+      "account_id",
+      "accountId",
+      "账号",
+      "账户号",
+      "account_no"
+    ],
+    "assetExamples": [
+      "对账单",
+      "回单",
+      "合同",
+      "风控报告",
+      "交易流水"
+    ],
+    "complianceCues": [
+      "冲正",
+      "对账",
+      "清算",
+      "授信",
+      "合规",
+      "留痕"
+    ],
+    "layerLabels": {
+      "A": {
+        "zh": "核心总账",
+        "en": "Core GL"
+      },
+      "B": {
+        "zh": "清算批次",
+        "en": "Clearing batch"
+      },
+      "B3": {
+        "zh": "银行回单",
+        "en": "Bank receipt"
+      },
+      "C": {
+        "zh": "手工凭证",
+        "en": "Manual voucher"
+      },
+      "D": {
+        "zh": "外部对账",
+        "en": "External match"
+      }
+    },
+    "dimensions": [
+      "一 · 账号连接",
+      "二 · 实体索引",
+      "三 · 资产实物",
+      "四 · 清单报表",
+      "五 · 口径分层",
+      "六 · 内容与权属"
+    ],
+    "dimensionsEn": [
+      "1 · Connection",
+      "2 · Entity Index",
+      "3 · Asset Integrity",
+      "4 · Reports",
+      "5 · Scope Layers",
+      "6 · Ownership & Compliance"
+    ],
+    "ledgers": [
+      "资金账",
+      "交易账",
+      "凭证账",
+      "合规账"
+    ],
+    "ledgersEn": [
+      "Fund Ledger",
+      "Transaction Ledger",
+      "Voucher Ledger",
+      "Compliance Ledger"
+    ],
+    "files": {
+      "inventory": [
+        "*台账.csv",
+        "*总清单*.csv"
+      ],
+      "manifest": [
+        "*落盘总索引*.csv",
+        "*索引表*.csv"
+      ],
+      "assetInventory": [
+        "*资产清单*.csv",
+        "*清单.csv"
+      ],
+      "ownership": [
+        "*合规定稿*.md",
+        "*授权书*.md"
+      ],
+      "verify": [
+        "*校验*.csv",
+        "*核对表*.csv"
+      ],
+      "syncReport": [
+        "*同步报表*.csv",
+        "*同步明细*.csv"
+      ]
+    }
+  },
+  "evidence": {
+    "realtime": "_realtime_state.json",
+    "index": "transactions_index.json",
+    "manifest": "全量落盘总索引.csv",
+    "inventory": "凭证总清单.csv",
+    "assetInventory": "资产清单.csv",
+    "verify": "流水校验.csv",
+    "syncReport": "流水同步报表.csv",
+    "syncDir": "_sync",
+    "ownership": "清算合规定稿.md"
+  },
+  "reconciliation": null,
+  "rules_file": null,
+  "security": {
+    "schema": "allways-netsec/1",
+    "generatedAt": "2026-12-25 22:31:02",
+    "source": {
+      "schema": "allways-netsec-source/1",
+      "root": "/tmp/allways_demo/plugin",
+      "filesScanned": 14,
+      "networkImports": 0,
+      "dynamicCalls": 0,
+      "subprocessFiles": [
+        "mcp/server.py",
+        "modules/workbench.py",
+        "skills/six-way-reconcile-dashboard/scripts/run_checks.py"
+      ],
+      "subprocessAllowlist": [
+        "mcp/server.py",
+        "modules/workbench.py",
+        "skills/six-way-reconcile-dashboard/scripts/run_checks.py"
+      ],
+      "subprocessAllowReasons": {
+        "mcp/server.py": "fixed-argv launcher for bundled scripts, shell=False",
+        "modules/workbench.py": "read-only git queries with fixed argv",
+        "skills/six-way-reconcile-dashboard/scripts/run_checks.py": "CI gate running tests and builds"
+      },
+      "subprocessOutsideAllowlist": 0,
+      "secretLiterals": 0,
+      "sensitiveFiles": 0,
+      "findings": [],
+      "ok": true
+    },
+    "workspace": {
+      "base": "/tmp/allways_demo/examples/quickstart-finance",
+      "filesScanned": 13,
+      "filesSkipped": 4,
+      "bytesScanned": 22495,
+      "findings": [],
+      "findingCount": 0,
+      "bySeverity": {
+        "high": 0,
+        "medium": 0,
+        "low": 0
+      },
+      "byType": {},
+      "riskLevel": "low"
+    },
+    "riskLevel": "low",
+    "recommendations": [
+      {
+        "id": "netseg",
+        "title": "保持零网络与零凭据",
+        "titleEn": "Keep zero-network and zero-credential posture",
+        "advice": "不新增出站连接、遥测或内置令牌；如需联网能力，单独评审并显式开关",
+        "adviceEn": "No outbound calls, telemetry or embedded tokens; any online capability needs separate review and an explicit opt-in",
+        "basis": "《网络安全法》第二十一条；最小权限原则"
+      },
+      {
+        "id": "minimize",
+        "title": "数据最小必要",
+        "titleEn": "Data minimisation",
+        "advice": "核对前先删除或排除与对账无关的个人信息文件；只读工作区内必要数据",
+        "adviceEn": "Remove or exclude personal data not needed for reconciliation; read only what the workspace needs",
+        "basis": "《个人信息保护法》第六条、第五十一条"
+      },
+      {
+        "id": "redact",
+        "title": "共享前脱敏与样例标识",
+        "titleEn": "Redact and sample-mark before sharing",
+        "advice": "对外分享报告时使用 --redact 掩码主键/昵称/差异表，并以 --sample 标注样例数据；掩码为哈希前缀，非匿名化保证",
+        "adviceEn": "Use --redact for keys/nicknames/variances and --sample for sample data; masking is hash-prefix masking, not anonymisation",
+        "basis": "《个人信息保护法》第七十三条（去标识化）；GDPR Art.5/25"
+      },
+      {
+        "id": "secrets",
+        "title": "密钥与口令零落盘",
+        "titleEn": "No secrets at rest",
+        "advice": "工作区出现私钥、云令牌、口令赋值时先轮换密钥再清理，不能只删文件；不要将 .env/密钥文件纳入对账目录",
+        "adviceEn": "Rotate any exposed key/password before cleaning up; keep .env and key files out of reconciliation folders",
+        "basis": "《数据安全法》第二十七条；等保 2.0 访问控制"
+      },
+      {
+        "id": "pii",
+        "title": "个人敏感信息分级",
+        "titleEn": "Classify personal data",
+        "advice": "身份证号、银行卡号、手机号、邮箱建议分库分级管理，报告与差异 CSV 仅保留必要字段",
+        "adviceEn": "Classify ID numbers, bank cards, phones and e-mails; keep only necessary fields in reports and variance CSVs",
+        "basis": "《数据安全法》第二十一条（分类分级）；《个人信息保护法》第二十八条"
+      },
+      {
+        "id": "audit",
+        "title": "审计日志完整性",
+        "titleEn": "Audit-log integrity",
+        "advice": "定期运行 verify_audit.py 校验链式 SHA-256 审计日志，按内控要求留存不少于六个月",
+        "adviceEn": "Run verify_audit.py regularly on the chained audit log and retain it for the required period (>= 6 months under PRC law)",
+        "basis": "《网络安全法》第二十一条（网络日志留存不少于六个月）"
+      },
+      {
+        "id": "rules",
+        "title": "规则文件只作数据",
+        "titleEn": "Rules are data only",
+        "advice": "勾稽规则 JSON 不执行任何代码；不要接受来源不明的规则文件，越界路径一律拒绝",
+        "adviceEn": "Reconciliation rule JSON is never executed; reject untrusted rule files and escaping paths",
+        "basis": "《数据安全法》第二十七条；输入校验（OWASP ASVS 5.1）"
+      },
+      {
+        "id": "mcp",
+        "title": "MCP 最小暴露面",
+        "titleEn": "Least-exposed MCP surface",
+        "advice": "MCP 服务器保持零鉴权的本地 stdio、固定 argv、无 shell；仅在有隔离要求的本机启用，不暴露公网端口",
+        "adviceEn": "MCP server stays local stdio, zero-auth, fixed argv, no shell; never expose it on a public port",
+        "basis": "《网络安全法》第二十一条（边界防护）；等保 2.0"
+      },
+      {
+        "id": "backup",
+        "title": "备份与可恢复",
+        "titleEn": "Backup and recovery",
+        "advice": "对账报告、审计日志与基线定期离线备份，确保基线漂移对比可追溯",
+        "adviceEn": "Back up reports, audit log and baselines offline so drift comparisons remain traceable",
+        "basis": "《网络安全法》第二十一条（数据备份）；等保 2.0"
+      },
+      {
+        "id": "review",
+        "title": "海外数据合规复核",
+        "titleEn": "Overseas data-transfer review",
+        "advice": "面向海外市场上架或跨境使用时，先做数据出境与本地隐私法评估（如 GDPR、CCPA），不要把真实客户数据带入样例包",
+        "adviceEn": "Before overseas listing or cross-border use, assess data-transfer duties (GDPR/CCPA) and keep real customer data out of sample packages",
+        "basis": "《数据安全法》第三十六条、第五十六条；《个人信息保护法》第三十八条"
+      }
+    ],
+    "engine": {
+      "tool": "netsec_guard.py",
+      "network": false,
+      "stdlibOnly": true
+    },
+    "boundaries": {
+      "zh": [
+        "本体检是本地静态与文本扫描清单，不是渗透测试、不是法律意见、不构成等保测评或任何合规认证。",
+        "源码扫描仅覆盖随包运行时脚本（modules/mcp/skills），不覆盖解释器、第三方操作系统或用户自装脚本。",
+        "工作区扫描有文件数/字节上限，跳过二进制、压缩包与加密文件；未命中不等于不存在泄露。",
+        "所有命中只保留类型、文件、行号与掩码占位（••••[长度]），不保留原始敏感值。",
+        "合规条目为工程建议对照，具体适用与留存期限请以法务/合规部门意见为准。"
+      ],
+      "en": [
+        "This audit is a local static and text-scan checklist: not a penetration test, not legal advice and not a certified compliance assessment.",
+        "Source scanning covers bundled runtime scripts (modules/mcp/skills) only, not the interpreter, OS, or user-installed scripts.",
+        "Workspace scanning is bounded by file count and bytes and skips binaries, archives and encrypted files; no hit does not prove absence of a leak.",
+        "Every hit keeps only type, file, line and a masked placeholder (••••[length]); raw sensitive values are never retained.",
+        "Compliance references are engineering suggestions; applicability and retention periods must be confirmed by legal/compliance owners."
+      ]
+    }
+  },
+  "security_report": null,
+  "deep": false,
+  "locale": "en",
+  "baseline": {}
+}

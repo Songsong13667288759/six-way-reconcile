@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>finance · T0 Data Insight · Panoramic Board</title>
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--ink:#132038;--muted:#6b7a90;--line:#e3e9f2;--ok:#0aa77a;--mid:#e6a23c;--bad:#d9534f;--brand:#1a4480;--accent:#00b389;--soft:#7fb3f5}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif}
+.wrap{max-width:1440px;margin:0 auto;padding:22px 22px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--brand);display:grid;place-items:center;color:#fff;font-weight:700}
+h1{font-size:20px;margin:0} .sub{color:var(--muted);font-size:12px}
+.meta{margin-left:auto;color:var(--muted);font-size:12px;text-align:right}
+section{margin-bottom:16px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;min-height:86px}
+.k-lab{font-size:12px;color:var(--muted)} .k-num{font-size:26px;font-weight:700;margin-top:2px} .k-num span{font-size:13px;color:var(--muted);font-weight:500}
+.k-sub{font-size:11px;color:var(--muted);margin-top:2px} .k-verdict{font-weight:600;margin-top:4px;font-size:13px}
+.kpi.hero{background:linear-gradient(135deg,#1a4480,#0f2f5c);color:#fff;border:0}
+.kpi.hero .k-lab{color:#bcd3f5} .kpi.hero .k-sub{color:#bcd3f5}
+.ring{position:absolute;right:12px;top:12px;width:56px;height:56px;border-radius:50%;background:conic-gradient(#00d6a3 calc(var(--p)*1%),rgba(255,255,255,.18) 0);display:grid;place-items:center}
+.ring span{display:none}
+.grid2{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}
+.grid2b{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.card h2{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2::before{content:"";width:4px;height:14px;border-radius:2px;background:var(--accent)}
+.dim{margin-bottom:11px} .dim-h{display:flex;justify-content:space-between;font-size:12.5px}
+.bar{height:9px;background:#eef2f8;border-radius:99px;overflow:hidden;display:flex;margin:4px 0 2px}
+.bar i{display:block;height:100%} .bar .ok,.dot.ok,.lv3,.lv4{background:var(--ok)} .bar .mid,.dot.mid{background:var(--mid)} .bar .bad,.dot.bad{background:var(--bad)}
+.dim-s{font-size:11px;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:12px} th,td{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:600;font-size:11.5px} .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#3c4a63;word-break:break-all}
+.pill{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:#eef2f8;color:#4a5a73}
+.pill.fail,.pill.high{background:#fde8e7;color:#b4362f} .pill.warn,.pill.medium{background:#fdf3e2;color:#9b6a10} .pill.pass,.pill.low{background:#e2f6ef;color:#087a5a}
+.ok-txt{color:var(--ok)} .mid-txt{color:#b0771a} .bad-txt{color:#b4362f} .muted{color:var(--muted)}
+.trend{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:6px}
+.tbar{flex:1;min-width:6px;height:100%;display:flex;align-items:flex-end}
+.stack{width:100%;display:flex;flex-direction:column-reverse;border-radius:4px 4px 2px 2px;overflow:hidden}
+.stack i{display:block} .lg{font-size:11.5px;color:var(--muted);margin-left:10px} .dot{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+.heat{display:flex;gap:4px} .hcol{display:flex;flex-direction:column;gap:4px}
+.heat i{width:13px;height:13px;border-radius:3px;display:block} .lv0{background:#eaf0f8} .lv1{background:#c9e9de} .lv2{background:#9fdcc6} .lv3{background:#41c49f} .lv4{background:#0aa77a}
+.chips{display:flex;flex-wrap:wrap;gap:6px} .chip{background:#f1f5fb;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:11.5px}
+.tool{background:#edf3fc;color:#20477f;border-radius:8px;padding:3px 9px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace}
+.flist{margin:0;padding:0;list-style:none} .flist li{padding:3px 0;font-size:12px;border-bottom:1px dashed var(--line)}
+ol.advice{margin:0;padding-left:18px} ol.advice li{margin-bottom:6px}
+footer{color:var(--muted);font-size:11px;margin-top:18px;text-align:center}
+@media (max-width:1000px){.kpis{grid-template-columns:repeat(2,1fr)}.grid2,.grid2b{grid-template-columns:1fr}}
+</style></head><body><div class="wrap">
+<header><div class="logo">T0</div><div><h1>T0 Data Insight · Panoramic Board</h1><div class="sub">Six-way reconciliation × context ledger × security audit</div></div>
+<div class="meta">en · 0.02s · allways-insight/1</div></header>
+
+    <section class="kpis">
+      <div class="kpi hero"><div class="k-lab">Health score</div><div class="k-num">100<span>/100</span></div>
+        <div class="ring" style="--p:100"><span>100</span></div></div>
+      <div class="kpi"><div class="k-lab">Pass</div><div class="k-num ok-txt">6</div></div>
+      <div class="kpi"><div class="k-lab">Warn</div><div class="k-num mid-txt">0</div></div>
+      <div class="kpi"><div class="k-lab">Fail</div><div class="k-num bad-txt">0</div></div>
+      <div class="kpi"><div class="k-lab">Evidence</div><div class="k-num">9<span>/9</span></div></div>
+      <div class="kpi"><div class="k-lab">Security risk</div><div class="k-num ok-txt">LOW</div></div>
+      <div class="kpi"><div class="k-lab">Audit chain</div><div class="k-num ok-txt">verified</div>
+        <div class="k-sub">2/2 events</div></div>
+      <div class="kpi"><div class="k-lab">Latest verdict</div><div class="k-verdict">All six dimensions reconciled</div>
+        <div class="k-sub">Finance &amp; Payments · tested</div></div>
+    </section>
+<section class="grid2">
+  <div class="card"><h2>Six dimensions</h2>
+      <div class="dim"><div class="dim-h"><b>1 · Connection</b><span>100.0%</span></div>
+        <div class="bar"><i class="ok" style="width:100.0%"></i><i class="mid" style="width:0.0%"></i><i class="bad" style="width:0.0%"></i></div>
+        <div class="dim-s"><span class="ok-txt">1 pass</span> · <span class="mid-txt">0 warn</span> · <span class="bad-txt">0 fail</span></div></div>
+      <div class="dim"><div class="dim-h"><b>2 · Entity Index</b><span>100.0%</span></div>
+        <div class="bar"><i class="ok" style="width:100.0%"></i><i class="mid" style="width:0.0%"></i><i class="bad" style="width:0.0%"></i></div>
+        <div class="dim-s"><span class="ok-txt">1 pass</span> · <span class="mid-txt">0 warn</span> · <span class="bad-txt">0 fail</span></div></div>
+      <div class="dim"><div class="dim-h"><b>3 · Asset Integrity</b><span>100.0%</span></div>
+        <div class="bar"><i class="ok" style="width:100.0%"></i><i class="mid" style="width:0.0%"></i><i class="bad" style="width:0.0%"></i></div>
+        <div class="dim-s"><span class="ok-txt">1 pass</span> · <span class="mid-txt">0 warn</span> · <span class="bad-txt">0 fail</span></div></div>
+      <div class="dim"><div class="dim-h"><b>4 · Reports</b><span>100.0%</span></div>
+        <div class="bar"><i class="ok" style="width:100.0%"></i><i class="mid" style="width:0.0%"></i><i class="bad" style="width:0.0%"></i></div>
+        <div class="dim-s"><span class="ok-txt">1 pass</span> · <span class="mid-txt">0 warn</span> · <span class="bad-txt">0 fail</span></div></div>
+      <div class="dim"><div class="dim-h"><b>5 · Scope Layers</b><span>100.0%</span></div>
+        <div class="bar"><i class="ok" style="width:100.0%"></i><i class="mid" style="width:0.0%"></i><i class="bad" style="width:0.0%"></i></div>
+        <div class="dim-s"><span class="ok-txt">1 pass</span> · <span class="mid-txt">0 warn</span> · <span class="bad-txt">0 fail</span></div></div>
+      <div class="dim"><div class="dim-h"><b>6 · Ownership</b><span>100.0%</span></div>
+        <div class="bar"><i class="ok" style="width:100.0%"></i><i class="mid" style="width:0.0%"></i><i class="bad" style="width:0.0%"></i></div>
+        <div class="dim-s"><span class="ok-txt">1 pass</span> · <span class="mid-txt">0 warn</span> · <span class="bad-txt">0 fail</span></div></div></div>
+  <div class="card"><h2>Trend (last 30 runs)</h2><div class="trend">
+          <div class="tbar" title="2026-12-25 22:31 seq=1 pass=6 warn=0 fail=0 risk=low">
+            <div class="stack" style="height:100.0%">
+              <i class="bad" style="flex:0"></i><i class="mid" style="flex:0"></i><i class="ok" style="flex:6"></i>
+            </div></div>
+          <div class="tbar" title="2026-12-25 22:31 seq=2 pass=6 warn=0 fail=0 risk=low">
+            <div class="stack" style="height:100.0%">
+              <i class="bad" style="flex:0"></i><i class="mid" style="flex:0"></i><i class="ok" style="flex:6"></i>
+            </div></div></div><div style="margin-top:6px"><span class="lg"><i class="dot ok"></i>Pass</span><span class="lg"><i class="dot mid"></i>Warn</span><span class="lg"><i class="dot bad"></i>Fail</span></div>
+    <h2 style="margin-top:14px">Activity heat-map (12 weeks)</h2><div class="heat"><div class="hcol"><i class="lv0" title="2026-10-03 · 0"></i><i class="lv0" title="2026-10-04 · 0"></i><i class="lv0" title="2026-10-05 · 0"></i><i class="lv0" title="2026-10-06 · 0"></i><i class="lv0" title="2026-10-07 · 0"></i><i class="lv0" title="2026-10-08 · 0"></i><i class="lv0" title="2026-10-09 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-10-10 · 0"></i><i class="lv0" title="2026-10-11 · 0"></i><i class="lv0" title="2026-10-12 · 0"></i><i class="lv0" title="2026-10-13 · 0"></i><i class="lv0" title="2026-10-14 · 0"></i><i class="lv0" title="2026-10-15 · 0"></i><i class="lv0" title="2026-10-16 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-10-17 · 0"></i><i class="lv0" title="2026-10-18 · 0"></i><i class="lv0" title="2026-10-19 · 0"></i><i class="lv0" title="2026-10-20 · 0"></i><i class="lv0" title="2026-10-21 · 0"></i><i class="lv0" title="2026-10-22 · 0"></i><i class="lv0" title="2026-10-23 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-10-24 · 0"></i><i class="lv0" title="2026-10-25 · 0"></i><i class="lv0" title="2026-10-26 · 0"></i><i class="lv0" title="2026-10-27 · 0"></i><i class="lv0" title="2026-10-28 · 0"></i><i class="lv0" title="2026-10-29 · 0"></i><i class="lv0" title="2026-10-30 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-10-31 · 0"></i><i class="lv0" title="2026-11-01 · 0"></i><i class="lv0" title="2026-11-02 · 0"></i><i class="lv0" title="2026-11-03 · 0"></i><i class="lv0" title="2026-11-04 · 0"></i><i class="lv0" title="2026-11-05 · 0"></i><i class="lv0" title="2026-11-06 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-11-07 · 0"></i><i class="lv0" title="2026-11-08 · 0"></i><i class="lv0" title="2026-11-09 · 0"></i><i class="lv0" title="2026-11-10 · 0"></i><i class="lv0" title="2026-11-11 · 0"></i><i class="lv0" title="2026-11-12 · 0"></i><i class="lv0" title="2026-11-13 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-11-14 · 0"></i><i class="lv0" title="2026-11-15 · 0"></i><i class="lv0" title="2026-11-16 · 0"></i><i class="lv0" title="2026-11-17 · 0"></i><i class="lv0" title="2026-11-18 · 0"></i><i class="lv0" title="2026-11-19 · 0"></i><i class="lv0" title="2026-11-20 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-11-21 · 0"></i><i class="lv0" title="2026-11-22 · 0"></i><i class="lv0" title="2026-11-23 · 0"></i><i class="lv0" title="2026-11-24 · 0"></i><i class="lv0" title="2026-11-25 · 0"></i><i class="lv0" title="2026-11-26 · 0"></i><i class="lv0" title="2026-11-27 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-11-28 · 0"></i><i class="lv0" title="2026-11-29 · 0"></i><i class="lv0" title="2026-11-30 · 0"></i><i class="lv0" title="2026-12-01 · 0"></i><i class="lv0" title="2026-12-02 · 0"></i><i class="lv0" title="2026-12-03 · 0"></i><i class="lv0" title="2026-12-04 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-12-05 · 0"></i><i class="lv0" title="2026-12-06 · 0"></i><i class="lv0" title="2026-12-07 · 0"></i><i class="lv0" title="2026-12-08 · 0"></i><i class="lv0" title="2026-12-09 · 0"></i><i class="lv0" title="2026-12-10 · 0"></i><i class="lv0" title="2026-12-11 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-12-12 · 0"></i><i class="lv0" title="2026-12-13 · 0"></i><i class="lv0" title="2026-12-14 · 0"></i><i class="lv0" title="2026-12-15 · 0"></i><i class="lv0" title="2026-12-16 · 0"></i><i class="lv0" title="2026-12-17 · 0"></i><i class="lv0" title="2026-12-18 · 0"></i></div><div class="hcol"><i class="lv0" title="2026-12-19 · 0"></i><i class="lv0" title="2026-12-20 · 0"></i><i class="lv0" title="2026-12-21 · 0"></i><i class="lv0" title="2026-12-22 · 0"></i><i class="lv0" title="2026-12-23 · 0"></i><i class="lv0" title="2026-12-24 · 0"></i><i class="lv2" title="2026-12-25 · 2"></i></div></div>
+    <div class="sub" style="margin-top:4px">less ◻ → ◼ more</div></div>
+</section>
+<section class="card"><h2>Anomaly drill-down</h2>
+<table><thead><tr><th>status</th><th>dimension</th><th>item</th><th>measured</th></tr></thead><tbody><tr><td colspan="4" class="muted">none</td></tr></tbody></table></section>
+<section class="grid2b">
+  <div class="card"><h2>Security &amp; data-leak audit</h2>
+    <div class="chips" style="margin-bottom:8px">
+      <span class="pill low">LOW</span>
+      <span class="chip">source ok: True</span>
+      <span class='chip'>networkImports: 0</span>
+      <span class="chip">workspace findings: 0</span>
+      <span class="chip">files scanned: 13</span>
+      <span class="chip">bytes: 22495</span>
+    </div><div class='muted'>none</div></div>
+  <div class="card"><h2>Context &amp; workspace footprint</h2><div class="chips"><span class='muted'>none</span></div>
+    <h2 style="margin-top:14px">Available capabilities (MCP tools)</h2><div class="chips"><span class='tool'>six_way_reconcile</span><span class='tool'>render_dashboard</span><span class='tool'>verify_audit_chain</span><span class='tool'>list_industry_profiles</span><span class='tool'>context_ledger</span><span class='tool'>context_fold</span><span class='tool'>inspect_context</span><span class='tool'>render_workbench</span><span class='tool'>security_audit</span><span class='tool'>capability_catalog</span></div>
+    <h2 style="margin-top:14px">Actionable advice</h2><ol class="advice"><li>Nothing blocking: keep periodic checks and store baselines for drift comparison.</li></ol></div>
+</section>
+<footer>T0 Data Insight · generated offline by render_insight.py · local data · zero network · zero credentials · zero telemetry</footer>
+</div></body></html>

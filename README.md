@@ -1,6 +1,6 @@
 # AllWays Reconcile Board · 国内版
 
-**English**: [README_EN.md](README_EN.md) · **Website**: https://songsong13667288759.github.io/six-way-reconcile/ · **Latest release**: [v8.1.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.1.0)
+**English**: [README_EN.md](README_EN.md) · **Website**: https://songsong13667288759.github.io/six-way-reconcile/ · **Latest release**: [v8.1.1](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.1.1)
 
 > 海外安装：Claude Code `/plugin marketplace add Songsong13667288759/six-way-reconcile`；Gemini CLI `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile`；通用 MCP 见 [README_EN.md](README_EN.md)。
 
@@ -11,15 +11,23 @@
 > /plugin marketplace add https://github.com/Songsong13667288759/six-way-reconcile
 > /plugin install six-way-reconcile@allways-reconcile
 > ```
-> **方式 B · 直接下载使用**：[Release v8.0.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.1.0) 里的 ZIP（技能包 / 16 厂商发行包 / 完整源码）解压即用，脚本只依赖 Python 3 标准库，全程离线。
+> **方式 B · 直接下载使用**：[Release v8.1.1](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.1.1) 里的 ZIP（技能包 / 16 厂商发行包 / 完整源码）解压即用，脚本只依赖 Python 3 标准库，全程离线。
 > **方式 C · 公开市场上架进度**：WorkBuddy 开放平台「技能」市场（个人开发者可发布，待上传）、SkillHub（审核中）、WorkBuddy Market 社区目录 PR #145（审核中）、CodeBuddy 官方市场 PR #54（待维护者合并）。
 > 官网：https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK
 
-**插件标识** `six-way-reconcile` · **版本** 8.1.0（构建元数据 `8.1.0+cn`）· **形态** 技能 + 本地脚本（零本地进程连接器）· **运行** 全本地
+**插件标识** `six-way-reconcile` · **版本** 8.1.1（构建元数据 `8.1.1+cn`）· **形态** 技能 + 本地脚本（零本地进程连接器）· **运行** 全本地
 
 跨行业、财务级的「六相符」对账与实时看板插件：把「实时清 · 实时结 · 实时六相符」
 做成一条命令就能复核的本地能力。**音乐/音频只是首个已验证类别，不是前提**——任何行业
 通过 `profiles/industries.json` 加一条配置即可接入。
+
+## 演示（30 秒看到真实输出）
+
+- 在线样例（合成金融数据，无真实信息）：[全景洞察看板](https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html) · [六相符看板](https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html)
+- 本地复现：`python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en` → `PASS 6 WARN 0 FAIL 0`（0.02 s）；再跑 `render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html`。
+- 样例目录 `examples/quickstart-finance/` 含六维证据、2 条 SHA-256 审计链事件、两份英文看板与 4 条故障注入预期，说明见 [`examples/README.md`](examples/README.md)。
+
+---
 
 ## 一、它回答三个问题
 

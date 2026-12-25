@@ -4,6 +4,22 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.1.1 — 2026-12-25 (全景洞察看板修复 + 能力目录版本对齐 + 测试基线修复)
+
+- **Fixed** `render_insight.py` per-dimension meters and anomaly drill-down: row `status` in `_six_check_summary.json` is upper-case (`PASS`/`WARN`/`FAIL`) while the renderer compared lower-case only, so all six dimension bars read `0.0% / 0 pass` and the anomaly drill-down always showed “none”. Status is now normalised (`strip().lower()`) for both the meters and the drill-down table.
+- **Fixed** `render_insight.py` English locale: action advice is now bilingual (zh/en picked by `--locale`), the footer is localised, and the verdict sub-line uses the profile's `labelEn`; previously English boards mixed Chinese advice, footer and industry label.
+- **Fixed** `modules/catalog/catalog.json` `pluginVersion` lagging behind the manifest (catalog check: 1 problem → 0). Catalog `check` is clean again (12 capabilities, 0 problems).
+- **Fixed** release test baseline: 13 hard-coded `8.0.0` version assertions now read the version from `.codebuddy-plugin/plugin.json` (`VER`), stale expectations for the 8.1.0 display-name / connector declaration / `${PLUGIN_ROOT}` mcp wiring were updated, and `tools/build_official_pr.py` follows the manifest version. `tests/test_plugin.py` 53/53 and `tests/test_industry_trials.py` 5/5 pass.
+- **Bumped** versions to 8.1.1 / 8.1.1+cn / 8.1.1+global; rebuilt CN/global editions, 16 vendor packages and the master bundle; MCP server info, dashboard headers and all manifests report 8.1.1.
+
+## 8.1.1 — 2026-12-25 (全景洞察看板修复 + 能力目录版本对齐 + 测试基线修复)
+
+- **Fixed** `render_insight.py` per-dimension meters and anomaly drill-down: row `status` in `_six_check_summary.json` is upper-case (`PASS`/`WARN`/`FAIL`) while the renderer compared lower-case only, so all six dimension bars read `0.0% / 0 pass` and the anomaly drill-down always showed “none”. Status is now normalised (`strip().lower()`) for both the meters and the drill-down table.
+- **Fixed** `render_insight.py` English locale: action advice is now bilingual (zh/en picked by `--locale`), the footer is localised, and the verdict sub-line uses the profile's `labelEn`; previously English boards mixed Chinese advice, footer and industry label.
+- **Fixed** `modules/catalog/catalog.json` `pluginVersion` lagging behind the manifest (catalog check: 1 problem → 0). Catalog `check` is clean again (12 capabilities, 0 problems).
+- **Fixed** release test baseline: 13 hard-coded `8.0.0` version assertions now read the version from `.codebuddy-plugin/plugin.json` (`VER`), stale expectations for the 8.1.0 display-name / connector declaration / `${PLUGIN_ROOT}` mcp wiring were updated, and `tools/build_official_pr.py` follows the manifest version. `tests/test_plugin.py` 53/53 and `tests/test_industry_trials.py` 5/5 pass.
+- **Bumped** versions to 8.1.1 / 8.1.1+cn / 8.1.1+global; rebuilt CN/global editions, 16 vendor packages and the master bundle; MCP server info, dashboard headers and all manifests report 8.1.1.
+
 ## 8.1.0 — 2026-12-25 (显示名升级为「T0数据洞察」+ 全景洞察看板)
 
 - **Changed** display metadata to the WorkBuddy connector schema: `extensions.ai.workbuddy.display.name` / `name_zh` = **T0数据洞察**, `name_en` = T0 Data Insight, with zh/en descriptions, examples and data-insight keywords; added 256×256 PNG icon at `ai.workbuddy/assets/icon.png` (rendered from the existing SVG). Plugin identifier `six-way-reconcile` is unchanged.

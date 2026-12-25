@@ -2,9 +2,28 @@
 
 **Offline, audit-grade six-way reconciliation for any industry — packaged as a Claude Code plugin, a Gemini CLI extension, a WorkBuddy / CodeBuddy plugin and a plain MCP stdio server.**
 
-[中文 README](README.md) · [Release v8.1.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.1.0) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
+[中文 README](README.md) · [Release v8.1.1](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.1.1) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
 
 > One local capability, zero network, zero credentials, zero telemetry. Everything runs on Python 3 standard library.
+
+---
+
+## See it run — 30-second English demo
+
+Published sample outputs (synthetic finance fixture, no real data):
+
+- **Panoramic insight board** → <https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html>
+- **Six-way dashboard** → <https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html>
+
+Reproduce locally on the bundled fixture (`examples/quickstart-finance/`):
+
+```bash
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en
+# SIX-CHECK v8.1.1 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
+python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html
+```
+
+The fixture ships with its six-dimension evidence (realtime snapshot, entity index, synced assets with magic headers, layered inventory, full manifest, ownership document), a 2-event SHA-256 audit chain, both English boards and four fault-injection expectations — see [`examples/README.md`](examples/README.md).
 
 ---
 
@@ -87,7 +106,7 @@ No API key, no account, no outbound connection is needed or used.
 - **Audit chain**: every check appends a chained SHA-256 event; `verify_audit_chain` detects tampering, and the dashboard shows pass/warn/fail trend, activity heatmap and security posture.
 - **Security audit** (`modules/netsec_guard.py`): AST baseline of bundled scripts (0 network imports, 0 dynamic code execution, `subprocess` only in a disclosed allowlist), plus a bounded workspace scan for private keys, cloud/API tokens, JWTs, password assignments, resident IDs, bank cards, phones, e-mails and key files. Every hit is masked (`••••[length]`) — raw values never leave the file, never printed, never stored. Risk levels `high` / `medium` / `low`. It is a hygiene checklist — **not** a penetration test, legal advice or a compliance certificate.
 - **Shareable by default**: `--redact` hashes identifiers across Markdown / CSV / JSON / stdout; `--sample` marks demo output.
-- **Panoramic insight board (v8.1.0)**: `render_insight.py` fuses summary, audit events, context history and catalog into one offline HTML with a composite health score, anomaly drill-down and remediation advice.
+- **Panoramic insight board (v8.1.1)**: `render_insight.py` fuses summary, audit events, context history and catalog into one offline HTML with a composite health score, anomaly drill-down and remediation advice.
 
 ---
 

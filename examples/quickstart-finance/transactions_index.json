@@ -1,0 +1,1 @@
+{"schema": "trial-entities/1", "industry": "finance", "entities": [{"transaction_id": "T-9001", "deleted": false, "state": "active"}, {"transaction_id": "T-9002", "deleted": false, "state": "active"}, {"transaction_id": "T-9003", "deleted": false, "state": "active"}]}

@@ -10,7 +10,7 @@
       "name": "six-way-reconcile",
       "description": "T0数据洞察：跨行业六相符对账引擎 + 上下文账本 + 离线网络安全体检；全本地运行，零网络、零凭据、零遥测。",
       "description_en": "T0 Data Insight: cross-industry six-way reconciliation engine with context ledger and offline network/data-leak audit; fully local, zero network/credentials/telemetry.",
-      "version": "8.1.0",
+      "version": "8.1.1",
       "source": "./",
       "license": "MIT",
       "author": {
