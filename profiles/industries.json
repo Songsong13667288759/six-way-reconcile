@@ -1,0 +1,1525 @@
+{
+  "schemaVersion": "1.1.0",
+  "policyVersion": "six-way-2.0",
+  "description": "Cross-industry profiles for AllWays Reconcile Board v8.0.0. Each profile declares primary-key fields with aliases (entityKeyFields/entityKeyAliases/entityKeyNames), file role globs, layer labels, ledgers, industry-specific P0-P2 interface suggestions and detection patterns. Status tiers: configured (schema only) -> tested (bundled synthetic fixtures pass) -> verified (real reconciled data). Music is the only verified category; nine verticals are tested on bundled fixtures, which is not a customer-site certification.",
+  "universal": {
+    "label": "通用跨行业 / Universal Cross-Industry",
+    "entityKey": "entity_id",
+    "dimensions": [
+      "一 · 账号连接",
+      "二 · 实体索引",
+      "三 · 资产实物",
+      "四 · 清单报表",
+      "五 · 口径分层",
+      "六 · 内容与权属"
+    ],
+    "dimensionsEn": [
+      "1 · Connection",
+      "2 · Entity Index",
+      "3 · Asset Integrity",
+      "4 · Reports",
+      "5 · Scope Layers",
+      "6 · Ownership & Compliance"
+    ],
+    "ledgers": [
+      "权益账",
+      "业务对象账",
+      "资产账",
+      "合规账"
+    ],
+    "ledgersEn": [
+      "Entitlement Ledger",
+      "Entity Ledger",
+      "Asset Ledger",
+      "Compliance Ledger"
+    ],
+    "assetExamples": [
+      "文档",
+      "图片",
+      "音视频",
+      "数据导出",
+      "合同",
+      "发票",
+      "报表",
+      "模型产物"
+    ],
+    "complianceCues": [
+      "定稿",
+      "权属",
+      "授权",
+      "审核",
+      "SHA",
+      "署名",
+      "合规",
+      "证据"
+    ],
+    "p0": [
+      "只读事件流 / Webhook：对象创建、删除、状态变更、权益变动、产物就绪",
+      "全量业务对象与资产清单 API：一次枚举主键、状态与下载直链",
+      "逐笔权益/积分/资金账本 API：可用 / 赠送 / 冻结，返回前后余额与冲正记录"
+    ],
+    "p1": [
+      "跨端资产映射 API：主键 ↔ 门户条目 ↔ 跨系统对象 ↔ 衍生任务",
+      "发布/流转前合规预检：拦截禁填字段、违规署名与越权内容"
+    ],
+    "p2": [
+      "同步幂等与去重：事件 ID 全局唯一，重放不重复扣费、不重复入库"
+    ],
+    "status": "framework",
+    "entityKeyNames": [
+      "entity_id",
+      "id",
+      "key",
+      "主键",
+      "对象ID"
+    ],
+    "detect": [],
+    "layerLabels": {
+      "A": {
+        "zh": "主数据",
+        "en": "Master"
+      },
+      "B": {
+        "zh": "本地",
+        "en": "Local"
+      },
+      "B3": {
+        "zh": "同步",
+        "en": "Synced"
+      },
+      "C": {
+        "zh": "录入",
+        "en": "Entered"
+      },
+      "D": {
+        "zh": "外链",
+        "en": "Linked"
+      }
+    },
+    "p0En": [
+      "Read-only event stream / Webhook: entity create, delete, state change, entitlement movement, artifact ready",
+      "Full entity and asset inventory API: enumerate keys, states and downloadable URLs in one call",
+      "Per-entry entitlement/points/funds ledger API: available / granted / frozen, with balances and reversals"
+    ],
+    "p1En": [
+      "Cross-platform mapping API: key <-> portal entry <-> external object <-> derived task",
+      "Pre-release compliance check: block forbidden fields, improper attribution and unauthorized content"
+    ],
+    "p2En": [
+      "Sync idempotency and dedupe: globally unique event IDs, replay-safe without duplicate charges or rows"
+    ],
+    "entityKeyFields": [
+      "entity_id"
+    ],
+    "entityKeyAliases": {
+      "entity_id": [
+        "id",
+        "key",
+        "主键",
+        "对象ID"
+      ]
+    },
+    "labelEn": "Universal / Cross-Industry"
+  },
+  "industries": {
+    "music": {
+      "label": "音乐与音频（首个已验证类别）",
+      "labelEn": "Music & Audio (first verified category)",
+      "status": "verified",
+      "entityKey": "songId",
+      "assetExamples": [
+        "WAV",
+        "MP3",
+        "分轨",
+        "歌词",
+        "封面"
+      ],
+      "complianceCues": [
+        "读音",
+        "āi",
+        "审核",
+        "SHA",
+        "署名",
+        "定稿",
+        "版权"
+      ],
+      "p1": [
+        "跨端资产映射 API：songId ↔ 主站条目 ↔ 复刻音色 timbre_id ↔ AI 唱任务",
+        "发行前合规预检：拦截歌词栏平台/网站/账号/广告字样与非歌词署名"
+      ],
+      "detect": [
+        "_mainstation_index.json",
+        "*音频落盘总清单*.csv",
+        "*资产落盘总清单*.csv"
+      ],
+      "entityKeyNames": [
+        "songId",
+        "song_id",
+        "歌曲ID",
+        "任务ID/链接ID"
+      ],
+      "layerLabels": {
+        "A": {
+          "zh": "站内",
+          "en": "Internal"
+        },
+        "B": {
+          "zh": "本地",
+          "en": "Local"
+        },
+        "B3": {
+          "zh": "同步",
+          "en": "Synced"
+        },
+        "C": {
+          "zh": "逐屏录入",
+          "en": "Portal entered"
+        },
+        "D": {
+          "zh": "分享链接",
+          "en": "Share link"
+        }
+      },
+      "p1En": [
+        "Cross-platform asset mapping: songId <-> main-site entry <-> cloned timbre_id <-> AI vocal task",
+        "Pre-release compliance check: block platform/site/account/ad wording in lyric fields and non-lyric attribution"
+      ],
+      "entityKeyFields": [
+        "songId"
+      ],
+      "entityKeyAliases": {
+        "songId": [
+          "song_id",
+          "歌曲ID",
+          "任务ID/链接ID"
+        ]
+      }
+    },
+    "ecommerce": {
+      "label": "电商与零售",
+      "labelEn": "E-commerce & Retail",
+      "status": "tested",
+      "entityKey": "order_id / sku_id",
+      "assetExamples": [
+        "订单",
+        "商品主图",
+        "物流单",
+        "发票",
+        "售后凭证",
+        "售后单"
+      ],
+      "complianceCues": [
+        "发票",
+        "三包",
+        "价保",
+        "退款",
+        "授权",
+        "对账"
+      ],
+      "p1": [
+        "订单映射：order_id ↔ 支付流水 ↔ 发货单 ↔ 开票记录",
+        "发布前合规预检：广告法禁用词、价格标示与授权资质",
+        "售后映射：售后单 ↔ 退款流水 ↔ 换货单 ↔ 结算扣减"
+      ],
+      "detect": [
+        "*订单*.csv",
+        "*order*.csv",
+        "*商品*.csv",
+        "*sku*.csv",
+        "*售后*.csv",
+        "*退款*.csv",
+        "*结算*.csv"
+      ],
+      "entityKeyNames": [
+        "order_id",
+        "orderId",
+        "订单号",
+        "订单ID",
+        "订单编号",
+        "sku_id",
+        "skuId",
+        "SKU",
+        "商品ID",
+        "商品编码",
+        "SKU编码"
+      ],
+      "layerLabels": {
+        "A": {
+          "zh": "平台订单",
+          "en": "Platform order"
+        },
+        "B": {
+          "zh": "自营仓",
+          "en": "Own warehouse"
+        },
+        "B3": {
+          "zh": "物流回传",
+          "en": "Carrier sync"
+        },
+        "C": {
+          "zh": "手工补录",
+          "en": "Manual entry"
+        },
+        "D": {
+          "zh": "渠道外链",
+          "en": "Channel link"
+        }
+      },
+      "p1En": [
+        "Order mapping: order_id <-> payment flow <-> shipment <-> invoice",
+        "Pre-release compliance check: ad-law banned words, price disclosure and licence qualifications",
+        "After-sales mapping: after-sales ticket <-> refund flow <-> exchange order <-> settlement deduction"
+      ],
+      "entityKeyFields": [
+        "order_id",
+        "sku_id"
+      ],
+      "entityKeyAliases": {
+        "order_id": [
+          "orderId",
+          "订单号",
+          "订单ID",
+          "订单编号"
+        ],
+        "sku_id": [
+          "skuId",
+          "SKU",
+          "商品ID",
+          "商品编码",
+          "SKU编码"
+        ]
+      },
+      "ledgers": [
+        "交易账",
+        "订单账",
+        "资产账",
+        "合规账"
+      ],
+      "ledgersEn": [
+        "Transaction Ledger",
+        "Order Ledger",
+        "Asset Ledger",
+        "Compliance Ledger"
+      ],
+      "p0": [
+        "订单/支付/物流/发票四流对账接口：按 order_id + sku_id 枚举金额与状态",
+        "资金结算单与佣金明细 API：平台账单日、退款、售后与结算周期",
+        "商品与库存快照 API：SKU、价格、库存与上下架状态"
+      ],
+      "p0En": [
+        "Order / payment / logistics / invoice four-flow reconciliation API keyed by order_id + sku_id",
+        "Settlement statement and commission detail API: platform bill date, refunds, after-sales and payout cycle",
+        "Product and inventory snapshot API: SKU, price, stock and listing state"
+      ],
+      "p2": [
+        "幂等键以订单号 + SKU + 行号三元组生成，重复推送不重复记账",
+        "运费、优惠与税额按明细行分摊，冲销时可按行回溯"
+      ],
+      "p2En": [
+        "Idempotency key derived from order ID + SKU + line number; re-pushes do not double-post",
+        "Shipping, discount and tax allocated per line; reversals traceable back to the line"
+      ],
+      "files": {
+        "inventory": [
+          "*台账.csv",
+          "*总清单*.csv"
+        ],
+        "manifest": [
+          "*落盘总索引*.csv",
+          "*索引表*.csv"
+        ],
+        "assetInventory": [
+          "*资产清单*.csv",
+          "*清单.csv"
+        ],
+        "ownership": [
+          "*合规定稿*.md",
+          "*授权书*.md"
+        ],
+        "verify": [
+          "*校验*.csv",
+          "*核对表*.csv"
+        ],
+        "syncReport": [
+          "*同步报表*.csv",
+          "*同步明细*.csv"
+        ]
+      }
+    },
+    "finance": {
+      "label": "金融与支付",
+      "labelEn": "Finance & Payments",
+      "status": "tested",
+      "entityKey": "transaction_id / account_id",
+      "assetExamples": [
+        "对账单",
+        "回单",
+        "合同",
+        "风控报告",
+        "交易流水"
+      ],
+      "complianceCues": [
+        "冲正",
+        "对账",
+        "清算",
+        "授信",
+        "合规",
+        "留痕"
+      ],
+      "p1": [
+        "交易映射：transaction_id ↔ 清算批次 ↔ 总账凭证 ↔ 监管报送",
+        "发布前合规预检：双录、适当性与敏感字段脱敏",
+        "金额勾稽：交易金额 ↔ 清算金额 ↔ 总账金额，借/贷方向与容差阈值可配"
+      ],
+      "detect": [
+        "*流水*.csv",
+        "*ledger*.csv",
+        "*凭证*.csv",
+        "*对账*.csv",
+        "*交易*.csv"
+      ],
+      "entityKeyNames": [
+        "transaction_id",
+        "txn_id",
+        "voucher_id",
+        "凭证号",
+        "流水号",
+        "交易流水号",
+        "entry_id",
+        "account_id",
+        "accountId",
+        "账号",
+        "账户号",
+        "account_no"
+      ],
+      "layerLabels": {
+        "A": {
+          "zh": "核心总账",
+          "en": "Core GL"
+        },
+        "B": {
+          "zh": "清算批次",
+          "en": "Clearing batch"
+        },
+        "B3": {
+          "zh": "银行回单",
+          "en": "Bank receipt"
+        },
+        "C": {
+          "zh": "手工凭证",
+          "en": "Manual voucher"
+        },
+        "D": {
+          "zh": "外部对账",
+          "en": "External match"
+        }
+      },
+      "p1En": [
+        "Transaction mapping: transaction_id <-> clearing batch <-> GL voucher <-> regulatory report",
+        "Pre-release compliance check: dual recording, suitability and sensitive-field masking",
+        "Amount reconciliation: transaction amount <-> clearing amount <-> GL amount with debit/credit direction and tolerance"
+      ],
+      "entityKeyFields": [
+        "transaction_id",
+        "account_id"
+      ],
+      "entityKeyAliases": {
+        "transaction_id": [
+          "txn_id",
+          "voucher_id",
+          "凭证号",
+          "流水号",
+          "交易流水号",
+          "entry_id"
+        ],
+        "account_id": [
+          "accountId",
+          "账号",
+          "账户号",
+          "account_no"
+        ]
+      },
+      "ledgers": [
+        "资金账",
+        "交易账",
+        "凭证账",
+        "合规账"
+      ],
+      "ledgersEn": [
+        "Fund Ledger",
+        "Transaction Ledger",
+        "Voucher Ledger",
+        "Compliance Ledger"
+      ],
+      "p0": [
+        "交易流水与总账凭证 API：按 transaction_id + account_id 返回借贷方向、金额与冲正",
+        "清算批次与日终对账文件 API：清算日期、批次号、手续费与结算净额",
+        "监管报送与双录留痕接口：报送编号、状态与不可篡改存证"
+      ],
+      "p0En": [
+        "Transaction flow and GL voucher API keyed by transaction_id + account_id with D/C direction, amount and reversal",
+        "Clearing batch and end-of-day reconciliation file API: clearing date, batch number, fees and net settlement",
+        "Regulatory reporting and dual-recording evidence API: report ID, status and tamper-evident proof"
+      ],
+      "p2": [
+        "借贷方向入账：金额正负与借/贷标志一致，冲正以红字凭证留痕",
+        "金额容差与尾差单独列示，不合并、不四舍五入隐藏差额"
+      ],
+      "p2En": [
+        "Debit/credit direction recorded: sign always matches the D/C flag; reversals leave red-letter vouchers",
+        "Tolerances and rounding differences shown separately, never hidden by rounding"
+      ],
+      "files": {
+        "inventory": [
+          "*台账.csv",
+          "*总清单*.csv"
+        ],
+        "manifest": [
+          "*落盘总索引*.csv",
+          "*索引表*.csv"
+        ],
+        "assetInventory": [
+          "*资产清单*.csv",
+          "*清单.csv"
+        ],
+        "ownership": [
+          "*合规定稿*.md",
+          "*授权书*.md"
+        ],
+        "verify": [
+          "*校验*.csv",
+          "*核对表*.csv"
+        ],
+        "syncReport": [
+          "*同步报表*.csv",
+          "*同步明细*.csv"
+        ]
+      }
+    },
+    "saas": {
+      "label": "SaaS 与订阅服务",
+      "labelEn": "SaaS & Subscriptions",
+      "status": "tested",
+      "entityKey": "subscription_id / usage_event_id",
+      "assetExamples": [
+        "用量明细",
+        "账单",
+        "发票",
+        "SLA 报告"
+      ],
+      "complianceCues": [
+        "计费",
+        "额度",
+        "试用",
+        "续费",
+        "合规",
+        "审计"
+      ],
+      "p1": [
+        "订阅映射：subscription_id ↔ 用量事件 ↔ 账单 ↔ 收款",
+        "发布前合规预检：套餐计费口径、试用转正与退款条款",
+        "计费口径：按比例计费（proration）、递延收入与试用转正规则可核对"
+      ],
+      "detect": [
+        "*subscription*.csv",
+        "*租户*.csv",
+        "*tenant*.csv",
+        "*billing*.csv",
+        "*用量*.csv",
+        "*usage*.csv"
+      ],
+      "entityKeyNames": [
+        "subscription_id",
+        "subscriptionId",
+        "订阅ID",
+        "订阅号",
+        "tenant_id",
+        "租户ID",
+        "account_id",
+        "usage_event_id",
+        "usage_event",
+        "usage_id",
+        "用量事件ID",
+        "计量事件ID"
+      ],
+      "layerLabels": {
+        "A": {
+          "zh": "租户订阅",
+          "en": "Tenant subscription"
+        },
+        "B": {
+          "zh": "计量事件",
+          "en": "Metering event"
+        },
+        "B3": {
+          "zh": "账单同步",
+          "en": "Billing sync"
+        },
+        "C": {
+          "zh": "手工调账",
+          "en": "Manual adjustment"
+        },
+        "D": {
+          "zh": "支付渠道",
+          "en": "Payment channel"
+        }
+      },
+      "p1En": [
+        "Subscription mapping: subscription_id <-> usage events <-> invoice <-> payment",
+        "Pre-release compliance check: plan billing rules, trial-to-paid and refund terms",
+        "Billing rules: proration, deferred revenue and trial-to-paid transitions are checkable"
+      ],
+      "entityKeyFields": [
+        "subscription_id",
+        "usage_event_id"
+      ],
+      "entityKeyAliases": {
+        "subscription_id": [
+          "subscriptionId",
+          "订阅ID",
+          "订阅号"
+        ],
+        "usage_event_id": [
+          "usage_event",
+          "usage_id",
+          "用量事件ID",
+          "计量事件ID"
+        ]
+      },
+      "ledgers": [
+        "计量账",
+        "订阅账",
+        "账单账",
+        "合规账"
+      ],
+      "ledgersEn": [
+        "Metering Ledger",
+        "Subscription Ledger",
+        "Billing Ledger",
+        "Compliance Ledger"
+      ],
+      "p0": [
+        "订阅与席位 API：租户、套餐、席位、试用转正与续费状态",
+        "用量事件计量 API：usage_event_id 粒度的事件时间、数量与计费项",
+        "账单与收款 API：账单行、按比例计费、递延收入与退款"
+      ],
+      "p0En": [
+        "Subscription and seat API: tenant, plan, seats, trial-to-paid and renewal state",
+        "Usage-event metering API: event time, quantity and billing item at usage_event_id granularity",
+        "Invoice and payment API: invoice lines, proration, deferred revenue and refunds"
+      ],
+      "p2": [
+        "计量事件幂等去重：同一 usage_event_id 重放不重复计入账单",
+        "用量 × 单价 与账单金额按容差勾稽，差异逐行列示"
+      ],
+      "p2En": [
+        "Metering idempotency: replaying the same usage_event_id never double-bills",
+        "Quantity x unit price reconciled against invoiced amount within tolerance; variances listed per line"
+      ],
+      "files": {
+        "inventory": [
+          "*台账.csv",
+          "*总清单*.csv"
+        ],
+        "manifest": [
+          "*落盘总索引*.csv",
+          "*索引表*.csv"
+        ],
+        "assetInventory": [
+          "*资产清单*.csv",
+          "*清单.csv"
+        ],
+        "ownership": [
+          "*合规定稿*.md",
+          "*授权书*.md"
+        ],
+        "verify": [
+          "*校验*.csv",
+          "*核对表*.csv"
+        ],
+        "syncReport": [
+          "*同步报表*.csv",
+          "*同步明细*.csv"
+        ]
+      }
+    },
+    "logistics": {
+      "label": "物流与供应链",
+      "labelEn": "Logistics & Supply Chain",
+      "status": "tested",
+      "entityKey": "waybill_id / batch_id",
+      "assetExamples": [
+        "运单",
+        "签收单",
+        "装箱单",
+        "报关单",
+        "回单",
+        "温控记录"
+      ],
+      "complianceCues": [
+        "签收",
+        "异常",
+        "理赔",
+        "温控",
+        "报关",
+        "留痕"
+      ],
+      "p1": [
+        "运单映射：waybill_id ↔ 仓内批次 ↔ 干线运输 ↔ 签收结算",
+        "流转前合规预检：危化品、温控与禁运规则",
+        "一票多段：运单 + 批次/段号 复合主键核对多段运输记录"
+      ],
+      "detect": [
+        "*运单*.csv",
+        "*waybill*.csv",
+        "*shipment*.csv",
+        "*回单*.csv",
+        "*签收*.csv"
+      ],
+      "entityKeyNames": [
+        "waybill_id",
+        "waybill_no",
+        "waybillNo",
+        "运单号",
+        "运单ID",
+        "batch_id",
+        "batch_no",
+        "批次号",
+        "批次ID",
+        "shipment_id"
+      ],
+      "layerLabels": {
+        "A": {
+          "zh": "运单主档",
+          "en": "Waybill master"
+        },
+        "B": {
+          "zh": "仓内批次",
+          "en": "Warehouse batch"
+        },
+        "B3": {
+          "zh": "签收回传",
+          "en": "POD sync"
+        },
+        "C": {
+          "zh": "手工补单",
+          "en": "Manual waybill"
+        },
+        "D": {
+          "zh": "承运商外链",
+          "en": "Carrier link"
+        }
+      },
+      "p1En": [
+        "Waybill mapping: waybill_id <-> warehouse batch <-> linehaul <-> signed settlement",
+        "Pre-transfer compliance check: hazmat, cold-chain and prohibited-goods rules",
+        "Multi-leg waybill: composite key of waybill + batch/leg distinguishes per-leg records"
+      ],
+      "entityKeyFields": [
+        "waybill_id",
+        "batch_id"
+      ],
+      "entityKeyAliases": {
+        "waybill_id": [
+          "waybill_no",
+          "waybillNo",
+          "运单号",
+          "运单ID"
+        ],
+        "batch_id": [
+          "batch_no",
+          "批次号",
+          "批次ID",
+          "shipment_id"
+        ]
+      },
+      "ledgers": [
+        "运费账",
+        "运单账",
+        "回单账",
+        "合规账"
+      ],
+      "ledgersEn": [
+        "Freight Ledger",
+        "Waybill Ledger",
+        "POD Ledger",
+        "Compliance Ledger"
+      ],
+      "p0": [
+        "运单与轨迹 API：waybill_id + batch_id、节点时间与异常件状态",
+        "签收回单 API：签收人、签收时间、回单影像与温控记录",
+        "结算对账 API：干线/仓储/报关费用、重量与体积差"
+      ],
+      "p0En": [
+        "Waybill and tracking API: waybill_id + batch_id, node timestamps and exception state",
+        "Proof-of-delivery API: recipient, signed time, POD image and cold-chain records",
+        "Settlement reconciliation API: linehaul / warehousing / customs fees, weight and volume variances"
+      ],
+      "p2": [
+        "轨迹事件全局唯一 event_id，重复回调不覆盖异常件状态",
+        "结算重量/体积与运单计费重按容差勾稽，差异列示"
+      ],
+      "p2En": [
+        "Tracking events carry a globally unique event_id; duplicate callbacks never overwrite exception state",
+        "Billed weight/volume reconciled against chargeable weight within tolerance; variances listed"
+      ],
+      "files": {
+        "inventory": [
+          "*台账.csv",
+          "*总清单*.csv"
+        ],
+        "manifest": [
+          "*落盘总索引*.csv",
+          "*索引表*.csv"
+        ],
+        "assetInventory": [
+          "*资产清单*.csv",
+          "*清单.csv"
+        ],
+        "ownership": [
+          "*合规定稿*.md",
+          "*授权书*.md"
+        ],
+        "verify": [
+          "*校验*.csv",
+          "*核对表*.csv"
+        ],
+        "syncReport": [
+          "*同步报表*.csv",
+          "*同步明细*.csv"
+        ]
+      }
+    },
+    "healthcare": {
+      "label": "医疗与健康",
+      "labelEn": "Healthcare",
+      "status": "tested",
+      "entityKey": "patient_case_id / order_id",
+      "assetExamples": [
+        "病历",
+        "检查报告",
+        "处方",
+        "收费明细",
+        "医保结算单"
+      ],
+      "complianceCues": [
+        "知情同意",
+        "脱敏",
+        "授权",
+        "复核",
+        "审计",
+        "留痕"
+      ],
+      "p1": [
+        "就诊映射：就诊号 ↔ 检查检验 ↔ 收费明细 ↔ 医保结算（最小必要、优先脱敏）",
+        "发布前合规预检：隐私字段脱敏、知情同意与处方合规",
+        "最小必要：仅取核对必需字段，默认脱敏后再输出报告（--redact）"
+      ],
+      "detect": [
+        "*病历*.csv",
+        "*patient*.csv",
+        "*处方*.csv",
+        "*医保*.csv",
+        "*就诊*.csv"
+      ],
+      "entityKeyNames": [
+        "patient_case_id",
+        "case_id",
+        "patient_id",
+        "病历号",
+        "就诊号",
+        "record_id",
+        "order_id",
+        "orderId",
+        "医嘱号",
+        "处方号",
+        "医嘱ID"
+      ],
+      "layerLabels": {
+        "A": {
+          "zh": "就诊主档",
+          "en": "Encounter master"
+        },
+        "B": {
+          "zh": "医嘱记录",
+          "en": "Orders"
+        },
+        "B3": {
+          "zh": "检查检验回传",
+          "en": "Lab sync"
+        },
+        "C": {
+          "zh": "手工补录",
+          "en": "Manual entry"
+        },
+        "D": {
+          "zh": "医保外链",
+          "en": "Insurance link"
+        }
+      },
+      "p1En": [
+        "Encounter mapping: encounter no <-> labs/imaging <-> charges <-> insurance settlement (minimum necessary, masked first)",
+        "Pre-release compliance check: privacy-field masking, informed consent and prescription rules",
+        "Minimum necessary: only fields needed for reconciliation are read; redact before sharing (--redact)"
+      ],
+      "entityKeyFields": [
+        "patient_case_id",
+        "order_id"
+      ],
+      "entityKeyAliases": {
+        "patient_case_id": [
+          "case_id",
+          "patient_id",
+          "病历号",
+          "就诊号",
+          "record_id"
+        ],
+        "order_id": [
+          "orderId",
+          "医嘱号",
+          "处方号",
+          "医嘱ID"
+        ]
+      },
+      "ledgers": [
+        "就诊账",
+        "医嘱账",
+        "报告账",
+        "合规账"
+      ],
+      "ledgersEn": [
+        "Encounter Ledger",
+        "Order Ledger",
+        "Report Ledger",
+        "Compliance Ledger"
+      ],
+      "p0": [
+        "就诊与医嘱 API：patient_case_id + order_id、就诊时间、科室与状态",
+        "检查检验与收费明细 API：项目、结果、收费金额与医保结算",
+        "医保结算与知情同意留痕接口：DRG/DIP 分组、结算单与授权记录"
+      ],
+      "p0En": [
+        "Encounter and order API: patient_case_id + order_id, encounter time, department and state",
+        "Lab/exam and charge detail API: item, result, charge amount and insurance settlement",
+        "Insurance settlement and consent evidence API: DRG/DIP grouping, settlement note and consent record"
+      ],
+      "p2": [
+        "患者标识不可逆脱敏后再对外分享；原始数据只在本地只读",
+        "不允许以病历号作为展示主键直接写入看板"
+      ],
+      "p2En": [
+        "Patient identifiers are irreversibly masked before external sharing; raw data stays local and read-only",
+        "Medical record numbers must never appear as display keys in dashboards"
+      ],
+      "files": {
+        "inventory": [
+          "*台账.csv",
+          "*总清单*.csv"
+        ],
+        "manifest": [
+          "*落盘总索引*.csv",
+          "*索引表*.csv"
+        ],
+        "assetInventory": [
+          "*资产清单*.csv",
+          "*清单.csv"
+        ],
+        "ownership": [
+          "*合规定稿*.md",
+          "*授权书*.md"
+        ],
+        "verify": [
+          "*校验*.csv",
+          "*核对表*.csv"
+        ],
+        "syncReport": [
+          "*同步报表*.csv",
+          "*同步明细*.csv"
+        ]
+      }
+    },
+    "content": {
+      "label": "内容创作与出版",
+      "labelEn": "Content & Publishing",
+      "status": "tested",
+      "entityKey": "content_id / manuscript_id",
+      "assetExamples": [
+        "稿件",
+        "配图",
+        "成片",
+        "版权登记",
+        "发布记录",
+        "发布截图"
+      ],
+      "complianceCues": [
+        "版权",
+        "授权",
+        "审核",
+        "署名",
+        "定稿",
+        "侵权筛查"
+      ],
+      "p1": [
+        "内容映射：content_id ↔ 稿件版本 ↔ 平台发布 ↔ 版权登记",
+        "发布前合规预检：版权授权、署名与敏感词",
+        "一稿多版：以 稿件 + 版本 复合主键核对多版本发布记录"
+      ],
+      "detect": [
+        "*稿件*.csv",
+        "*article*.csv",
+        "*content*.csv",
+        "*发布*.csv",
+        "*定稿*.csv"
+      ],
+      "entityKeyNames": [
+        "content_id",
+        "contentId",
+        "稿件ID",
+        "内容ID",
+        "article_id",
+        "文章ID",
+        "manuscript_id",
+        "manuscriptId",
+        "稿件版本ID",
+        "版本号",
+        "版本ID"
+      ],
+      "layerLabels": {
+        "A": {
+          "zh": "稿件主档",
+          "en": "Manuscript master"
+        },
+        "B": {
+          "zh": "审校版本",
+          "en": "Review version"
+        },
+        "B3": {
+          "zh": "平台发布",
+          "en": "Platform publish"
+        },
+        "C": {
+          "zh": "手工补录",
+          "en": "Manual entry"
+        },
+        "D": {
+          "zh": "版权外链",
+          "en": "Rights link"
+        }
+      },
+      "p1En": [
+        "Content mapping: content_id <-> draft version <-> platform publication <-> copyright registration",
+        "Pre-release compliance check: copyright licence, attribution and sensitive words",
+        "One manuscript, many versions: composite key of manuscript + version reconciles each publication record"
+      ],
+      "entityKeyFields": [
+        "content_id",
+        "manuscript_id"
+      ],
+      "entityKeyAliases": {
+        "content_id": [
+          "contentId",
+          "稿件ID",
+          "内容ID"
+        ],
+        "manuscript_id": [
+          "manuscriptId",
+          "稿件版本ID",
+          "版本号",
+          "版本ID"
+        ]
+      },
+      "ledgers": [
+        "发布账",
+        "稿件账",
+        "资产账",
+        "版权账"
+      ],
+      "ledgersEn": [
+        "Publication Ledger",
+        "Manuscript Ledger",
+        "Asset Ledger",
+        "Rights Ledger"
+      ],
+      "p0": [
+        "稿件与版本 API：content_id + manuscript_id、版本号、审校状态与定稿时间",
+        "发布记录 API：平台条目、发布时间、署名与删除状态",
+        "版权登记与授权留痕接口：登记号、授权范围与期限"
+      ],
+      "p0En": [
+        "Manuscript and version API: content_id + manuscript_id, version, review state and finalisation time",
+        "Publication record API: platform entry, publish time, attribution and deletion state",
+        "Copyright registration and licence evidence API: registration number, scope and term"
+      ],
+      "p2": [
+        "同一稿件多版本并存按复合主键区分，不折叠为单键",
+        "审核与发布记录留痕不可篡改，删除以状态位记录"
+      ],
+      "p2En": [
+        "Concurrent versions of one manuscript are distinguished by composite key, never collapsed into one",
+        "Review and publication records are tamper-evident; deletion recorded as a state flag"
+      ],
+      "files": {
+        "inventory": [
+          "*台账.csv",
+          "*总清单*.csv"
+        ],
+        "manifest": [
+          "*落盘总索引*.csv",
+          "*索引表*.csv"
+        ],
+        "assetInventory": [
+          "*资产清单*.csv",
+          "*清单.csv"
+        ],
+        "ownership": [
+          "*合规定稿*.md",
+          "*授权书*.md"
+        ],
+        "verify": [
+          "*校验*.csv",
+          "*核对表*.csv"
+        ],
+        "syncReport": [
+          "*同步报表*.csv",
+          "*同步明细*.csv"
+        ]
+      }
+    },
+    "manufacturing": {
+      "label": "制造与工业",
+      "labelEn": "Manufacturing",
+      "status": "tested",
+      "entityKey": "work_order_id / serial_no",
+      "assetExamples": [
+        "BOM",
+        "质检报告",
+        "工艺卡",
+        "出厂合格证",
+        "序列号记录"
+      ],
+      "complianceCues": [
+        "批次",
+        "追溯",
+        "质检",
+        "放行",
+        "召回",
+        "标准"
+      ],
+      "p1": [
+        "工单映射：工单 ↔ 批次序列号 ↔ 质检记录 ↔ 出厂交付",
+        "放行前合规预检：质检项缺失、批次混料与召回范围",
+        "一格序列号一工序：以 工单 + 序列号 复合主键区分多工序记录；不做多级 BOM 展开"
+      ],
+      "detect": [
+        "*BOM*.csv",
+        "*工单*.csv",
+        "*workorder*.csv",
+        "*序列号*.csv",
+        "*批次*.csv"
+      ],
+      "entityKeyNames": [
+        "work_order_id",
+        "work_order",
+        "workOrder",
+        "工单号",
+        "工单ID",
+        "bom_id",
+        "serial_no",
+        "serialNo",
+        "序列号",
+        "SN"
+      ],
+      "layerLabels": {
+        "A": {
+          "zh": "工单主档",
+          "en": "Work-order master"
+        },
+        "B": {
+          "zh": "车间批次",
+          "en": "Shop-floor batch"
+        },
+        "B3": {
+          "zh": "质检回传",
+          "en": "QC sync"
+        },
+        "C": {
+          "zh": "手工补录",
+          "en": "Manual entry"
+        },
+        "D": {
+          "zh": "供应商外链",
+          "en": "Supplier link"
+        }
+      },
+      "p1En": [
+        "Work-order mapping: work order <-> batch/serial <-> QC record <-> factory delivery",
+        "Pre-release compliance check: missing QC items, batch mixing and recall scope",
+        "One serial per operation: composite key of work order + serial distinguishes operations; no multi-level BOM expansion"
+      ],
+      "entityKeyFields": [
+        "work_order_id",
+        "serial_no"
+      ],
+      "entityKeyAliases": {
+        "work_order_id": [
+          "work_order",
+          "workOrder",
+          "工单号",
+          "工单ID"
+        ],
+        "serial_no": [
+          "serialNo",
+          "序列号",
+          "SN"
+        ]
+      },
+      "ledgers": [
+        "物料账",
+        "工单账",
+        "质检账",
+        "合规账"
+      ],
+      "ledgersEn": [
+        "Material Ledger",
+        "Work-Order Ledger",
+        "QC Ledger",
+        "Compliance Ledger"
+      ],
+      "p0": [
+        "工单与序列号 API：work_order_id + serial_no、工序、批次与放行状态",
+        "质检与放行记录 API：检验项、判定、返工与召回范围",
+        "物料与 BOM 实物 API：领料、批次追溯与出厂合格证"
+      ],
+      "p0En": [
+        "Work order and serial number API: work_order_id + serial_no, operations, batch and release state",
+        "QC and release record API: inspection items, verdict, rework and recall scope",
+        "Material and BOM physical API: material issue, lot traceability and certificate of conformity"
+      ],
+      "p2": [
+        "批次与序列号全链路追溯，召回可按 serial_no 精确定位",
+        "多级 BOM 展开不在范围内，仅核对 BOM 实物与证本"
+      ],
+      "p2En": [
+        "Batch and serial traceability across the chain; recalls target serial_no precisely",
+        "Multi-level BOM expansion is out of scope; only BOM physical items and certificates are reconciled"
+      ],
+      "files": {
+        "inventory": [
+          "*台账.csv",
+          "*总清单*.csv"
+        ],
+        "manifest": [
+          "*落盘总索引*.csv",
+          "*索引表*.csv"
+        ],
+        "assetInventory": [
+          "*资产清单*.csv",
+          "*清单.csv"
+        ],
+        "ownership": [
+          "*合规定稿*.md",
+          "*授权书*.md"
+        ],
+        "verify": [
+          "*校验*.csv",
+          "*核对表*.csv"
+        ],
+        "syncReport": [
+          "*同步报表*.csv",
+          "*同步明细*.csv"
+        ]
+      }
+    },
+    "education": {
+      "label": "教育与培训",
+      "labelEn": "Education",
+      "status": "tested",
+      "entityKey": "student_id / course_id",
+      "assetExamples": [
+        "课件",
+        "作业",
+        "成绩单",
+        "证书",
+        "缴费凭证",
+        "选课记录"
+      ],
+      "complianceCues": [
+        "学籍",
+        "考勤",
+        "成绩",
+        "证书",
+        "授权",
+        "隐私"
+      ],
+      "p1": [
+        "学籍映射：学员 ↔ 选课 ↔ 作业成绩 ↔ 证书/退费",
+        "发布前合规预检：未成年人信息、广告承诺与证书资质",
+        "一人多课：学号 + 课程 复合主键，同课多学期再加学期字段"
+      ],
+      "detect": [
+        "*学籍*.csv",
+        "*成绩*.csv",
+        "*course*.csv",
+        "*选课*.csv",
+        "*课程*.csv"
+      ],
+      "entityKeyNames": [
+        "student_id",
+        "studentId",
+        "学号",
+        "学员ID",
+        "enrollment_id",
+        "选课ID",
+        "course_id",
+        "courseId",
+        "课程ID",
+        "课程编码"
+      ],
+      "layerLabels": {
+        "A": {
+          "zh": "学籍主档",
+          "en": "Enrolment master"
+        },
+        "B": {
+          "zh": "选课记录",
+          "en": "Course selection"
+        },
+        "B3": {
+          "zh": "成绩回传",
+          "en": "Grade sync"
+        },
+        "C": {
+          "zh": "手工补录",
+          "en": "Manual entry"
+        },
+        "D": {
+          "zh": "证书外链",
+          "en": "Certificate link"
+        }
+      },
+      "p1En": [
+        "Enrolment mapping: student <-> course selection <-> grades <-> certificate/refund",
+        "Pre-release compliance check: minor data, advertising claims and certificate qualifications",
+        "One student, many courses: composite key of student + course; add term for multi-term courses"
+      ],
+      "entityKeyFields": [
+        "student_id",
+        "course_id"
+      ],
+      "entityKeyAliases": {
+        "student_id": [
+          "studentId",
+          "学号",
+          "学员ID"
+        ],
+        "course_id": [
+          "courseId",
+          "课程ID",
+          "课程编码"
+        ]
+      },
+      "ledgers": [
+        "学籍账",
+        "选课账",
+        "成绩账",
+        "合规账"
+      ],
+      "ledgersEn": [
+        "Enrolment Ledger",
+        "Course Ledger",
+        "Grade Ledger",
+        "Compliance Ledger"
+      ],
+      "p0": [
+        "学籍与选课 API：student_id + course_id、学期、状态与退费",
+        "成绩与作业 API：作业、考试、成绩与学分",
+        "证书与缴费 API：证书编号、缴费凭证与退费记录"
+      ],
+      "p0En": [
+        "Student record and course selection API: student_id + course_id, term, state and refunds",
+        "Grades and assignments API: assignments, exams, grades and credits",
+        "Certificate and payment API: certificate number, payment proof and refund records"
+      ],
+      "p2": [
+        "未成年人数据默认脱敏后输出（--redact）",
+        "成绩与学分变更留痕，重放不重复计分"
+      ],
+      "p2En": [
+        "Minor data is redacted by default before output (--redact)",
+        "Grade and credit changes are logged; replay never double-counts"
+      ],
+      "files": {
+        "inventory": [
+          "*台账.csv",
+          "*总清单*.csv"
+        ],
+        "manifest": [
+          "*落盘总索引*.csv",
+          "*索引表*.csv"
+        ],
+        "assetInventory": [
+          "*资产清单*.csv",
+          "*清单.csv"
+        ],
+        "ownership": [
+          "*合规定稿*.md",
+          "*授权书*.md"
+        ],
+        "verify": [
+          "*校验*.csv",
+          "*核对表*.csv"
+        ],
+        "syncReport": [
+          "*同步报表*.csv",
+          "*同步明细*.csv"
+        ]
+      }
+    },
+    "government": {
+      "label": "政务与公共服务",
+      "labelEn": "Government & Public Services",
+      "status": "tested",
+      "entityKey": "case_no / approval_id",
+      "assetExamples": [
+        "申报材料",
+        "批文",
+        "证照",
+        "办件回执",
+        "公示截图"
+      ],
+      "complianceCues": [
+        "受理",
+        "办结",
+        "公示",
+        "授权",
+        "留痕",
+        "法定时限"
+      ],
+      "p1": [
+        "办件映射：受理号 ↔ 申报材料 ↔ 审批环节 ↔ 证照发放",
+        "发布前合规预检：法定要件齐备性、隐私与公开范围",
+        "时限核对：受理→办结日期字段核对（配合 --rules 日期规则，见边界）"
+      ],
+      "detect": [
+        "*审批*.csv",
+        "*公文*.csv",
+        "*预算*.csv",
+        "*办件*.csv",
+        "*受理*.csv"
+      ],
+      "entityKeyNames": [
+        "case_no",
+        "case_id",
+        "受理号",
+        "办件号",
+        "事项编号",
+        "approval_id",
+        "approvalId",
+        "审批号",
+        "批准文号",
+        "doc_no"
+      ],
+      "layerLabels": {
+        "A": {
+          "zh": "办件主档",
+          "en": "Case master"
+        },
+        "B": {
+          "zh": "审批环节",
+          "en": "Approval step"
+        },
+        "B3": {
+          "zh": "证照回传",
+          "en": "Licence sync"
+        },
+        "C": {
+          "zh": "手工补录",
+          "en": "Manual entry"
+        },
+        "D": {
+          "zh": "公示外链",
+          "en": "Disclosure link"
+        }
+      },
+      "p1En": [
+        "Case mapping: acceptance no <-> application materials <-> approval steps <-> licence issuance",
+        "Pre-release compliance check: statutory completeness, privacy and disclosure scope",
+        "Time-limit check: acceptance-to-completion date field check (via --rules date rules; see boundaries)"
+      ],
+      "entityKeyFields": [
+        "case_no",
+        "approval_id"
+      ],
+      "entityKeyAliases": {
+        "case_no": [
+          "case_id",
+          "受理号",
+          "办件号",
+          "事项编号"
+        ],
+        "approval_id": [
+          "approvalId",
+          "审批号",
+          "批准文号",
+          "doc_no"
+        ]
+      },
+      "ledgers": [
+        "办件账",
+        "流程账",
+        "证照账",
+        "公开账"
+      ],
+      "ledgersEn": [
+        "Case Ledger",
+        "Workflow Ledger",
+        "Licence Ledger",
+        "Disclosure Ledger"
+      ],
+      "p0": [
+        "办件系统 API：case_no + approval_id、受理/办结时间、环节与经办",
+        "公文与预算一体化 API：文号、批复金额与预算指标",
+        "公示与公开范围 API：公开属性、公示期与发布渠道"
+      ],
+      "p0En": [
+        "Case handling API: case_no + approval_id, acceptance/completion time, steps and handler",
+        "Official document and budget integration API: document number, approved amount and budget indicator",
+        "Disclosure and scope API: disclosure class, publicity period and channel"
+      ],
+      "p2": [
+        "法定时限只做日期字段核对，不做工作日历推算（边界明确）",
+        "公开/依申请/不予公开分级按字段留痕"
+      ],
+      "p2En": [
+        "Statutory time limits are checked as date fields only, not working-calendar arithmetic (explicit boundary)",
+        "Disclosure classes (proactive / on-request / exempt) are recorded per field"
+      ],
+      "files": {
+        "inventory": [
+          "*台账.csv",
+          "*总清单*.csv"
+        ],
+        "manifest": [
+          "*落盘总索引*.csv",
+          "*索引表*.csv"
+        ],
+        "assetInventory": [
+          "*资产清单*.csv",
+          "*清单.csv"
+        ],
+        "ownership": [
+          "*合规定稿*.md",
+          "*授权书*.md"
+        ],
+        "verify": [
+          "*校验*.csv",
+          "*核对表*.csv"
+        ],
+        "syncReport": [
+          "*同步报表*.csv",
+          "*同步明细*.csv"
+        ]
+      }
+    }
+  }
+}

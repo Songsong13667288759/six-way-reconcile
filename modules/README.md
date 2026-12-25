@@ -1,0 +1,179 @@
+# Capability Modules — v8.0.0 Suite
+
+Eight modules are bundled as independent, Python standard-library
+implementations: five context-suite capability classes (below), two
+reconciliation helpers added in v7.0.0 — `xlsx_lite.py` (first-worksheet XLSX
+reader, cached values only, no formula or date-serial evaluation) and
+`reconcile_rules.py` (declarative amount / date-limit tie-out, schema
+`allways-reconcile-rules/1` → `allways-reconcile-result/1`, CSV/XLSX inputs,
+variance rows written to `六相符_金额勾稽差异.csv`) — and one security guard
+added in v8.0.0: `netsec_guard.py` (offline source baseline, bounded masked
+workspace scan for secrets and personal data, risk level and
+compliance-oriented recommendations; `allways-netsec/1`). `catalog.py` also gains
+`new-industry <key>` to scaffold a profile from `profiles/_template.json` and
+`check` now validates profile key-field consistency. Each one is local-only, deterministic where it
+produces artifacts, read-only on source files, and writes only the outputs named
+on the command line.
+
+> **No affiliation, no copied code.** The `parityOf` fields in
+> `catalog/catalog.json` name the DSH (DeepSeek Harness) ecosystem plugin whose
+> *capability class* is independently re-implemented here: `billion-context`
+> (long-session context compression), `dsh-context` (context dashboard),
+> `Better Sidebar` (sidebar workbench) and `dsh-market` (plugin market browse).
+> None of their source is bundled, none of them is required at runtime, and
+> their behaviour inside DSH is not claimed to be reproduced — the DSH plugin
+> protocol, UI runtime and remote registries are out of scope.
+
+## 1. `ctx_ledger.py` — layered context ledger (Billion Context class)
+
+Extractive compression of long notes/transcripts into a layered digest inside a
+token budget: L3 digest → L1 facts (must / never / 结论 / 决定 / 金额 / 截止 /
+IDs / dates) → L2 narrative. Every kept line keeps `[source:line]` provenance.
+Duplicate lines are removed across all inputs (first path in sorted order wins,
+counted in `dropped.duplicates`).
+
+```bash
+python3 modules/ctx_ledger.py notes/ report.md --budget 4000 --locale zh --out 上下文账本
+# writes 上下文账本.md and 上下文账本.json
+python3 modules/ctx_ledger.py followup.md --merge 上下文账本.json --focus "deadline,invoice" --budget 4000
+```
+
+- `--focus "a,b"`: boosts the ranking score of matching sentences (+3 per hit);
+  never rewrites text, never marks a sentence as a fact by itself.
+- `--merge prior.json`: carries up to 35% of the budget of kept facts/narrative
+  from a prior ledger into the new one (`"carried": true`; summary in `merged`),
+  skips new lines already kept previously (`merged.priorDuplicates`), and counts
+  prior tokens as input in the compression ratio.
+
+Guarantees: output token estimate ≤ budget (including carried items); no
+rewriting or generation (so no hallucinated facts); source files untouched;
+identical inputs + budget + focus + merge → identical JSON. Boundary: compression
+is extractive, not semantic — dropped material stays in the sources, never in
+the ledger.
+
+## 2. `ctx_fold.py` — reversible layered context folding (billion-context class)
+
+Folds local text into extractive digest blocks while keeping the exact chunk
+text in a content-addressed store under `<workspace>/.allways_ctx/`:
+`fold_store.json` (state, no timestamps) and `blobs/<sha256>.txt`. Not an API
+proxy: it never intercepts model traffic, injects tools into a conversation or
+edits client configuration.
+
+```bash
+python3 modules/ctx_fold.py fold . docs/ --window 200000 --target 0.35 --focus "budget" --json
+python3 modules/ctx_fold.py refold . <id-a> <id-b> --json      # level + 1 (LSM-style nesting)
+python3 modules/ctx_fold.py unfold . <id> --out restored.txt --json
+python3 modules/ctx_fold.py search . "budget" --visible docs/notes.md --json
+python3 modules/ctx_fold.py status . --window 200000 --json
+```
+
+- Deterministic block ids `f<level>-<8 hex>`; leaf ids hash path, line range and
+  text, parent ids hash their ordered child ids. Re-folding identical input
+  skips existing blocks (`skipped`).
+- `fold` chunks by lines (`--chunk-tokens`, default 1800) and picks a digest per
+  chunk within `max(24, originalTokens * target)` using fact/id cues, first
+  sentence and `--focus` (+3 per hit; ranking only, no rewriting).
+- `unfold` verifies SHA-256 of every leaf blob; a tampered or missing blob gives
+  `verified: false` and **exit code 3**. Parent blocks restore the concatenated
+  originals of their children in source order.
+- `status` reports totals over root blocks (blocks not referenced by a parent),
+  window usage/pressure (same thresholds as `ctx_inspect`), and integrity for
+  every leaf and parent.
+- `search` matches all query terms per line across folded digests (`fold:<id>`)
+  and optional `--visible` files (`path:line`), ranked by hit count.
+
+Boundary: extractive folding (not semantic summarisation); text-exact restore
+(UTF-8 decoded text, line endings preserved as written); no model, no network.
+
+## 3. `ctx_inspect.py` — context composition inspector (dsh-context class)
+
+Shows what the workspace actually carries: files, chars and estimated tokens per
+category, top contributors, budget pressure, duplicate text groups and
+reclaimable tokens, latest six-way verdict, audit actors and tools, and evolution
+between snapshots.
+
+```bash
+python3 modules/ctx_inspect.py . --preset 128k --save-snapshot
+python3 modules/ctx_inspect.py . --compare --locale en --out 上下文构成.md
+python3 modules/ctx_inspect.py . --format json   # prints JSON to stdout when --out is omitted
+```
+
+- Budget: `--budget N` or `--preset 32k|128k|200k|1m` (32000 / 128000 / 200000 /
+  1000000 tokens; `--budget` wins if both given).
+- `total.pressure`: `ok` (≤60%), `elevated` (≤85%), `high` (≤100%), `over` (>100%).
+- `duplicates`: text files with identical content (16-char SHA-256 prefix) in
+  groups of 2+, with tokens that could be reclaimed.
+- `--track`: appends a compact record (`seq`, `budget`, `totalTokens`, `files`,
+  `pressure`, `categories`, `deltaTokens`, `deltaFiles`) to
+  `.allways_ctx/ctx_history.json` (schema `allways-ctx-history/1`, last 50).
+- `--trend`: renders the tracked history table (Markdown section or JSON
+  `trend`) with per-run deltas and the largest category delta; `.allways_ctx`
+  is excluded from workspace scans.
+
+Token counts are deterministic estimates (1 per CJK char, 1 per 4 ASCII chars),
+not a target model's tokenizer. Snapshot file: `_ctx_snapshot.json`.
+
+## 4. `workbench.py` — offline sidebar workbench (Better Sidebar class)
+
+Builds one self-contained `工作台侧栏.html` (no external fonts/scripts/CDN) with
+tabs: Overview (stats + context snapshot panel from `_ctx_snapshot.json` +
+latest verdict), Files (search, text previews for files ≤ `--embed-limit`),
+Reconcile (six-way rows + baseline drift), Audit (last 20 chained events), Fold
+(reversible fold blocks from `.allways_ctx/fold_store.json`; empty-state hint
+when absent), Git (branch, last 5 commits, status via read-only `git` commands)
+and Ext Tabs. Dark-mode CSS via `prefers-color-scheme`, keyboard shortcuts (1–7
+switch tabs, `/` focuses file search, Esc clears, Ctrl/Cmd+K opens the command
+palette) and a copy-only command palette (switches tabs or copies CLI recipes;
+never executes anything).
+
+```bash
+python3 modules/workbench.py . --out 工作台侧栏.html --locale zh
+```
+
+Third-party tab registration: drop a `sidebar.tabs.json` in the workspace:
+
+```json
+[
+  {"title": "Release notes", "kind": "text", "content": "Plain text shown inside the tab."},
+  {"title": "Project site", "kind": "link", "href": "https://example.com/project"}
+]
+```
+
+Boundary: the HTML never executes shell commands and never performs terminal or
+file writes — previews are embedded text only. A browser-side terminal is
+deliberately **not** implemented.
+
+## 5. `catalog.py` — capability catalog (dsh-market class)
+
+Browse, search, integrity-check, get facets, rank local recommendations and
+export the bundled capability catalog (`catalog/catalog.json`, 9 entries):
+modules, surfaces, tags, and honest capability-class mapping. No remote
+downloads, no installs from the network, no invented ratings or popularity.
+
+```bash
+python3 modules/catalog.py list --tag context --surface cli
+python3 modules/catalog.py search context compress
+python3 modules/catalog.py info ctx-ledger
+python3 modules/catalog.py facets --json
+python3 modules/catalog.py recommend --query "reversible context" --json
+python3 modules/catalog.py check
+python3 modules/catalog.py export --edition global --format md --out listing_excerpt.md
+python3 modules/catalog.py feed --edition cn --out feed_cn.json
+```
+
+`export --edition cn` and `feed --edition cn` intentionally omit both
+MCP-surface entries (`mcp-server` and `module-tools`), mirroring the Domestic
+edition's zero-local-process-connector stance (7 entries for CN, 9 for Global).
+`export --format md` renders a Markdown table of the same excerpt. `recommend`
+returns `picks` with a score and an explicit `reason` (matched terms) and says
+it uses no popularity data. `feed` emits `allways-market-feed/2` with entries,
+per-edition availability and a tag facet.
+
+## Exit codes (all modules)
+
+| Code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Catalog integrity failure (missing entry / unknown id) |
+| 2 | Bad path, no readable input, output escaping the workspace, invalid budget, unknown block |
+| 3 | Fold integrity failure (tampered or missing original blob) |

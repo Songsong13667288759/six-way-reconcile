@@ -1,0 +1,77 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "six-way-reconcile",
+  "version": "8.0.0",
+  "description": "跨行业财务级六相符对账引擎与离线网络安全体检：账号/实体/资产/清单/口径/权属六维互证，XLSX 原生读取，声明式勾稽规则，证据门控，审计链校验，看板与只读 MCP 服务；全本地运行，零网络、零凭据、零遥测。",
+  "license": "MIT",
+  "author": {
+    "name": "A你很陋室铭·私迎"
+  },
+  "keywords": [
+    "对账",
+    "六相符",
+    "数据同步",
+    "跨行业",
+    "360行",
+    "行业配置",
+    "看板",
+    "财务内控",
+    "清分结算",
+    "审计链",
+    "reconciliation",
+    "audit-trail",
+    "dashboard",
+    "compliance",
+    "上下文压缩",
+    "上下文透视",
+    "侧栏工作台",
+    "能力目录",
+    "上下文折叠",
+    "可逆压缩",
+    "历史趋势",
+    "命令面板",
+    "复合主键",
+    "证据门控",
+    "勾稽规则",
+    "脱敏",
+    "XLSX",
+    "网络安全",
+    "netsec",
+    "security-audit",
+    "pii-scan",
+    "secret-scan",
+    "多厂家发行",
+    "vendor-editions"
+  ],
+  "homepage": "https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK",
+  "extensions": {
+    "ai.workbuddy": {
+      "schemaVersion": "1.0.0",
+      "display": {
+        "displayName": {
+          "zh": "AllWays Reconcile Board",
+          "en": "AllWays Reconcile Board"
+        },
+        "description": {
+          "zh": "跨行业财务级六相符对账引擎（国内版）：一键核对六维并对比基线漂移；复合主键与证据门控（缺证据只 WARN，不伪造 PASS）、总索引反向核对、XLSX 读取、声明式勾稽规则（金额/数量×单价/日期时限）、--redact 脱敏与 --sample 样例标识；内置上下文账本、可逆分层折叠（原文可校验还原/嵌套再折叠/跨摘要检索）、上下文透视与历史趋势、离线侧栏工作台 2.0（折叠面板与命令面板）、能力目录 2.0（分面/推荐/市场 feed）；行业配置适配 360 行，音乐/音频已验证，9 行业固件实测 tested。全本地运行，零网络、零凭据、零遥测。v8.0.0 新增离线网络安全与数据泄露体检（零网络导入/零动态执行/子进程白名单基线；私钥·令牌·口令·身份证·银行卡·手机号·邮箱掩码扫描；风险分级与合规对照建议；--security-report 与 MCP security_audit），并附 16 家厂商应用市场发行级适配包；体检为工程清单，不构成渗透测试、法律意见或合规认证。",
+          "en": "Cross-industry reconciliation engine (Domestic CN edition) with an offline network & data security audit and 16 vendor distribution packages. Local-only, zero network, zero credentials, zero telemetry."
+        }
+      },
+      "connectors": [
+        {
+          "id": "six-way-reconcile.reconcile",
+          "name": "reconcile",
+          "displayName": {
+            "zh": "六相符核对引擎（本地只读）",
+            "en": "Six-way reconciliation engine (local, read-only on source)"
+          },
+          "description": {
+            "zh": "本地 MCP stdio 服务（十工具）：六相符核对、看板渲染、审计链校验、行业配置列表、上下文账本、可逆上下文折叠、上下文透视与趋势、离线侧栏工作台、能力目录（含分面/推荐/feed）、网络安全与数据泄露体检（security_audit）；无网络、无凭据、无遥测。",
+            "en": "Local MCP stdio server (ten tools): six-way check, dashboard render, audit-chain verification, industry profiles, context ledger, reversible context fold, context inspector with trend, offline workbench, capability catalog (facets/recommend/feed) and security audit (security_audit). No network, no credentials, no telemetry."
+          },
+          "provider": "six-way-reconcile"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "label": "新行业 / New Industry",
+  "labelEn": "New Industry",
+  "status": "configured",
+  "entityKey": "entity_id",
+  "entityKeyFields": [
+    "entity_id"
+  ],
+  "entityKeyAliases": {
+    "entity_id": [
+      "id",
+      "主键",
+      "对象ID"
+    ]
+  },
+  "entityKeyNames": [
+    "entity_id",
+    "id",
+    "主键",
+    "对象ID"
+  ],
+  "dimensions": [
+    "一 · 账号连接",
+    "二 · 实体索引",
+    "三 · 资产实物",
+    "四 · 清单报表",
+    "五 · 口径分层",
+    "六 · 内容与权属"
+  ],
+  "dimensionsEn": [
+    "1 · Connection",
+    "2 · Entity Index",
+    "3 · Asset Integrity",
+    "4 · Reports",
+    "5 · Scope Layers",
+    "6 · Ownership & Compliance"
+  ],
+  "ledgers": [
+    "权益账",
+    "业务对象账",
+    "资产账",
+    "合规账"
+  ],
+  "ledgersEn": [
+    "Entitlement Ledger",
+    "Entity Ledger",
+    "Asset Ledger",
+    "Compliance Ledger"
+  ],
+  "layerLabels": {
+    "A": {
+      "zh": "主数据",
+      "en": "Master"
+    },
+    "B": {
+      "zh": "本地账",
+      "en": "Local"
+    },
+    "B3": {
+      "zh": "同步回传",
+      "en": "Synced"
+    },
+    "C": {
+      "zh": "手工录入",
+      "en": "Entered"
+    },
+    "D": {
+      "zh": "外部来源",
+      "en": "External"
+    }
+  },
+  "assetExamples": [
+    "文档",
+    "图片",
+    "合同",
+    "报表"
+  ],
+  "complianceCues": [
+    "定稿",
+    "权属",
+    "授权",
+    "审核",
+    "SHA",
+    "合规",
+    "证据"
+  ],
+  "p0": [
+    "只读事件流 API：对象创建、删除与状态变更",
+    "全量业务对象与资产清单 API：一次枚举主键与状态",
+    "逐笔账本 API：金额、数量与冲正记录"
+  ],
+  "p0En": [
+    "Read-only event stream API: create, delete and state changes",
+    "Full object and asset inventory API: enumerate keys and state",
+    "Line-level ledger API: amounts, quantities and reversals"
+  ],
+  "p1": [
+    "跨系统映射 API：主键 ↔ 门户条目 ↔ 下游对象",
+    "发布/流转前合规预检：拦截禁填与越权内容"
+  ],
+  "p1En": [
+    "Cross-system mapping API: key <-> portal entry <-> downstream object",
+    "Pre-release compliance check: block forbidden and unauthorized content"
+  ],
+  "p2": [
+    "幂等与去重：事件 ID 全局唯一，重放不重复入账",
+    "金额或数量 × 单价按容差勾稽，差异逐行列示"
+  ],
+  "p2En": [
+    "Idempotency: globally unique event IDs; replays never double-post",
+    "Amount or quantity x unit price reconciled within tolerance; variances listed per line"
+  ],
+  "detect": [
+    "*台账*.csv",
+    "*明细*.csv"
+  ],
+  "files": {
+    "inventory": [
+      "*台账.csv",
+      "*总清单*.csv"
+    ],
+    "manifest": [
+      "*落盘总索引*.csv",
+      "*索引表*.csv"
+    ],
+    "assetInventory": [
+      "*资产清单*.csv",
+      "*清单.csv"
+    ],
+    "ownership": [
+      "*合规定稿*.md",
+      "*授权书*.md"
+    ],
+    "verify": [
+      "*校验*.csv",
+      "*核对表*.csv"
+    ],
+    "syncReport": [
+      "*同步报表*.csv",
+      "*同步明细*.csv"
+    ]
+  },
+  "note": "由 modules/catalog.py new-industry 从 profiles/_template.json 生成；请替换领域字段后把 status 逐步从 configured 升为 tested / verified。"
+}

@@ -1,0 +1,334 @@
+# Changelog
+
+All notable changes to AllWays Reconcile Board are documented here. Versions
+follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
+immutable.
+
+## 8.0.0 — 2026-12-25 (Offline network/data security audit + 16-vendor distribution packages)
+
+- **Added** `modules/netsec_guard.py` — offline network-security and data-leak guard (`allways-netsec/1`). Source baseline AST-scans bundled runtime scripts (`modules/`, `mcp/`, `skills/`): 0 network client imports, 0 dynamic code execution (`eval`/`exec`/`os.system`/`popen`), `subprocess` only in the disclosed allowlist (`mcp/server.py`, `modules/workbench.py` read-only git, `scripts/run_checks.py` CI gate), 0 hard-coded credential literals, 0 sensitive filenames. Workspace scan (bounded by `--max-files` default 400 and `--max-bytes` default 200000) flags private key blocks, cloud/API tokens (AKIA/ASIA/sk-/ghp_/github_pat_/xox/AIza/glpat-/npm_), JWTs, password/secret assignments, PRC resident IDs, bank cards, mobile numbers, e-mails and `.env`/key filenames. Every hit is masked (`••••[length]`) — raw values are never emitted, written or stored. Risk level high/medium/low; 10 recommendations with PRC Cybersecurity Law / Data Security Law / PIPL and GDPR/OWASP references; explicit boundaries (not a penetration test, not legal advice, not a compliance certificate). CLI: `[workspace] [--json] [--locale zh|en] [--report FILE] [--strict]`; exit 1 on high (or medium with `--strict`), 2 on bad arguments/escaping report path.
+- **Added** security posture in every check — `six_check.py` records `security` (source + bounded workspace scan, 120 files / 128 KB) and `security_report` in `_six_check_summary.json`, prints `SECURITY risk=…`, and with `--security-report` writes `六相符_网络安全体检.md` (added to the self-artifact ignore list so it never counts as a ghost). The audit event records `securityRisk` and `securityFindings`. The dashboard shows security posture and adds a risk banner when medium/high.
+- **Added** 10th MCP tool `security_audit` — offline audit over MCP with `workspace`, optional `locale`, `report` (writes `六相符_网络安全体检.md`) and `max_files` (50–1000); masked results only; structured risk level; invalid input returns `isError` without a stack trace.
+- **Added** `tools/build_vendors.py` + `tools/vendors.json` — 16 vendor distribution-grade packages built from the matching edition plus vendor adapters: Anthropic Claude (`.claude-plugin/plugin.json`, `marketplace.json`, `.mcp.json`, `CLAUDE.md`, Claude skill zip), Google Gemini CLI (`gemini-extension.json`, `GEMINI.md`), OpenAI-compatible (`AGENTS.md`, Chat Completions + Responses tool schemas), Amazon Bedrock (`tools.bedrock.json` `toolConfig`, notes that Agents action groups need a hosted HTTPS endpoint), generic MCP stdio config for xAI, Alibaba Qwen, DeepSeek, ByteDance Doubao, Moonshot Kimi, Zhipu GLM, Tencent Hunyuan, Baidu ERNIE, Huawei Pangu, Meta Llama/Muse, Mistral AI and NVIDIA Nemotron. Tool schemas (`tools.schema.json`, `tools.openai-chat.json`, `tools.openai-responses.json`, `tools.gemini.json`, `tools.bedrock.json`) are generated live from `mcp/server.py` (10 tools). Each zip carries `VENDOR.json`, `INSTALL.md`, `CHECKSUMS.sha256`; fixed timestamps make builds byte-reproducible. Status is uniformly `distribution-package-ready` with `submitted: false`, `listed: false`.
+- **Added** docs `marketplace/VENDOR_MATRIX.md` / `editions/global/VENDOR_MATRIX.md` and `references/网络安全建议与实施报告.md` / `editions/global/references/vendor-distribution-matrix.md`.
+- **Updated** catalog to 12 capabilities (`netsec-guard`), CI gate `run_checks.py` to build and count the 16 vendor packages, and tests to 53 (netsec source/workspace scan, six_check security summary/report/dashboard, MCP `security_audit`, vendor build + reproducibility + adapter layouts + schemas, official-market PR bundle).
+- **Added** `tools/build_official_pr.py` — offline builder for a PR against the CodeBuddy official marketplace (`https://cnb.cool/codebuddy/marketplace`): CN payload without dev-only files, plain `8.0.0`, concise zh/en descriptions, root `mcp.json` (plus `extensions.ai.workbuddy.connectors` declaration required by the validator), marketplace entry upsert, WorkBuddy validator + `codebuddy plugin validate`, patch, PR body, reviewer notes, manifest and submission steps; rejects non-HTTPS and placeholder URLs; `submitted: false`, `listed: false` always.
+- **Changed** `tools/build_official_pr.py`: required publisher links are `homepage` / `support` / `privacy` / `terms`; `repository` is optional (128 of 206 entries in the official marketplace omit it) and is validated like the others when supplied; `missingLinks` now lists only required fields.
+- **Fixed** `editions/global/mcp.json` now uses `${CODEBUDDY_PLUGIN_ROOT}` (the CodeBuddy CLI substitutes `${CODEBUDDY_PLUGIN_ROOT}` / `${CLAUDE_PLUGIN_ROOT}`; `${PLUGIN_ROOT}` was not substituted).
+- **Fixed** stale "nine tools" wording in the Global extension metadata, catalog `mcp-server` summary and listing features, and the CN README item 14 (now ten tools incl. `security_audit`).
+- **Bumped** versions to 8.0.0 / 8.0.0+cn / 8.0.0+global; listing feature/long-description updates in all three listing files.
+
+## 7.0.0 — 2026-12-25 (Priority actions from the nine-industry trial review: trust, configuration, depth)
+
+- **Added** composite entity keys — `entityKeyFields` (ordered field list) is the single source of truth, `entityKeyAliases` maps each field to aliases, `entityKeyNames` is derived and must contain every field/alias; `catalog check` now enforces this and the `files` role map. D2 compares key tuples (same key with different sub-key is not a duplicate; real duplicates fail with `重复主键N`).
+- **Added** evidence gating — missing inventory / manifest / ownership evidence yields WARN with an explicit "cannot confirm" note instead of a PASS; an empty workspace is P0 / W6 / F0; `--strict` exits 1 on WARN; D6 passes only with a real ownership document and unique paths.
+- **Added** reverse index check — indexed paths absent on disk become `ghost` paths in D4 FAIL with examples; `六相符_金额勾稽差异.csv` joins the self-ignore list.
+- **Added** `modules/xlsx_lite.py` — stdlib XLSX reader for the first worksheet's cached values (shared/inline strings, numbers, booleans). `six_check` reads `.xlsx` inventories, verification tables and rule inputs natively; profiles gain `files` role globs (top level first, shallow walk, `*_sync`/`*同步目录*` folders); a missing `*.csv` tries the same-named `.xlsx`.
+- **Added** scoring industry detection — `groups` (+5), `industry` (+3) and each `detect` hit (+1); ties within 1 point set `ambiguous` with candidates in the D5 note and `detection` in the summary (`method`, `score`, `candidates`); `--industry` still overrides.
+- **Added** multi-layer key rows (no layer column → all non-empty key rows; with `分类`, only `A·` rows count) and duplicate-header detection in any table (`重复表头N` → D4 FAIL).
+- **Added** `modules/reconcile_rules.py` — declarative rules schema `allways-reconcile-rules/1` → `allways-reconcile-result/1`: `amount` (direct amount, or `qty` × `unit`, tolerance) and `date_limit` (`maxDays`, optional `businessDays` that exclude weekends only). `--rules FILE` (workspace-relative, escaping → exit 2) or auto-discovered `reconcile_rules.json` / `*勾稽规则*.json`; variances written to `六相符_金额勾稽差异.csv`; rule/data errors are recorded per rule (`errorCount`) and fail D4 instead of crashing.
+- **Added** `--redact` (hash-prefix `••xxxxxxxx` masking of every entity key, account nickname, variance key/values, CSV rows and stdout) and `--sample` (sample-data banners in Markdown/JSON/stdout plus summary/audit flags).
+- **Extended** magic headers to 20 file types across 14 families (`ofd`, `xml`, `eml`, `csv`, `json`); zero-byte files always fail asset integrity.
+- **Deepened** nine industry profiles to `tested` (the ladder is `configured → tested → verified`; tested means fixture-tested, not production-verified): layer labels, ledgers, `p0–p2` / `p0En–p2En`, extra `detect` globs and asset examples, key fields and file roles. `profiles/_template.json` + `catalog.py new-industry <key>` scaffold a new profile that passes `catalog check`.
+- **Updated** MCP: `six_way_reconcile` accepts `redact`, `sample`, `rules`; `list_industry_profiles` returns `entityKeyFields`, `entityKeyNames`, `statusLadder` and explains that `tested` ≠ `verified`; dashboard shows detected industry, status, ambiguity candidates and redaction/sample banners. Catalog grows to 11 entries (`reconcile-rules`, `xlsx-lite`).
+- **Tests**: fixtures for all nine industries baked into `tests/test_industry_trials.py`; core suite extended for composite keys, evidence gating, ghost paths, XLSX, redaction/sample, rule variances/errors, magic headers, ambiguity, profile checks and scaffolding.
+- **Bumped** versions to 7.0.0 / 7.0.0+cn / 7.0.0+global.
+
+## 6.0.0 — 2026-12-25 (Reversible fold, trend history, workbench 2.0, catalog 2.0, nine MCP tools)
+
+Deepens the context suite by studying four DSH ecosystem plugins — billion-context,
+dsh-context, Better Sidebar and DSH Market — and re-implementing only capability
+classes and data designs with the Python standard library (see
+`references/上下文套件对标分析.md`; Global edition: `references/context-suite-benchmark.md`).
+No third-party code is bundled and no affiliation or runtime compatibility is claimed.
+
+- **Added** `modules/ctx_fold.py` — reversible layered folding. `fold` chunks
+  sources and builds extractive digest blocks (level 1) while keeping exact text
+  in `.allways_ctx/blobs/<sha256>.txt`; `refold` nests blocks (level + 1);
+  `unfold` verifies SHA-256 and exits 3 on tampered blobs; `search` covers
+  digests plus optional visible files; `status` reports window usage, pressure
+  and integrity. Deterministic ids `f<level>-<8 hex>`, idempotent re-fold. Not an
+  API proxy; never edits client configuration. Tested as P24.
+- **Enhanced** `ctx_inspect.py` — `--track` records compact history in
+  `.allways_ctx/ctx_history.json` (tokens, files, pressure, categories, deltas);
+  `--trend` renders the history table in Markdown/JSON. `.allways_ctx` is
+  excluded from workspace scans (six_check, ctx_inspect, ctx_ledger, workbench).
+  Tested as P25.
+- **Enhanced** `workbench.py` to 2.0 — seventh `fold` tab from the fold store
+  (null + hint when absent), Ctrl/Cmd+K copy-only command palette (switches tabs
+  or copies CLI recipes; never executes), keys 1–7, clipboard fallback, palette
+  dark mode. Tested as P26.
+- **Enhanced** `catalog.py` + catalog to 2.0 — 9 entries (new `ctx-fold`),
+  `facets`, `recommend --query/--tag` with explicit match reasons, `feed
+  --edition cn|global` emitting `allways-market-feed/2` (CN 7 / Global 9),
+  stricter `check` (slug ids, relative entries, non-empty bilingual summaries
+  and tags). Tested as P27.
+- **Added** ninth MCP tool `context_fold` (`fold/refold/unfold/search/status`)
+  plus `track`/`trend` flags on `inspect_context`. Block ids must match
+  `f<n>-<8 hex>`; `target` 0.05–0.95; `window` >= 100; paths stay inside the
+  workspace; tampered blob yields `isError` with structured `verified: false`.
+- **Bumped** versions to 6.0.0 / 6.0.0+cn / 6.0.0+global; tests 35 -> 39.
+
+## 5.0.0 — 2026-12-25 (Context suite 5.0, eight-tool MCP, richer workbench & catalog)
+
+Deepens the four capability classes imported in 4.x and makes them reachable both
+from the CLI and over MCP.
+
+- **Added** `ctx_ledger.py --focus TERMS` (ranking boost only, text is never
+  rewritten) and `--merge PRIOR.json` (carries up to 35% of the budget forward
+  with `carried: true` markers, `merged` summary with `priorDuplicates`, prior
+  tokens counted as input in the compression ratio, prior lines de-duplicated).
+  Tested as P20.
+- **Added** `ctx_inspect.py --preset 32k|128k|200k|1m`, `total.pressure`
+  (`ok` / `elevated` / `high` / `over`), duplicate text groups by 16-char
+  SHA-256 prefix with reclaimable tokens, and JSON printed to stdout when
+  `--out` is omitted. Tested as P21.
+- **Enhanced** `workbench.py`: `prefers-color-scheme: dark` styling, keyboard
+  shortcuts (1–6 tabs, `/` search, Esc clear) and a context snapshot panel read
+  from `_ctx_snapshot.json` with graceful degradation. Tested as P22.
+- **Enhanced** `catalog.py` + catalog: new `module-tools` entry (8 capabilities
+  in total), `list --surface cli|mcp`, `export --format md`, stricter `check`
+  (tags, `summaryZh`, `parityOf` type, surface enum). Domestic export omits
+  both MCP entries.
+- **Added** four MCP tools — `context_ledger`, `inspect_context`,
+  `render_workbench`, `capability_catalog` — for eight tools in total. Inputs
+  and paths must resolve inside the workspace; invalid arguments return a short
+  `isError` message, never a stack trace. Tested as P23.
+- **Updated** manifests, listings, READMEs, `modules/README.md`, `SKILL.md` and
+  `references/tool-contract.md`. 35 test methods total.
+
+## 4.4.0 — 2026-12-25 (Closed remaining gaps: format contract, cross-source dedupe, config-driven English APIs)
+
+Finishes the small items left open by the 4.3.0 audit.
+
+- **Added** explicit `--format` output contract (documented in
+  `references/tool-contract.md` and `SKILL.md`, tested as P17): `md` writes all
+  three reports, `csv` omits the Markdown report, `json` writes only
+  `_six_check_summary.json` (plus audit); verdict and exit code are identical
+  in every format.
+- **Changed** `ctx_ledger.py` duplicate removal from per-file to cross-source:
+  an identical line appearing in several inputs is kept once (first source in
+  sorted path order wins), counted in `dropped.duplicates`, and shown in the
+  Markdown report. `sources[].units` now reflects de-duplicated units.
+- **Changed** the English dashboard API suggestions to come from the active
+  profile (`p0En`–`p2En`) instead of hard-coded strings; every built-in
+  industry ships English P1 suggestions and inherits universal P0/P2.
+  Chinese output still reads `p0`–`p2`; the English dashboard never falls back
+  to Chinese strings.
+- **Tests**: P17 (format outputs), P18 (cross-source dedupe), P19 (English API
+  suggestions from profile); 31 test methods total.
+
+## 4.3.0 — 2026-12-25 (Profile-driven core, stable check IDs, single version source)
+
+Closes the gap between what the docs promised and what the core actually read:
+industry profiles now drive detection, entity-key cross-checks, layer labels
+and dashboard API suggestions. Drift comparison is keyed on stable check IDs,
+and the version lives in one place.
+
+- **Added** profile-driven auto-detection: `detect_industry()` walks each
+  industry profile's `detect` globs (e.g. `*订单*.csv` → `ecommerce`) after the
+  music markers, so `--industry auto` works beyond music.
+- **Added** generic `entities` / `items` / `records` / `objects` index support
+  in dimension 2 with primary-key aliases from `entityKeyNames`, duplicate-key
+  detection and manifest key cross-check; the legacy music `groups` path is
+  unchanged.
+- **Added** `layerLabels` from profiles for dimension 5 layer names; D5 also
+  passes when an inventory exists without A/B/C/D prefixes.
+- **Added** `profile` block in `_six_check_summary.json` (entityKey,
+  entityKeyNames, assetExamples, complianceCues, layerLabels, dimensions).
+- **Changed** dashboard ledger names and (Chinese) platform API suggestions are
+  read from the active profile (`ledgers`, `p0`–`p2`, universal fallback); the
+  English dashboard shows English-only ledger names; version comes from the
+  summary instead of a literal.
+- **Changed** every check row carries a stable `id` (`D1.connection` …
+  `D6.ownership`); baseline drift matches on IDs, so switching `--locale`
+  between runs no longer fabricates drift; legacy text-keyed baselines fall
+  back to `(dimension, item)` matching.
+- **Added** `--fail-on-drift` (exit 1 when new FAIL/WARN appear versus the
+  baseline).
+- **Changed** version is read from `.codebuddy-plugin/plugin.json` by
+  `six_check.py`, `render_dashboard.py` usage, `mcp/server.py`, all four
+  `modules/*.py` and `tools/benchmark.py`; `catalog.py check` fails if
+  `catalog.json` `pluginVersion` diverges from the manifest.
+- **Fixed** MCP `initialize` now echoes only supported protocol revisions
+  (2025-06-18 / 2025-03-26 / 2024-11-05) and otherwise falls back to
+  2025-06-18.
+- **Fixed** `--deep` hashes a shared asset once per run; non-numeric byte cells
+  no longer crash D3; index size sum is computed once with OSError guards;
+  stray `.DS_Store` removed from the package tree.
+- **Fixed** listing wording: "15 magic-header families" → "15 file types across
+  10 magic-header families".
+- **Tests** added: profile auto-detection + `profile` block, generic entity
+  index PASS/FAIL, locale-independent drift, `--fail-on-drift`, MCP protocol
+  fallback, package hygiene (no `.DS_Store`/`__pycache__`), single-version
+  consistency, profile-driven dashboard APIs.
+
+## 4.2.0 — 2026-12-25 (Final project name: AllWays Reconcile Board)
+
+The project and market display name is now **AllWays Reconcile Board** (final
+spelling, with the trailing "s"). The immutable plugin identifier
+`six-way-reconcile` and all six-dimension method names ("six-way") stay
+unchanged.
+
+- **Changed** every brand string to **AllWays Reconcile Board**
+  (`extensions["ai.workbuddy"].display.displayName` zh/en, listings, READMEs,
+  dashboard / sidebar / catalog / MCP server titles).
+- **Changed** version to 4.2.0 (editions `4.2.0+cn`, `4.2.0+global`); edition
+  ZIP names are now `AllWays_Reconcile_Board_v4.2.0_国内版.zip` and
+  `AllWays_Reconcile_Board_v4.2.0_global.zip`.
+- **Changed** generated-artifact schema IDs to `allways-context-ledger/1`,
+  `allways-context-inspect/1`, `allways-context-snapshot/1`,
+  `allways-market-listing-excerpt/1`.
+- **Unchanged** plugin identifier `six-way-reconcile`, directory name, script
+  names, output filenames (`六相符_*`) and every functional behaviour; test
+  suite, benchmark and both edition builds re-run at 4.2.0.
+
+## 4.1.0 — 2026-12-25 (Project renamed: AllWay Reconcile Board)
+
+The project and market display name is now **AllWay Reconcile Board**. The
+plugin identifier `six-way-reconcile` is immutable under Agent Plugins 1.0.0
+and stays unchanged, as do all six-dimension method names ("six-way" describes
+the reconciliation method, not the brand).
+
+- **Changed** `extensions["ai.workbuddy"].display.displayName` (zh and en),
+  `marketplace/listing.json` displayName and descriptions, edition READMEs,
+  workbook / sidebar / catalog / MCP server titles to **AllWay Reconcile Board**.
+- **Changed** version to 4.1.0 (editions `4.1.0+cn`, `4.1.0+global`); edition
+  ZIP names are now `AllWay_Reconcile_Board_v4.1.0_国内版.zip` and
+  `AllWay_Reconcile_Board_v4.1.0_global.zip`.
+- **Changed** generated-artifact schema IDs to `allway-context-ledger/1`,
+  `allway-context-inspect/1`, `allway-context-snapshot/1`,
+  `allway-market-listing-excerpt/1` for consistency with the new name.
+- **Unchanged** plugin identifier `six-way-reconcile`, directory name, script
+  names, output filenames (`六相符_*`) and every functional behaviour; test
+  suite, benchmark and both edition builds re-run at 4.1.0.
+
+## 4.0.0 — 2026-12-25 (Dual Edition: Domestic CN + Global, MCP Surface, Drift)
+
+Graduates from a single skill package to a **two-edition global-ready release**
+built reproducibly from one source tree.
+
+- **Added** baseline drift in `six_check.py`: `--save-baseline` writes
+  `_six_check_baseline.json`; `--compare-baseline` reports new FAILs, new WARNs,
+  resolved items and `drift_count` in JSON, Markdown result table and stdout.
+- **Added** `mcp/server.py` — zero-dependency read-only-on-source MCP stdio
+  server (JSON-RPC 2.0, newline-delimited, protocol revision 2025-06-18) with
+  four annotated tools: `six_way_reconcile`, `render_dashboard`,
+  `verify_audit_chain`, `list_industry_profiles`. Argument validation before any
+  subprocess, fixed argv, `shell=False`, stdout carries JSON-RPC only.
+- **Added** `editions/cn/` and `editions/global/` overlays plus
+  `tools/build_editions.py`: per-edition manifest, listing, README, compliance
+  docs; the Global edition wires the MCP server through `mcp.json` and
+  `extensions["ai.workbuddy"].connectors[]` (zero-auth); the Domestic edition
+  stays skill-only with zero local-process connectors.
+- **Added** reproducible packaging: fixed ZIP timestamps, `CHECKSUMS.sha256` and
+  `RELEASE.json` inside each package; two builds of the same inputs produce
+  identical ZIP SHA-256 digests.
+- **Added** machine-readable industry status: every profile in
+  `profiles/industries.json` now carries `status` (`verified` for music,
+  `configured` for the other nine, `framework` for `universal`);
+  `_six_check_summary.json` exposes `industry_status`.
+- **Added** `tools/benchmark.py` and `marketplace/BENCHMARK.md` — synthetic
+  2,000-asset benchmark (light 1.16 s, deep SHA-256 2.34 s, dashboard 0.14 s on
+  the recorded environment; full numbers in the file).
+- **Added** `mcp/README.md`, `marketplace/GLOBAL_SUBMISSION_CHECKLIST.md`,
+  `editions/cn/境内合规与上架说明.md`, `editions/global/TERMS.md`, English
+  reference guides for the Global edition.
+- **Added** the v4 capability suite under `modules/` (independent Python standard
+  library implementations; no third-party code, no affiliation):
+  - `ctx_ledger.py` — extractive layered context compression (L3 digest / L1
+    facts / L2 narrative) strictly within `--budget`, `[source:line]` provenance,
+    deterministic JSON, sources untouched (capability class of billion-context);
+  - `ctx_inspect.py` — context composition inspector: tokens per category, top
+    contributors, budget fit, latest verdict, audit actors, snapshot evolution
+    via `--save-snapshot` / `--compare` (capability class of dsh-context);
+  - `workbench.py` — one self-contained offline `工作台侧栏.html` with files and
+    previews, reconciliation rows and drift, audit trail, read-only Git panel and
+    third-party tabs from `sidebar.tabs.json`; no shell or terminal execution
+    (capability class of Better Sidebar);
+  - `catalog.py` + `catalog/catalog.json` — browse, search, integrity-check
+    bundled capabilities and `export --edition cn|global` listing excerpts; the
+    CN export omits the MCP entry to mirror the Domestic stance (capability
+    class of dsh-market);
+  - `modules/README.md` documents every boundary and the no-affiliation rule.
+- **Added** `--save-baseline` / `--compare-baseline` details to `SKILL.md`,
+  `references/tool-contract.md` and `tests/CASES.md` (P7–P9, N4).
+- **Added** tests for MCP handshake/tools, baseline drift detection, edition
+  build reproducibility and edition localization rules; `run_checks.py` now
+  locates the validator in all known install layouts and adds an edition-build
+  step to CI.
+- **Changed** `version` to 4.0.0 (edition manifests use SemVer build metadata
+  `4.0.0+cn` and `4.0.0+global`); identifier `six-way-reconcile` and display
+  name `SixWay Reconcile Board` unchanged.
+- **Changed** `marketplace/listing.json` long description and feature list
+  (all features now ≤120 chars); `SECURITY.md` and `PRIVACY.md` updated to
+  describe the optional local MCP server.
+- **Verified** Domestic edition validates 0 errors / 0 warnings; Global edition
+  validates 0 errors / 1 advisory warning (local-process connector review
+  note, expected for any stdio MCP server). Music workspace reconciles
+  PASS 6 / WARN 0 / FAIL 0.
+
+## 3.0.0 — 2026-12-25 (Cross-Industry / 360-line Ready)
+
+Repositioned from music/audio reconciliation to a **universal cross-industry
+core**; music & audio is now explicitly the first verified category.
+
+- **Added** `profiles/industries.json` — industry adaptation layer with
+  `universal` + 10 built-in profiles (music, ecommerce, finance, saas,
+  logistics, healthcare, content, manufacturing, education, government).
+- **Added** `references/360行业适配指南.md` — how 360 lines map onto the six
+  dimensions, 12-sector matrix and 3-step onboarding of a new industry.
+- **Added** `--industry auto|universal|music|<key>` flag; auto-detects music
+  workspaces and falls back to universal, recording `industry` and
+  `industry_label` in JSON output and audit events.
+- **Generalized** asset integrity: magic-header table now covers wav, mp3, png,
+  jpg/jpeg, gif, pdf, zip, xlsx, docx, pptx, mp4, m4a, flac, ogg; unknown
+  formats are size-checked only.
+- **Generalized** discovery: `*_index.json`, `*_sync_report.csv`, `*_sync_verify.csv`,
+  `*总清单*.csv`, `*落盘总索引*.csv`, `*资产落盘总清单*.csv`, `*逐屏录入*.csv`,
+  `*权属定稿*.md`; sync directory no longer hard-coded.
+- **Changed** six-dimension names to industry-neutral wording (实体索引 / 资产实物);
+  four ledgers renamed to 权益账 / 业务对象账 / 资产账 / 合规账.
+- **Changed** dashboard and reports to show an industry badge and neutral copy.
+- **Added** test `test_positive_universal_workspace_with_pdf_asset` (non-music
+  PDF workspace passes asset integrity) and manifest cross-industry test.
+- **Changed** `version` to 3.0.0; display name `SixWay Reconcile Board` and
+  identifier `six-way-reconcile` unchanged. Music workspace still reconciles
+  PASS 6 / WARN 0 / FAIL 0 with identical counts.
+
+## 2.0.0 — 2026-12-25 (Overseas Release Grade)
+
+Benchmarked against Agent Plugins 1.0.0, OpenAI Plugins Directory, Anthropic
+Software Directory Policy, EU AI Act Art. 12 traceability expectations, and
+production reconciliation agents (Duco / BlackLine / Simetrik).
+
+- **Added** compliance skeleton: `LICENSE` (MIT), `SECURITY.md` (vulnerability
+  disclosure), `PRIVACY.md` (data minimization, no telemetry), `CHANGELOG.md`.
+- **Added** tamper-evident chained SHA-256 audit log (`六相符_审计日志.jsonl`)
+  and offline verifier `scripts/verify_audit.py`.
+- **Added** `--deep` (optional SHA-256), `--strict` (CI gate), `--format`,
+  `--locale en|zh|bilingual`, and explicit path/error handling.
+- **Added** English dashboard localization and bilingual English skill triggers.
+- **Added** tool side-effect contract, 5 positive + 3 negative test cases,
+  automated `tests/test_plugin.py`, and one-command `scripts/run_checks.py`.
+- **Added** overseas listing metadata (`marketplace/listing.json`) with
+  brand color `#2563EB` verified for both light (5.17:1) and dark (3.12:1)
+  contrast minima, plus `marketplace/OVERSEAS_READINESS.md`.
+- **Changed** UI brand color from `#1A4480` (1.67:1 against `#212121`, below
+  the 2:1 dark-mode threshold) to `#2563EB`.
+- **Changed** `version` to 2.0.0; display name `SixWay Reconcile Board` and
+  identifier `six-way-reconcile` unchanged.
+
+## 1.0.2 — 2026-12-25
+
+- Set exact user-specified display name `SixWay Reconcile Board` (no hyphen in
+  SixWay) for both zh and en display fields.
+
+## 1.0.1 — 2026-12-25
+
+- Updated display name to `Six-Way Reconcile Board`.
+
+## 1.0.0 — 2026-12-25
+
+- Initial release: six-dimension lightweight reconciliation skill, Markdown /
+  CSV / HTML dashboard generation, SVG icon, financial logic reference.

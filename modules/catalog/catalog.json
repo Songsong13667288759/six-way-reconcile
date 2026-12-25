@@ -1,0 +1,255 @@
+{
+  "schemaVersion": "1.0.0",
+  "pluginIdentifier": "six-way-reconcile",
+  "pluginVersion": "8.0.0",
+  "updated": "2026-12-25",
+  "note": "Local capability catalog. 'parityOf' names the DSH ecosystem plugin whose capability CLASS is independently re-implemented here in Python standard library; no third-party code is bundled and no affiliation is claimed.",
+  "entries": [
+    {
+      "id": "six-check",
+      "name": "Six-way reconciliation engine",
+      "nameZh": "六相符核对引擎",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "tags": [
+        "core",
+        "reconciliation",
+        "audit",
+        "finance",
+        "六相符",
+        "对账"
+      ],
+      "entry": "skills/six-way-reconcile-dashboard/scripts/six_check.py",
+      "summary": "Six-dimension local reconciliation with industry profiles, chained SHA-256 audit log and optional SHA-256 deep mode.",
+      "summaryZh": "六维本地核对：行业配置、链式 SHA-256 审计日志、可选深度 SHA-256。"
+    },
+    {
+      "id": "baseline-drift",
+      "name": "Baseline snapshot & drift",
+      "nameZh": "基线快照与漂移对比",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "tags": [
+        "drift",
+        "baseline",
+        "continuous",
+        "基线",
+        "漂移"
+      ],
+      "entry": "skills/six-way-reconcile-dashboard/scripts/six_check.py",
+      "summary": "--save-baseline / --compare-baseline report new FAILs, new WARNs and resolved items between runs.",
+      "summaryZh": "--save-baseline / --compare-baseline 逐项报告新增 FAIL、新增 WARN 与已消除项。"
+    },
+    {
+      "id": "mcp-server",
+      "name": "Read-only MCP stdio server",
+      "nameZh": "只读 MCP stdio 服务",
+      "kind": "module",
+      "surface": "mcp",
+      "status": "bundled",
+      "tags": [
+        "mcp",
+        "connector",
+        "stdio",
+        "reconcile",
+        "连接器"
+      ],
+      "entry": "mcp/server.py",
+      "summary": "Zero-auth, zero-network MCP stdio server exposing core reconciliation tools (ten tools in total with the context suite and security audit); wired via mcp.json (Global edition and official-market bundle).",
+      "summaryZh": "零授权、零网络的 MCP stdio 服务，提供核心对账类工具；海外版通过 mcp.json 启用。",
+      "parityOf": null
+    },
+    {
+      "id": "ctx-ledger",
+      "name": "Layered context ledger",
+      "nameZh": "分层上下文账本",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "tags": [
+        "context",
+        "compression",
+        "ledger",
+        "budget",
+        "上下文",
+        "压缩"
+      ],
+      "entry": "modules/ctx_ledger.py",
+      "summary": "Extractive, provenance-preserving layered compression (L3 digest / L1 facts / L2 narrative) inside a token budget, with focus-term ranking and merge-prior continuity.",
+      "summaryZh": "抽取式、保留溯源的分层压缩（L3 摘要 / L1 关键事实 / L2 叙述要点），严格落在 token 预算内；支持聚焦词加权与承接上次账本。",
+      "parityOf": "billion-context"
+    },
+    {
+      "id": "ctx-inspect",
+      "name": "Context composition inspector",
+      "nameZh": "上下文构成透视",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "tags": [
+        "context",
+        "dashboard",
+        "tokens",
+        "snapshot",
+        "上下文",
+        "透视"
+      ],
+      "entry": "modules/ctx_inspect.py",
+      "summary": "Token estimates by category, top contributors, budget pressure levels, duplicate-content savings, audit actors, snapshot drift and an opt-in tracked history trend across runs.",
+      "summaryZh": "按分类估算 token、最大占用文件、预算压力分级、重复内容可回收估算、审计主体、快照对比，以及可选的历史趋势轨迹。",
+      "parityOf": "dsh-context"
+    },
+    {
+      "id": "ctx-fold",
+      "name": "Reversible context fold",
+      "nameZh": "可逆分层折叠",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "tags": [
+        "context",
+        "fold",
+        "reversible",
+        "compression",
+        "restore",
+        "上下文",
+        "折叠",
+        "可逆"
+      ],
+      "entry": "modules/ctx_fold.py",
+      "summary": "Fold sources into extractive digest blocks with exact text kept in a content-addressed store; nested refold, verified unfold, cross digest/visible search and window status.",
+      "summaryZh": "把来源折叠为抽取式摘要块，原文按内容寻址完整保留；支持嵌套再折叠、校验后还原、摘要与可见文件联合检索、窗口占用状态。",
+      "parityOf": "billion-context"
+    },
+    {
+      "id": "workbench",
+      "name": "Offline sidebar workbench",
+      "nameZh": "离线侧栏工作台",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "tags": [
+        "sidebar",
+        "workbench",
+        "files",
+        "git",
+        "ui",
+        "侧栏",
+        "工作台"
+      ],
+      "entry": "modules/workbench.py",
+      "summary": "One self-contained HTML file with file preview, reconciliation, audit, read-only Git, context snapshot and fold panels, dark mode, command palette, keyboard shortcuts and third-party tabs.",
+      "summaryZh": "单文件自包含 HTML：文件预览、六相符核对、审计链、只读 Git、上下文快照与折叠面板、深色模式、命令面板、快捷键与第三方 Tab。",
+      "parityOf": "Better Sidebar"
+    },
+    {
+      "id": "catalog",
+      "name": "Capability catalog",
+      "nameZh": "能力目录（市场浏览）",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "tags": [
+        "market",
+        "catalog",
+        "search",
+        "listing",
+        "市场",
+        "目录",
+        "搜索"
+      ],
+      "entry": "modules/catalog.py",
+      "summary": "Browse, search, facets, recommend, integrity-check and export bundled capabilities with surface filters, per-edition listing excerpts and a schema-2 local market feed.",
+      "summaryZh": "浏览、搜索、分面、推荐、校验内置能力（支持按界面筛选），并导出按版本的上架清单摘录与本地市场 feed。",
+      "parityOf": "dsh-market"
+    },
+    {
+      "id": "module-tools",
+      "name": "Context suite MCP tools",
+      "nameZh": "上下文套件 MCP 工具",
+      "kind": "module",
+      "surface": "mcp",
+      "status": "bundled",
+      "tags": [
+        "mcp",
+        "context",
+        "ledger",
+        "inspector",
+        "workbench",
+        "catalog",
+        "上下文",
+        "连接器"
+      ],
+      "entry": "mcp/server.py",
+      "summary": "MCP tools for the layered context ledger, reversible context fold, context inspector, offline workbench and capability catalog (nine tools in total together with the core set).",
+      "summaryZh": "分层上下文账本、可逆上下文折叠、上下文透视、离线侧栏工作台与能力目录的 MCP 工具（与核心工具合计九个）。",
+      "parityOf": null
+    },
+    {
+      "id": "reconcile-rules",
+      "name": "Declarative Reconciliation Rules",
+      "nameZh": "声明式勾稽规则",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "entry": "modules/reconcile_rules.py",
+      "tags": [
+        "rules",
+        "reconcile",
+        "amount",
+        "date-limit",
+        "勾稽",
+        "规则",
+        "金额",
+        "时限"
+      ],
+      "summary": "Declarative amount (amount or quantity x unit price, tolerance) and date-limit (max days, optional business days) rules; evaluates CSV/XLSX ledgers and writes variance rows.",
+      "summaryZh": "声明式勾稽规则：金额（直接金额或数量×单价、容差）与日期时限（最大天数、可选工作日）；读取 CSV/XLSX 账表并输出逐行差异。"
+    },
+    {
+      "id": "xlsx-lite",
+      "name": "XLSX Lite Reader",
+      "nameZh": "轻量 XLSX 读取",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "entry": "modules/xlsx_lite.py",
+      "tags": [
+        "xlsx",
+        "csv",
+        "spreadsheet",
+        "ledger",
+        "表格",
+        "读取",
+        "对账"
+      ],
+      "summary": "Stdlib-only XLSX reader: first worksheet cached cell values via shared strings, inline strings and basic number types; used by six_check for .xlsx ledgers.",
+      "summaryZh": "纯标准库 XLSX 读取：通过共享字符串、内联字符串与基础数值类型读取首个工作表的缓存单元格值，供 six_check 读取 .xlsx 账表。"
+    },
+    {
+      "id": "netsec-guard",
+      "name": "Network Security Guard",
+      "nameZh": "网络安全与数据泄露体检",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "entry": "modules/netsec_guard.py",
+      "tags": [
+        "security",
+        "netsec",
+        "pii",
+        "secret-scan",
+        "privacy",
+        "audit",
+        "合规",
+        "网络安全",
+        "脱敏",
+        "体检"
+      ],
+      "summary": "Offline network-security baseline (AST scan: no network imports, no dynamic execution, allowlisted subprocess) plus a masked workspace scan for keys, tokens, passwords, ID numbers, bank cards, phones and e-mails, with risk level and compliance-oriented recommendations.",
+      "summaryZh": "离线网络安全基线（AST 扫描：无网络导入、无动态执行、子进程白名单）叠加工作区掩码扫描（私钥/令牌/口令/身份证号/银行卡/手机号/邮箱），给出风险等级与合规对照建议。"
+    }
+  ]
+}
