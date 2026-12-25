@@ -1,11 +1,14 @@
 # AllWays Reconcile Board · 国内版
 
-> **直接安装（公开插件市场）**
+> **任何人都能用（个人账号即可，无需企业认证）**
+>
+> **方式 A · 一条命令安装公开插件市场**（在已登录的 WorkBuddy / CodeBuddy 里输入）：
 > ```bash
 > /plugin marketplace add https://github.com/Songsong13667288759/six-way-reconcile
 > /plugin install six-way-reconcile@allways-reconcile
 > ```
-> 官方市场提交 PR：[codebuddy/marketplace#54](https://cnb.cool/codebuddy/marketplace/-/pulls/54)（审核中）
+> **方式 B · 直接下载使用**：[Release v8.0.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.0.0) 里的 ZIP（技能包 / 16 厂商发行包 / 完整源码）解压即用，脚本只依赖 Python 3 标准库，全程离线。
+> **方式 C · 公开市场上架进度**：WorkBuddy 开放平台「技能」市场（个人开发者可发布，待上传）、SkillHub（审核中）、WorkBuddy Market 社区目录 PR #145（审核中）、CodeBuddy 官方市场 PR #54（待维护者合并）。
 > 官网：https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK
 
 **插件标识** `six-way-reconcile` · **版本** 8.0.0（构建元数据 `8.0.0+cn`）· **形态** 技能 + 本地脚本（零本地进程连接器）· **运行** 全本地
