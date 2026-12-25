@@ -88,22 +88,30 @@
     "ai.workbuddy": {
       "schemaVersion": "1.0.0",
       "display": {
-        "name": "T0数据洞察",
-        "name_zh": "T0数据洞察",
-        "name_en": "T0 Data Insight",
-        "description_zh": "跨行业六相符对账 + 上下文账本 + 离线网络安全体检的一体化数据洞察工作台：六维互证、证据门控、审计链校验、可逆上下文折叠、安全风险体检与全景洞察看板；全本地运行，零网络、零凭据、零遥测。",
-        "description_en": "Unified data-insight workbench for cross-industry six-way reconciliation, the context ledger and an offline network-security audit: six-dimension cross-verification, evidence gating, audit-chain verification, reversible context folding, security risk checks and a panoramic insight dashboard. Fully local: zero network, zero credentials, zero telemetry.",
-        "examples_zh": [
-          "对这组台账做六相符对账并生成全景洞察看板",
-          "检查工作区里的密钥与个人信息泄露风险",
-          "做上下文构成透视并查看审计链是否被篡改"
-        ],
-        "examples_en": [
-          "Run a six-way reconciliation on these ledgers and render the panoramic insight board",
-          "Check the workspace for leaked secrets and personal data",
-          "Inspect context composition and verify the audit chain"
-        ]
-      }
+        "displayName": {
+          "zh": "T0数据洞察",
+          "en": "T0 Data Insight"
+        },
+        "description": {
+          "zh": "跨行业六相符对账 + 上下文账本 + 离线网络安全体检的一体化数据洞察工作台：六维互证、证据门控、审计链校验、可逆上下文折叠、安全风险体检与全景洞察看板；全本地运行，零网络、零凭据、零遥测。",
+          "en": "Unified data-insight workbench for cross-industry six-way reconciliation, the context ledger and an offline network-security audit: six-dimension cross-verification, evidence gating, audit-chain verification, reversible context folding, security risk checks and a panoramic insight dashboard. Fully local: zero network, zero credentials, zero telemetry."
+        }
+      },
+      "connectors": [
+        {
+          "id": "six-way-reconcile.reconcile",
+          "name": "reconcile",
+          "displayName": {
+            "zh": "T0数据洞察（本地只读）",
+            "en": "T0 Data Insight (local, read-only)"
+          },
+          "description": {
+            "zh": "本地 MCP stdio 服务（十工具）：六相符核对、看板渲染、审计链校验、行业配置列表、上下文账本、可逆上下文折叠、上下文透视与趋势、离线侧栏工作台、能力目录、网络安全与数据泄露体检；无网络、无凭据、无遥测。",
+            "en": "Local MCP stdio server (ten tools): six-way check, dashboard render, audit-chain verification, industry profiles, context ledger, reversible context fold, context inspector with trend, offline workbench, capability catalog and security audit. No network, no credentials, no telemetry."
+          },
+          "provider": "six-way-reconcile"
+        }
+      ]
     }
   }
 }
