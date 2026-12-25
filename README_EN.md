@@ -1,0 +1,111 @@
+# AllWays Reconcile Board · T0 Data Insight
+
+**Offline, audit-grade six-way reconciliation for any industry — packaged as a Claude Code plugin, a Gemini CLI extension, a WorkBuddy / CodeBuddy plugin and a plain MCP stdio server.**
+
+[中文 README](README.md) · [Release v8.1.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.1.0) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
+
+> One local capability, zero network, zero credentials, zero telemetry. Everything runs on Python 3 standard library.
+
+---
+
+## Install (pick one)
+
+### Claude Code plugin
+
+```text
+/plugin marketplace add Songsong13667288759/six-way-reconcile
+/plugin install allways-reconcile-board@allways-reconcile
+```
+
+Or from the terminal:
+
+```bash
+claude plugin marketplace add Songsong13667288759/six-way-reconcile
+claude plugin install allways-reconcile-board@allways-reconcile
+```
+
+This registers one skill (`six-way-reconcile-dashboard`) and one MCP stdio server (`reconcile`, 10 tools).
+
+### Gemini CLI extension
+
+```bash
+gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile
+```
+
+The extension exposes the `reconcile` MCP server and loads `GEMINI.md` as context.
+
+### WorkBuddy / CodeBuddy
+
+```text
+/plugin marketplace add https://github.com/Songsong13667288759/six-way-reconcile
+/plugin install six-way-reconcile@allways-reconcile
+```
+
+### Any MCP-capable client
+
+Clone this repository, then add to your MCP client configuration (replace `/path/to/six-way-reconcile` with the clone path):
+
+```json
+{
+  "mcpServers": {
+    "reconcile": {
+      "command": "python3",
+      "args": ["/path/to/six-way-reconcile/mcp/server.py"]
+    }
+  }
+}
+```
+
+No API key, no account, no outbound connection is needed or used.
+
+---
+
+## Ten MCP tools
+
+| Tool | What it does |
+|---|---|
+| `six_way_reconcile` | Runs the six-dimension reconciliation over a workspace and writes `_six_check_summary.json` + audit event |
+| `render_dashboard` | Builds a self-contained HTML board from the latest check (`zh` / `en` / bilingual) |
+| `verify_audit_chain` | Recomputes the SHA-256 audit chain (`六相符_审计日志.jsonl`) event by event |
+| `list_industry_profiles` | Lists industry profiles and their maturity (`verified` / `tested` / `configured`) |
+| `context_ledger` | Layered context ledger with exact originals kept for provenance |
+| `context_fold` | Reversible extractive folding — `fold / refold / unfold / search / status` |
+| `inspect_context` | Context composition and trend inspector (`track` / `trend`) |
+| `render_workbench` | Offline sidebar workbench HTML (7 tabs, dark mode, command palette, copy-only) |
+| `security_audit` | Offline source baseline + masked workspace scan for secrets and personal data |
+| `capability_catalog` | Search the bundled 12-capability catalog and market feed |
+
+---
+
+## What it actually does
+
+- **Six-dimension cross-verification**: account linkage, entity index, physical assets, manifests & reports, caliber layering, content & ownership — mapped onto four ledgers (entitlement / business object / asset / compliance) and four layers (real-time clear → reconcile → real-time settle → evidence).
+- **Evidence-gated verdicts**: missing inventory, manifest or ownership evidence yields `WARN` ("cannot confirm"), never a fabricated `PASS`. Empty workspace = 0 PASS / 6 WARN / 0 FAIL.
+- **Industry-neutral core**: 360-line adapter via `profiles/industries.json`. Music is the first verified category, not a prerequisite. Status ladder: `configured` → `tested` → `verified`; only `music` is `verified`, nine industries are fixture-`tested`.
+- **Real-world ledger formats**: CSV / JSON / XLSX (stdlib reader) / OFD / XML / EML and more, 20 file types, 14 magic-header families, zero-byte files fail.
+- **Declarative tie-out rules**: amount and date-limit rules with tolerance, business-day calculation, variance CSV.
+- **Audit chain**: every check appends a chained SHA-256 event; `verify_audit_chain` detects tampering, and the dashboard shows pass/warn/fail trend, activity heatmap and security posture.
+- **Security audit** (`modules/netsec_guard.py`): AST baseline of bundled scripts (0 network imports, 0 dynamic code execution, `subprocess` only in a disclosed allowlist), plus a bounded workspace scan for private keys, cloud/API tokens, JWTs, password assignments, resident IDs, bank cards, phones, e-mails and key files. Every hit is masked (`••••[length]`) — raw values never leave the file, never printed, never stored. Risk levels `high` / `medium` / `low`. It is a hygiene checklist — **not** a penetration test, legal advice or a compliance certificate.
+- **Shareable by default**: `--redact` hashes identifiers across Markdown / CSV / JSON / stdout; `--sample` marks demo output.
+- **Panoramic insight board (v8.1.0)**: `render_insight.py` fuses summary, audit events, context history and catalog into one offline HTML with a composite health score, anomaly drill-down and remediation advice.
+
+---
+
+## Verify it offline
+
+```bash
+python3 modules/catalog.py check
+python3 modules/netsec_guard.py                                  # expect risk=low on source baseline
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py <workspace> --security-report
+python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py <workspace>
+python3 mcp/server.py                                            # stdio JSON-RPC, send initialize + tools/list
+```
+
+---
+
+## Honest boundaries
+
+- **Release status**: this repository is a public, directly installable plugin source (Claude Code, Gemini CLI, WorkBuddy / CodeBuddy, generic MCP). It is **not** listed in the Anthropic, OpenAI, Google or Amazon official marketplaces; per-vendor packages are built and marked `distribution-package-ready` with `submitted: false`, `listed: false`. No endorsement by any vendor is claimed.
+- **Not a hosted service**: nothing is uploaded, synced or persisted remotely; there is no telemetry and no analytics.
+- **Scope**: reconciliation control tooling, not an accounting opinion, legal advice or a compliance certification.
+- **License**: MIT.

@@ -1,0 +1,24 @@
+{
+  "name": "allways-reconcile-board",
+  "version": "8.1.0",
+  "description": "AllWays Reconcile Board (T0 Data Insight) — local six-way reconciliation, audit chain, context suite and offline network/data-security audit. Ships 1 skill and a zero-auth, zero-network MCP stdio server with 10 tools.",
+  "author": {
+    "name": "Songsong13667288759",
+    "url": "https://github.com/Songsong13667288759"
+  },
+  "homepage": "https://songsong13667288759.github.io/six-way-reconcile/",
+  "repository": "https://github.com/Songsong13667288759/six-way-reconcile",
+  "license": "MIT",
+  "keywords": [
+    "reconciliation",
+    "six-way",
+    "audit",
+    "audit-log",
+    "dashboard",
+    "security-audit",
+    "context-engineering",
+    "mcp",
+    "offline"
+  ],
+  "skills": "./skills/"
+}

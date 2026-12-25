@@ -1,0 +1,29 @@
+{
+  "name": "allways-reconcile",
+  "owner": {
+    "name": "Songsong13667288759",
+    "email": "Songsong13667288759@users.noreply.github.com",
+    "url": "https://github.com/Songsong13667288759"
+  },
+  "metadata": {
+    "description": "AllWays Reconcile Board (T0 Data Insight) — offline-capable six-way reconciliation, audit chain, context suite and security audit for Claude Code. Zero network, zero credentials, zero telemetry.",
+    "version": "8.1.0"
+  },
+  "plugins": [
+    {
+      "name": "allways-reconcile-board",
+      "source": "./",
+      "description": "Local six-way reconciliation engine, HTML dashboards, SHA-256 audit chain, reversible context folding, and an offline network/data-leak audit. Ships a zero-auth MCP stdio server (10 tools) and one skill. Python 3 standard library only.",
+      "version": "8.1.0",
+      "license": "MIT",
+      "keywords": [
+        "reconciliation",
+        "audit",
+        "mcp",
+        "security-audit",
+        "context-engineering",
+        "offline"
+      ]
+    }
+  ]
+}
