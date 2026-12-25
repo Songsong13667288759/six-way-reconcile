@@ -1,5 +1,13 @@
 # AllWays Reconcile Board · 国内版
 
+> **直接安装（公开插件市场）**
+> ```bash
+> /plugin marketplace add https://github.com/Songsong13667288759/six-way-reconcile
+> /plugin install six-way-reconcile@allways-reconcile
+> ```
+> 官方市场提交 PR：[codebuddy/marketplace#54](https://cnb.cool/codebuddy/marketplace/-/pulls/54)（审核中）
+> 官网：https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK
+
 **插件标识** `six-way-reconcile` · **版本** 8.0.0（构建元数据 `8.0.0+cn`）· **形态** 技能 + 本地脚本（零本地进程连接器）· **运行** 全本地
 
 跨行业、财务级的「六相符」对账与实时看板插件：把「实时清 · 实时结 · 实时六相符」

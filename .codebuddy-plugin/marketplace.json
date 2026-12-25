@@ -1,0 +1,34 @@
+{
+  "name": "allways-reconcile",
+  "description": "AllWays Reconcile Board（six-way-reconcile）公开插件市场",
+  "owner": {
+    "name": "Songsong13667288759",
+    "email": "Songsong13667288759@users.noreply.github.com"
+  },
+  "plugins": [
+    {
+      "name": "six-way-reconcile",
+      "description": "跨行业六相符对账引擎与离线网络安全体检：六维互证、XLSX 原生读取、审计链、看板与 MCP；全本地运行，零网络、零凭据、零遥测。",
+      "description_en": "Cross-industry six-way reconciliation engine with offline network & data-leak audit; fully local, zero network, zero credentials, zero telemetry.",
+      "version": "8.0.0",
+      "source": "./",
+      "license": "MIT",
+      "author": {
+        "name": "A你很陋室铭·私迎"
+      },
+      "category": "productivity",
+      "keywords": [
+        "对账",
+        "六相符",
+        "reconciliation",
+        "audit-trail",
+        "security-audit",
+        "mcp-server",
+        "xlsx",
+        "dashboard"
+      ],
+      "homepage": "https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK",
+      "repository": "https://github.com/Songsong13667288759/six-way-reconcile"
+    }
+  ]
+}
