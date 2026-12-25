@@ -1,0 +1,9 @@
+﻿event_id,ts,account,direction,signed_amount,occurrences,decision,reason,reversal_of,biz_id,kind,row
+E1001,2026-12-25 09:05:00,alice,credit,500.00,1,applied,,,B-1001,recharge,2
+E1002,2026-12-25 09:30:12,alice,debit,-120.50,2,applied,,,B-1002,consume,3
+E1003,2026-12-25 10:02:44,alice,debit,-30.00,1,applied,,,B-1003,consume,5
+E1004,2026-12-25 10:15:03,bob,credit,300.00,1,applied,,,B-1004,recharge,6
+E1005,2026-12-25 10:40:27,bob,debit,-80.00,1,applied,,,B-1005,consume,7
+E1006,2026-12-25 11:10:00,alice,credit,200.00,1,applied,,,B-1006,recharge,8
+E1007,2026-12-25 11:12:30,alice,debit,-200.00,1,applied,,E1006,B-1006,reversal,9
+E1008,2026-12-25 11:45:18,bob,credit,50.00,1,applied,,,B-1008,refund,10

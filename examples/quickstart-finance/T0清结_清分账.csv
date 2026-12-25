@@ -1,0 +1,9 @@
+﻿event_id,ts,account,direction,cleared_amount,status,clear_batch,biz_id,kind,currency
+E1001,2026-12-25 09:05:00,alice,credit,500.00,cleared,T0C-20261225-a4edb5d3,B-1001,recharge,CNY
+E1002,2026-12-25 09:30:12,alice,debit,-120.50,cleared,T0C-20261225-a4edb5d3,B-1002,consume,CNY
+E1003,2026-12-25 10:02:44,alice,debit,-30.00,cleared,T0C-20261225-a4edb5d3,B-1003,consume,CNY
+E1004,2026-12-25 10:15:03,bob,credit,300.00,cleared,T0C-20261225-a4edb5d3,B-1004,recharge,CNY
+E1005,2026-12-25 10:40:27,bob,debit,-80.00,cleared,T0C-20261225-a4edb5d3,B-1005,consume,CNY
+E1006,2026-12-25 11:10:00,alice,credit,200.00,reversed,T0C-20261225-a4edb5d3,B-1006,recharge,CNY
+E1007,2026-12-25 11:12:30,alice,debit,-200.00,reversal,T0C-20261225-a4edb5d3,B-1006,reversal,CNY
+E1008,2026-12-25 11:45:18,bob,credit,50.00,cleared,T0C-20261225-a4edb5d3,B-1008,refund,CNY

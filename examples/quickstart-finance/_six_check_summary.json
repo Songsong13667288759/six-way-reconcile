@@ -1,14 +1,14 @@
 {
   "plugin": "AllWays Reconcile Board",
-  "plugin_version": "8.2.0",
+  "plugin_version": "8.3.0",
   "policy_version": "six-way-2.0",
   "industry": "finance",
   "industry_label": "Finance & Payments",
   "industry_status": "tested",
-  "base": "/tmp/allways_demo_v82/examples/quickstart-finance",
-  "checked_at": "2026-12-25 23:02:50",
-  "now": "2026-12-25 23:02",
-  "elapsed": 0.02,
+  "base": "/tmp/allways_demo_v83/examples/quickstart-finance",
+  "checked_at": "2026-12-25 23:28:59",
+  "now": "2026-12-25 23:28",
+  "elapsed": 0.021,
   "summary": "All six dimensions reconciled",
   "pass": 6,
   "warn": 0,
@@ -225,11 +225,11 @@
   "rules_file": null,
   "security": {
     "schema": "allways-netsec/1",
-    "generatedAt": "2026-12-25 23:02:50",
+    "generatedAt": "2026-12-25 23:28:59",
     "source": {
       "schema": "allways-netsec-source/1",
-      "root": "/tmp/allways_demo_v82/plugin",
-      "filesScanned": 14,
+      "root": "/tmp/allways_demo_v83/plugin",
+      "filesScanned": 15,
       "networkImports": 0,
       "dynamicCalls": 0,
       "subprocessFiles": [
@@ -254,10 +254,10 @@
       "ok": true
     },
     "workspace": {
-      "base": "/tmp/allways_demo_v82/examples/quickstart-finance",
+      "base": "/tmp/allways_demo_v83/examples/quickstart-finance",
       "filesScanned": 13,
       "filesSkipped": 4,
-      "bytesScanned": 22517,
+      "bytesScanned": 22516,
       "findings": [],
       "findingCount": 0,
       "bySeverity": {

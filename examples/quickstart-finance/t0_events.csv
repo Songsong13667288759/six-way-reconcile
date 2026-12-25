@@ -1,0 +1,10 @@
+﻿event_id,ts,account,amount,direction,biz_id,reversal_of,kind,currency
+E1001,2026-12-25 09:05:00,alice,500.00,credit,B-1001,,recharge,CNY
+E1002,2026-12-25 09:30:12,alice,120.50,debit,B-1002,,consume,CNY
+E1002,2026-12-25 09:30:12,alice,120.50,debit,B-1002,,consume,CNY
+E1003,2026-12-25 10:02:44,alice,30.00,debit,B-1003,,consume,CNY
+E1004,2026-12-25 10:15:03,bob,300.00,credit,B-1004,,recharge,CNY
+E1005,2026-12-25 10:40:27,bob,80.00,debit,B-1005,,consume,CNY
+E1006,2026-12-25 11:10:00,alice,200.00,credit,B-1006,,recharge,CNY
+E1007,2026-12-25 11:12:30,alice,200.00,debit,B-1006,E1006,reversal,CNY
+E1008,2026-12-25 11:45:18,bob,50.00,credit,B-1008,,refund,CNY

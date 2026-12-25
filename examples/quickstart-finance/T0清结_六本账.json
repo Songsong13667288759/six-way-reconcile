@@ -1,0 +1,189 @@
+{
+  "schema": "allways-t0-summary/1",
+  "tool": "t0_ledger.py",
+  "plugin": "AllWays Reconcile Board",
+  "plugin_version": "8.3.0",
+  "policy_version": "t0-1.0",
+  "generated_at": "2026-12-25 23:29:00",
+  "locale": "zh",
+  "workspace": "quickstart-finance",
+  "date": "2026-12-25",
+  "verdict": "PASS",
+  "pass": 6,
+  "warn": 0,
+  "fail": 0,
+  "summary": "PASS · 六本账 6 PASS / 0 WARN / 0 FAIL · 其他账本 PASS",
+  "ledgers": [
+    {
+      "id": "event",
+      "name": "事件账",
+      "nameEn": "Event ledger",
+      "bank": "账账相符·总账",
+      "bankEn": "Books tie · journal",
+      "status": "PASS",
+      "rows": 8,
+      "tie": "输入行 = 入账一次 + 幂等重复 + 拒绝",
+      "tieEn": "rows = applied once + idempotent replays + rejects"
+    },
+    {
+      "id": "clear",
+      "name": "清分账",
+      "nameEn": "Clearing ledger",
+      "bank": "账账相符·明细",
+      "bankEn": "Books tie · sub-ledger",
+      "status": "PASS",
+      "rows": 8,
+      "tie": "事件账入账净额 = 清分净额（T0 清分批次）",
+      "tieEn": "journal applied net = cleared net (T0 clearing batch)"
+    },
+    {
+      "id": "settle",
+      "name": "结算账",
+      "nameEn": "Settlement ledger",
+      "bank": "账款相符",
+      "bankEn": "Books tie · cash",
+      "status": "PASS",
+      "rows": 2,
+      "tie": "清分净额 = T0 结算到账（未结 / 超结逐户列明）",
+      "tieEn": "cleared net = T0 settled cash (unsettled / excess listed per scope)"
+    },
+    {
+      "id": "position",
+      "name": "头寸账",
+      "nameEn": "Position ledger",
+      "bank": "账实相符",
+      "bankEn": "Books tie · physical",
+      "status": "PASS",
+      "rows": 2,
+      "tie": "期初 + 清分净额 = 期末 = 实有余额",
+      "tieEn": "opening + cleared net = closing = declared balance"
+    },
+    {
+      "id": "voucher",
+      "name": "凭证账",
+      "nameEn": "Voucher ledger",
+      "bank": "账据相符",
+      "bankEn": "Books tie · vouchers",
+      "status": "PASS",
+      "rows": 3,
+      "tie": "结算逐笔凭证链完整，凭证合计 = 结算合计",
+      "tieEn": "voucher chain intact; voucher total = settled total"
+    },
+    {
+      "id": "variance",
+      "name": "差异账",
+      "nameEn": "Variance ledger",
+      "bank": "账表相符",
+      "bankEn": "Books tie · statements",
+      "status": "PASS",
+      "rows": 0,
+      "tie": "未解释差异 = 0，或 100% 有凭证解释",
+      "tieEn": "unexplained differences = 0, or 100% explained with evidence"
+    }
+  ],
+  "variances": [],
+  "files": {
+    "events": "t0_events.csv",
+    "settlements": "t0_settlements.csv",
+    "balances": "t0_balance.csv",
+    "ledgers": "t0_ledgers.json",
+    "explanations": null
+  },
+  "t0": {
+    "clear": {
+      "rows": 9,
+      "unique": 8,
+      "applied": 8,
+      "duplicates": 1,
+      "conflicts": 0,
+      "rejected": 0,
+      "reversals": 1,
+      "reversed": 1,
+      "grossIn": "1050.00",
+      "grossOut": "430.50",
+      "net": "619.50",
+      "clearBatch": "T0C-20261225-a4edb5d3",
+      "date": "2026-12-25"
+    },
+    "settle": {
+      "lines": 3,
+      "settled": "619.50",
+      "unsettled": "0.00",
+      "excess": "0.00",
+      "matched": 2,
+      "unsettled_accounts": 0,
+      "excess_accounts": 0,
+      "duplicates": 0,
+      "invalid": 0,
+      "late": 0,
+      "vouchers": 3,
+      "voucherChainOk": true,
+      "byBatch": false,
+      "present": true,
+      "scopes": [
+        {
+          "account": "alice",
+          "batch": "",
+          "clearedNet": "349.50",
+          "settled": "349.50",
+          "difference": "0.00",
+          "status": "matched"
+        },
+        {
+          "account": "bob",
+          "batch": "",
+          "clearedNet": "270.00",
+          "settled": "270.00",
+          "difference": "0.00",
+          "status": "matched"
+        }
+      ]
+    },
+    "position": {
+      "accounts": [
+        {
+          "account": "alice",
+          "opening": "1000.00",
+          "closing": "1349.50",
+          "declared": "1349.50",
+          "difference": "0.00",
+          "status": "matched"
+        },
+        {
+          "account": "bob",
+          "opening": "0.00",
+          "closing": "270.00",
+          "declared": "270.00",
+          "difference": "0.00",
+          "status": "matched"
+        }
+      ]
+    },
+    "other": {
+      "configured": true,
+      "ruleCount": 1,
+      "matched": 3,
+      "varianceCount": 0,
+      "errorCount": 0,
+      "status": "pass",
+      "rules": [
+        {
+          "id": "orders_receipts",
+          "name": "订单 ↔ 收款",
+          "nameEn": "Orders vs receipts",
+          "type": "amount",
+          "matched": 3,
+          "varianceCount": 0,
+          "error": null
+        }
+      ]
+    },
+    "accounts": {
+      "alice": "349.50",
+      "bob": "270.00"
+    }
+  },
+  "elapsed": 0.021,
+  "sample": true,
+  "redacted": false
+}

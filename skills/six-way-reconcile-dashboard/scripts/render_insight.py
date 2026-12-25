@@ -32,7 +32,7 @@ import sys
 
 TOOLS = ["six_way_reconcile", "render_dashboard", "verify_audit_chain", "list_industry_profiles",
          "context_ledger", "context_fold", "inspect_context", "render_workbench",
-         "security_audit", "capability_catalog"]
+         "security_audit", "t0_ledger", "capability_catalog"]
 
 HEAT_WEEKS = 26
 
@@ -111,7 +111,7 @@ def grade_of(score):
     return "D"
 
 
-def compute(summary, events, ws, ctx_info):
+def compute(summary, events, ws, ctx_info, t0=None):
     rows = summary.get("rows") or []
     dims = {}
     for r in rows:
@@ -197,6 +197,19 @@ def compute(summary, events, ws, ctx_info):
         elif df > 0:
             _adv(f"趋势预警：最近一次 fail {df:+d}，检查新增文件或口径变更。",
                  f"Trend warning: latest fail {df:+d}; inspect new files or definition changes.")
+    if isinstance(t0, dict):
+        tv = str(t0.get("verdict") or "").strip().upper()
+        bad = [l.get("name") for l in (t0.get("ledgers") or []) if str(l.get("status")).upper() == "FAIL"]
+        bad_en = [l.get("nameEn") or l.get("name") for l in (t0.get("ledgers") or []) if str(l.get("status")).upper() == "FAIL"]
+        if tv == "FAIL":
+            _adv("T0 清结未通过（" + ("、".join(str(x) for x in bad) or "差异账") + " FAIL）：先核对 T0清结_差异账.csv 中未解释差异，补凭证解释、冲正或补齐结算/余额后重跑 t0_ledger。",
+                 "T0 clearing/settlement failed (" + (", ".join(str(x) for x in bad_en) or "variance ledger") + " FAIL): review unexplained items in T0清结_差异账.csv, attach evidence, reverse or complete settlement/balances, then re-run t0_ledger.")
+        elif tv == "WARN":
+            _adv("T0 清结存在提示项（未结、未验证或已解释差异）：确认 未结/未验证 是否属当日应结范围，补齐结算与实有余额证据，或补全其他数据账本 t0_ledgers.json。",
+                 "T0 clearing/settlement has warnings (unsettled, unverified or explained items): confirm whether they are due for same-day settlement and complete settlement, declared balances or other-ledger config t0_ledgers.json.")
+        elif tv == "PASS":
+            _adv("T0 清、T0 结与六本数据洞察账本全部相符，其他数据账本差异为 0：固化清分批次 " + str((t0.get("t0", {}).get("clear", {}) or {}).get("clearBatch", "-")) + " 与凭证链作为当日审计凭证。",
+                 "T0 clearing, T0 settlement and all six data-insight ledgers tie out, other data ledgers show zero variance: freeze clearing batch " + str((t0.get("t0", {}).get("clear", {}) or {}).get("clearBatch", "-")) + " and the voucher chain as the day's audit evidence.")
     if not advice:
         _adv("当前无阻断项：保持定期体检，留存基线用于漂移对比。",
              "Nothing blocking: keep periodic checks and store baselines for drift comparison.")
@@ -222,7 +235,7 @@ def compute(summary, events, ws, ctx_info):
             "grade": grade_of(score), "ev_ok": ev_ok, "ev_total": ev_total, "risk": risk, "sec": sec,
             "chain_ok": chain_ok, "chain_total": chain_total, "chain_good": chain_good,
             "heat": heat, "trend": trend, "advice": advice, "ctx": ctx_info,
-            "summary": summary, "rows": rows}
+            "summary": summary, "rows": rows, "t0": t0}
 
 
 # --------------------------------------------------------------------------- #
@@ -647,6 +660,31 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
 .adv-n{font-family:var(--mono);font-size:11px;font-weight:750;color:var(--accent);padding-top:1px;flex:0 0 auto}
 .advice p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
 
+/* ---------- T0 clearing & settlement ---------- */
+.t0-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.t0-led{display:flex;flex-direction:column;gap:5px;padding:13px 14px 12px;border-radius:13px;background:var(--card-2);
+  border:1px solid var(--border);position:relative;overflow:hidden;min-width:0;transition:transform .25s,border-color .25s}
+.t0-led:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+.t0-led::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--t-accent,var(--accent-cyan));opacity:.9}
+.t0-led.pass{--t-accent:var(--ok)}.t0-led.warn{--t-accent:var(--warn)}.t0-led.fail{--t-accent:var(--bad)}
+.t0-led-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.t0-led-name{font-size:12.5px;font-weight:680;color:var(--ink);letter-spacing:-.005em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t0-led-bank{font-size:9.5px;color:var(--faint);letter-spacing:.05em;text-transform:uppercase;line-height:1.35}
+.t0-led-tie{font-size:11px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.t0-led-foot{display:flex;align-items:center;gap:8px;margin-top:1px;font-size:10px;color:var(--faint);font-family:var(--mono);min-width:0;overflow-wrap:anywhere}
+.t0-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;font-size:11px;color:var(--muted);min-width:0}
+.t0-flow b{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);font-weight:640;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.t0-arrow{color:var(--accent);font-family:var(--mono);opacity:.8}
+.t0-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
+.t0-panel{padding:12px 14px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);min-width:0}
+.t0-panel h4{margin:0 0 7px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:720}
+.t0-kv{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted);padding:2.5px 0;min-width:0}
+.t0-kv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t0-kv b{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);font-weight:640;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t0-note{margin-top:10px;font-size:11px;color:var(--faint);line-height:1.5}
+@media (max-width:1020px){.t0-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){.t0-grid,.t0-split{grid-template-columns:1fr}}
+
 /* ---------- footer ---------- */
 .foot{position:relative;z-index:1;text-align:center;padding:22px 20px 40px;color:var(--faint);font-size:10.5px;letter-spacing:.03em}
 .foot .sep{margin:0 8px;opacity:.5}
@@ -709,6 +747,7 @@ def render(d, locale):
         "nav_trend": "趋势" if zh else "Trend",
         "nav_checks": "核对" if zh else "Checks",
         "nav_security": "安全" if zh else "Security",
+        "nav_t0": "T0清结" if zh else "T0 Clear/Settle",
         "nav_actions": "行动" if zh else "Actions",
         "offline": "离线运行 · 零遥测" if zh else "Offline · zero telemetry",
         "theme_to_light": "切换到浅色主题" if zh else "Switch to light theme",
@@ -776,6 +815,23 @@ def render(d, locale):
         "ctx_none": "暂无上下文数据" if zh else "No context data yet",
         "ctx_none_sub": "运行上下文折叠或账本工具后会在这里汇总" if zh else "Run the context fold or ledger tools and totals will appear here",
         "tools": "可用能力 · MCP 工具" if zh else "Capabilities · MCP tools",
+        "t0_title": "T0清结 · 六本数据洞察账本" if zh else "T0 clear/settle · six data-insight ledgers",
+        "t0_clear": "T0清" if zh else "T0 Clear",
+        "t0_batch": "清分批次" if zh else "Clearing batch",
+        "t0_settle_lab": "T0结" if zh else "T0 Settle",
+        "t0_unsettled": "未结" if zh else "Unsettled",
+        "t0_other": "其他数据账本相符（内外账）" if zh else "Other data ledgers (internal vs external)",
+        "t0_other_none": "未声明其他数据账本（t0_ledgers.json）" if zh else "No other ledgers declared (t0_ledgers.json)",
+        "t0_more": "清分与结算摘要" if zh else "Clearing & settlement summary",
+        "t0_rows": "账行" if zh else "rows",
+        "t0_rows_in": "输入行 → 入账一次" if zh else "Input rows → applied once",
+        "t0_dupes": "幂等重复已拦截" if zh else "Idempotent duplicates blocked",
+        "t0_reversals": "当日冲正笔数" if zh else "Same-day reversals",
+        "t0_settled": "已结 / 清分净额" if zh else "Settled / cleared net",
+        "t0_vouchers": "凭证 · 哈希链" if zh else "Vouchers · hash chain",
+        "t0_note": ("银行「日清月结六相符」→ T0 升级：T0清（幂等清分）· T0结（当日结算 + 凭证链）· 六本数据洞察账本 · 其他数据账本相符；本地留痕，不移动资金。"
+                    if zh else
+                    "Bank doctrine \u201cdaily clearing, monthly settlement, six-way tie-out\u201d upgraded to T0: T0 Clear (idempotent) · T0 Settle (same-day + voucher chain) · six data-insight ledgers · other data ledgers tied out. Local evidence only; no money moves."),
         "advice": "行动建议" if zh else "Actionable advice",
         "advice_badge": "按优先级排序" if zh else "ranked by priority",
         "none": "无" if zh else "none",
@@ -1036,6 +1092,73 @@ def render(d, locale):
       </article>
     </section>"""
 
+    # ---------- T0 clearing & settlement ----------
+    t0 = d.get("t0") if isinstance(d.get("t0"), dict) else None
+    t0_section = ""
+    if t0:
+        tv = str(t0.get("verdict") or "WARN").strip().upper()
+        tv_cls = {"PASS": "pass", "WARN": "warn", "FAIL": "fail"}.get(tv, "warn")
+        tc = (t0.get("t0") or {}).get("clear") or {}
+        ts = (t0.get("t0") or {}).get("settle") or {}
+        to = (t0.get("t0") or {}).get("other") or {}
+        cards = ""
+        for l in (t0.get("ledgers") or []):
+            ls = str(l.get("status") or "").strip().lower()
+            ls = ls if ls in ("pass", "warn", "fail") else "warn"
+            cards += (
+                f'<div class="t0-led {ls}">'
+                f'<div class="t0-led-top"><span class="t0-led-name">{esc(l.get("name" if zh else "nameEn") or l.get("name") or "")}</span>'
+                f'<span class="pill {ls}">{esc(ls.upper())}</span></div>'
+                f'<div class="t0-led-bank">{esc(l.get("bank" if zh else "bankEn") or l.get("bank") or "")}</div>'
+                f'<div class="t0-led-tie">{esc(l.get("tie" if zh else "tieEn") or l.get("tie") or "")}</div>'
+                f'<div class="t0-led-foot"><span>{esc(L["t0_rows"])} {esc(l.get("rows", 0))}</span></div>'
+                f'</div>')
+        other_rows = ""
+        for r in (to.get("rules") or []):
+            try:
+                rst = "error" if r.get("error") else ("PASS" if int(r.get("varianceCount") or 0) == 0 else "FAIL")
+            except (TypeError, ValueError):
+                rst = "FAIL"
+            rcls = "ok-txt" if rst == "PASS" else "bad-txt"
+            rname = r.get("name") if zh else (r.get("nameEn") or r.get("name"))
+            try:
+                matched = int(r.get("matched") or 0)
+                vc = int(r.get("varianceCount") or 0)
+            except (TypeError, ValueError):
+                matched, vc = 0, 0
+            other_rows += (f'<div class="t0-kv"><span>{esc(rname)}</span>'
+                           f'<b class="{rcls}">{esc(rst)} · {matched}/{matched + vc}</b></div>')
+        if not other_rows:
+            ost = str(to.get("status") or "not_configured")
+            other_rows = (f'<div class="t0-kv"><span>{esc(L["t0_other_none"])}</span>'
+                          f'<b class="{"ok-txt" if ost == "pass" else "mid-txt"}">{esc(ost.upper())}</b></div>')
+        summary_rows = (
+            f'<div class="t0-kv"><span>{esc(L["t0_rows_in"])}</span><b>{esc(tc.get("rows", 0))} → {esc(tc.get("applied", 0))}</b></div>'
+            f'<div class="t0-kv"><span>{esc(L["t0_dupes"])}</span><b>{esc(tc.get("duplicates", 0))}</b></div>'
+            f'<div class="t0-kv"><span>{esc(L["t0_reversals"])}</span><b>{esc(tc.get("reversals", 0))}</b></div>'
+            f'<div class="t0-kv"><span>{esc(L["t0_settled"])}</span><b>{esc(ts.get("settled", "-"))} / {esc(tc.get("net", "-"))}</b></div>'
+            f'<div class="t0-kv"><span>{esc(L["t0_vouchers"])}</span><b>{esc(ts.get("vouchers", 0))} · {"OK" if ts.get("voucherChainOk") else "BROKEN"}</b></div>'
+        )
+        t0_section = f"""
+    <section class="card" id="t0">
+      <div class="card-head">
+        <div><div class="eyebrow">07 · T0 Clear · T0 Settle</div><h2>{esc(L['t0_title'])}</h2></div>
+        <span class="pill {tv_cls}">{esc(tv)} · {esc(t0.get('pass', 0))} / {esc(t0.get('warn', 0))} / {esc(t0.get('fail', 0))}</span>
+      </div>
+      <div class="t0-flow">
+        <span>{esc(L['t0_clear'])}</span><b>{esc(tc.get('grossIn', '-'))} − {esc(tc.get('grossOut', '-'))} = {esc(tc.get('net', '-'))}</b>
+        <span class="t0-arrow">→</span><span>{esc(L['t0_batch'])}</span><b>{esc(tc.get('clearBatch', '-'))}</b>
+        <span class="t0-arrow">→</span><span>{esc(L['t0_settle_lab'])}</span><b>{esc(ts.get('settled', '-'))}</b>
+        <span class="t0-arrow">→</span><span>{esc(L['t0_unsettled'])}</span><b>{esc(ts.get('unsettled', '-'))}</b>
+      </div>
+      <div class="t0-grid" style="margin-top:12px">{cards}</div>
+      <div class="t0-split">
+        <div class="t0-panel"><h4>{esc(L['t0_other'])}</h4>{other_rows}</div>
+        <div class="t0-panel"><h4>{esc(L['t0_more'])}</h4>{summary_rows}</div>
+      </div>
+      <div class="t0-note">{esc(L['t0_note'])}</div>
+    </section>"""
+
     # ---------- advice ----------
     adv_cards = ""
     adv_cls = " single" if len(d["advice"]) == 1 else ""
@@ -1047,12 +1170,13 @@ def render(d, locale):
     actions_section = f"""
     <section class="card" id="actions">
       <div class="card-head">
-        <div><div class="eyebrow">07 · Actions</div><h2>{esc(L['advice'])}</h2></div>
+        <div><div class="eyebrow">08 · Actions</div><h2>{esc(L['advice'])}</h2></div>
         <span class="chip">{esc(L['advice_badge'])}</span>
       </div>
       <div class="advice-grid{adv_cls}">{adv_cards}</div>
     </section>"""
 
+    t0_nav = (f'<a href="#t0">{esc(L["nav_t0"])}</a>' if t0_section else "")
     topbar = f"""
     <header class="topbar">
       <div class="topbar-in">
@@ -1066,7 +1190,7 @@ def render(d, locale):
           <a href="#trend">{esc(L['nav_trend'])}</a>
           <a href="#checks">{esc(L['nav_checks'])}</a>
           <a href="#security">{esc(L['nav_security'])}</a>
-          <a href="#actions">{esc(L['nav_actions'])}</a>
+          {t0_nav}<a href="#actions">{esc(L['nav_actions'])}</a>
         </nav>
         <div class="top-right">
           <span class="chip live"><i></i><span>{esc(L['offline'])}</span></span>
@@ -1102,6 +1226,7 @@ def render(d, locale):
 {trend_section}
 {checks_section}
 {security_section}
+{t0_section}
 {actions_section}
 </main>
 {footer}
@@ -1171,7 +1296,10 @@ def main():
         fold = os.path.join(ctxdir, "fold_store.json")
         if os.path.exists(fold):
             ctx_info["foldStore"] = os.path.getsize(fold)
-    d = compute(summary, events, ws, ctx_info)
+    t0 = load_json(os.path.join(ws, "T0清结_六本账.json"))
+    if not isinstance(t0, dict):
+        t0 = None
+    d = compute(summary, events, ws, ctx_info, t0=t0)
     locale = a.locale or summary.get("locale") or "zh"
     html_out = render(d, locale)
     with open(out, "w", encoding="utf-8") as f:
@@ -1179,7 +1307,8 @@ def main():
     print(json.dumps({"out": out, "bytes": len(html_out.encode("utf-8")), "score": d["score"],
                       "grade": d["grade"], "pass": d["pass"], "warn": d["warn"], "fail": d["fail"],
                       "chain": [d["chain_ok"], d["chain_total"]], "risk": d["risk"],
-                      "heat_days": sum(1 for col in d["heat"] for _, n, _ in col if n)}, ensure_ascii=False))
+                      "heat_days": sum(1 for col in d["heat"] for _, n, _ in col if n),
+                      "t0": (t0 or {}).get("verdict")}, ensure_ascii=False))
     return 0
 
 

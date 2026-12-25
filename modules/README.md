@@ -1,6 +1,6 @@
-# Capability Modules — v8.0.0 Suite
+# Capability Modules — v8.3.0 Suite
 
-Eight modules are bundled as independent, Python standard-library
+Nine modules are bundled as independent, Python standard-library
 implementations: five context-suite capability classes (below), two
 reconciliation helpers added in v7.0.0 — `xlsx_lite.py` (first-worksheet XLSX
 reader, cached values only, no formula or date-serial evaluation) and
@@ -168,6 +168,49 @@ edition's zero-local-process-connector stance (7 entries for CN, 9 for Global).
 returns `picks` with a score and an explicit `reason` (matched terms) and says
 it uses no popularity data. `feed` emits `allways-market-feed/2` with entries,
 per-edition availability and a tag facet.
+
+
+## 6. `t0_ledger.py` — T0 clearing, settlement & six data-insight ledgers
+
+Upgrades the bank accounting doctrine 「日清月结六相符」 (daily clearing, monthly
+settlement, six-way tie-out) to T0. Pure standard library, offline, read-only on
+inputs; amounts use `Decimal` to the cent.
+
+```bash
+python3 modules/t0_ledger.py <workspace> [--init-sample] [--locale zh|en] [--redact] [--sample] [--strict] [--json]
+```
+
+- **T0清**: events are keyed by `event_id`; an identical replay is applied once
+  (`duplicates` counted), conflicting payloads for one id reject the whole group;
+  `reversal_of` must share account, be opposite in direction, equal in amount and
+  used once — otherwise `orphan_reversal` / `double_reversal` /
+  `reversal_mismatch` go to the variance ledger; deterministic clearing batch
+  `T0C-YYYYMMDD-xxxxxxxx`.
+- **T0结**: settlement lines (`settle_id`, `ts`, `account`, `amount`, optional
+  `batch`) are de-duplicated and tied per account — or per clearing batch when
+  every valid line carries `batch`; `unsettled` and `settlement_excess` are
+  reported explicitly; settlement dated after the clearing date is a
+  `t0_late_settlement` WARN; every valid line gets a hash-chained voucher
+  `T0V-YYYYMMDD-0001-xxxxxxxx` (written to `T0清结_凭证.jsonl`) and both the
+  chain and voucher total are re-verified.
+- **Six T0 data-insight ledgers**: 事件账 (账账·总账), 清分账 (账账·明细), 结算账
+  (账款), 头寸账 (账实: opening + cleared net = closing vs declared balance),
+  凭证账 (账据), 差异账 (账表: unexplained differences = 0, or 100% explained).
+- **Other data ledgers** (`t0_ledgers.json`, schema `allways-t0-ledgers/1`):
+  arbitrary pairs (`left`/`right` file, key columns, `amount` or `qty`×`unit`,
+  `tol`) evaluated by `reconcile_rules`; variances join the variance ledger.
+- **Evidence gating**: no settlement / balance / other-ledger evidence → WARN
+  (`settlement_unverified`, `position_unverified`, `other_ledgers_unconfigured`);
+  never a fabricated PASS. `t0_explanations.*` (`key -> reason`) turns blocking
+  fails into explained notes. `--redact` masks accounts, business ids and
+  settlement ids; `--sample` marks outputs; `--init-sample` writes deterministic
+  sample inputs.
+- **Outputs**: `T0清结_六本账.json` / `.md`, six `T0清结_*账.csv`,
+  `T0清结_结算明细.csv`, `T0清结_凭证.jsonl`, `T0清结_其他账本差异.csv` and one
+  chained event in `六相符_审计日志.jsonl` (unless `--no-audit`).
+- Boundary: record reconciliation only — no money moves, no platform API, no
+  invented event stream; the voucher chain is tamper-evident, not a legal
+  invoice. Exit codes: 0 ok, 1 FAIL (or WARN under `--strict`), 2 bad arguments.
 
 ## Exit codes (all modules)
 

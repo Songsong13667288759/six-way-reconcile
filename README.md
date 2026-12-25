@@ -1,184 +1,305 @@
-# AllWays Reconcile Board · 国内版
+# AllWays Reconcile Board
 
-**English**: [README_EN.md](README_EN.md) · **Website**: https://songsong13667288759.github.io/six-way-reconcile/ · **Latest release**: [v8.2.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.2.0)
+**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.3.0** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
-> 海外安装：Claude Code `/plugin marketplace add Songsong13667288759/six-way-reconcile`；Gemini CLI `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile`；通用 MCP 见 [README_EN.md](README_EN.md)。
+A local, financial-grade reconciliation and dashboard plugin for multi-platform
+data synchronization — **any industry plugs in via configuration; music & audio is
+the first verified category, not a prerequisite.** 中文说明见下半部分。
 
-> **任何人都能用（个人账号即可，无需企业认证）**
->
-> **方式 A · 一条命令安装公开插件市场**（在已登录的 WorkBuddy / CodeBuddy 里输入）：
-> ```bash
-> /plugin marketplace add https://github.com/Songsong13667288759/six-way-reconcile
-> /plugin install six-way-reconcile@allways-reconcile
-> ```
-> **方式 B · 直接下载使用**：[Release v8.2.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.2.0) 里的 ZIP（技能包 / 16 厂商发行包 / 完整源码）解压即用，脚本只依赖 Python 3 标准库，全程离线。
-> **方式 C · 公开市场上架进度**：WorkBuddy 开放平台「技能」市场（个人开发者可发布，待上传）、SkillHub（审核中）、WorkBuddy Market 社区目录 PR #145（审核中）、CodeBuddy 官方市场 PR #54（待维护者合并）。
-> 官网：https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK
+## What it does
 
-**插件标识** `six-way-reconcile` · **版本** 8.2.0（构建元数据 `8.2.0+cn`）· **形态** 技能 + 本地脚本（零本地进程连接器）· **运行** 全本地
+Cross-verifies six universal dimensions — account connection, entity index,
+asset integrity, manifests and reports, scope layers, and ownership & compliance
+— under **four ledgers** (Entitlement / Entity / Asset / Compliance) × **four
+layers** (Real-Time Clear → Reconcile → Real-Time Settle → Evidence). Produces
+reproducible Markdown, CSV, JSON and self-contained HTML dashboards, plus a
+tamper-evident chained SHA-256 audit log.
 
-跨行业、财务级的「六相符」对账与实时看板插件：把「实时清 · 实时结 · 实时六相符」
-做成一条命令就能复核的本地能力。**音乐/音频只是首个已验证类别，不是前提**——任何行业
-通过 `profiles/industries.json` 加一条配置即可接入。
+## What v8.3.0 adds — T0 Clear, T0 Settle & six data-insight ledgers
 
-## 演示（30 秒看到真实输出）
+**Underlying logic**: the bank / financial-institution accounting doctrine 「**日清月结六相符**」 (daily clearing, monthly settlement, six-way tie-out), upgraded to **T0清 · T0结 · T0六本数据洞察账本 · 其他数据六本账本相符** (also known as **T0数据洞察**).
 
-- 在线样例（合成金融数据，无真实信息）：[全景洞察看板](https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html) · [六相符看板](https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html)
-- 本地复现：`python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en` → `PASS 6 WARN 0 FAIL 0`（0.02 s）；再跑 `render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html`。
-- 样例目录 `examples/quickstart-finance/` 含六维证据、2 条 SHA-256 审计链事件、两份英文看板与 4 条故障注入预期，说明见 [`examples/README.md`](examples/README.md)。
-
----
-
-## 一、它回答三个问题
-
-| 问题 | 对应 | 落地 |
+| Upgrade | Bank doctrine → T0 | Detail |
 |---|---|---|
-| 账记了什么？ | 账账相符 | 实体索引 × 清单报表 × 口径分层逐条互证 |
-| 实物在不在？ | 账实相符 | 资产登记条目与落盘文件逐字节 / 文件头 / 可选 SHA-256 比对 |
-| 差异说得清吗？ | 凭证可解释 | 链式 SHA-256 审计日志 + 逐项实测表 + 基线漂移对比 |
+| **T0清** (`modules/t0_ledger.py`) | 日清 → T0 second-level clearing | Events keyed by `event_id`: an identical replay is applied once (`duplicates` counted, double-charge = 0); conflicting payloads for one id reject the whole group; reversals (`reversal_of`) must be same account, opposite direction, equal amount and single-use; deterministic clearing batch `T0C-YYYYMMDD-xxxxxxxx` |
+| **T0结** | 月结 → same-day settlement | Settlement lines tie out per account, or per clearing batch when every valid line carries `batch`: `unsettled` / `settlement_excess` reported per scope; settlement dated after the clearing date is flagged `t0_late_settlement`; every line gets a hash-chained voucher `T0V-YYYYMMDD-0001-xxxxxxxx` (chain + total re-verified) |
+| **T0 六本数据洞察账本** | 六相符 → six insight ledgers | 事件账 (账账·总账) · 清分账 (账账·明细) · 结算账 (账款) · 头寸账 (账实) · 凭证账 (账据) · 差异账 (账表); each ledger carries a PASS / WARN / FAIL status and its tie-out statement |
+| **其他数据六本账本相符** | 内外账相符 | `t0_ledgers.json` (`allways-t0-ledgers/1`: key + amount or qty×unit + tolerance) declares any number of other ledger pairs (orders ↔ receipts, stock ↔ shipments …), evaluated by `reconcile_rules`; variances join the variance ledger |
+| **Evidence gating & privacy** | No invented PASS | Missing settlement / balance / other-ledger evidence yields WARN; `t0_explanations.*` turns blocking fails into explained notes; `--redact` masks accounts / biz ids / settlement ids; `--sample`, `--init-sample`, `--strict`, `--no-audit` |
+| **Surfaces** | — | CLI `modules/t0_ledger.py`, MCP tool `t0_ledger` (11th tool), T0 section in `render_insight.py`, catalog capability `t0-ledger` (13 capabilities); boundary: local record reconciliation only — no money moves, no platform API, no invented event stream |
 
-## 二、六维 × 四账 × 四层
+## What v8.0.0 adds
 
-- **六维**：一 · 账号连接；二 · 实体索引；三 · 资产实物；四 · 清单报表；五 · 口径分层；六 · 内容与权属。
-- **四账**：权益账 / 业务对象账 / 资产账 / 合规账。
-- **四层**：实时清（幂等事件归集 · 异常冲正）→ 对账（六维互证）→ 实时结（秒级落盘回写）→ 凭证（差异 100% 可解释）。
+v8.0.0 adds an offline **network & data security audit** and **16-vendor distribution-grade packaging**.
 
-## 三、v8.0.0 核心能力（网络安全体检 + 16 家厂商发行级适配）
+| Addition | Detail |
+|---|---|
+| Network-security baseline (`modules/netsec_guard.py`) | AST scan of bundled runtime scripts: 0 network client imports, 0 dynamic code execution (`eval`/`exec`/`os.system`), `subprocess` only in three disclosed allowlisted files (`mcp/server.py`, `modules/workbench.py` read-only git, `scripts/run_checks.py` CI gate), 0 hard-coded credential literals, 0 sensitive filenames |
+| Workspace leak scan (masked) | Bounded text scan for private keys, cloud/API tokens, JWTs, password assignments, Chinese resident IDs, bank cards, mobile numbers, e-mails and `.env`/key filenames. Hits keep only type, file, line and `••••[length]` — raw values are never printed, written or stored; risk level high / medium / low |
+| Recommendations & compliance map | 10 engineering recommendations with PRC Cybersecurity Law / Data Security Law / PIPL references and overseas expectations (GDPR Art.5/25, OWASP ASVS), plus explicit boundaries: not a penetration test, not legal advice, not a compliance certificate |
+| `--security-report` + summary `security` | `six_check.py` always records a `security` block (source baseline + bounded workspace scan, 120 files / 128 KB) in `_six_check_summary.json` and stdout `SECURITY risk=…`; `--security-report` writes `六相符_网络安全体检.md`; the dashboard shows posture and a risk banner; `catalog.py` lists `netsec-guard` (12 entries) |
+| MCP `security_audit` (10th tool) | Offline audit over MCP; `report=true` writes the Markdown report; `max_files` 50–1000; masked output only; workspace-bound |
+| 16-vendor distribution packages (`tools/build_vendors.py` + `tools/vendors.json`) | Per-vendor zip with the full edition payload plus adapter: Claude Code plugin (`.claude-plugin/plugin.json` + `marketplace.json` + `.mcp.json` + Claude skill zip), Gemini CLI extension (`gemini-extension.json` + `GEMINI.md`), OpenAI-compatible tool schemas (Chat Completions + Responses), Amazon Bedrock Converse `toolConfig`, generic MCP stdio config + `AGENTS.md`; tool schemas generated live from `mcp/server.py` (10 tools) |
+| Vendors covered | Anthropic (Claude), OpenAI (GPT / ChatGPT), Google DeepMind (Gemini), xAI (Grok), Alibaba (Qwen), DeepSeek, ByteDance (Doubao), Moonshot (Kimi), Zhipu (GLM), Tencent (Hunyuan), Baidu (ERNIE), Huawei (Pangu), Meta (Llama / Muse), Mistral AI, NVIDIA (Nemotron), Amazon (Nova) — 8 overseas (Global) + 8 domestic (CN), reproducible zips with `CHECKSUMS.sha256` and `VENDOR.json`; see `marketplace/VENDOR_MATRIX.md` |
+| Official CodeBuddy market PR bundle (`tools/build_official_pr.py`) | Offline builder for a PR against `https://cnb.cool/codebuddy/marketplace`: `plugins/six-way-reconcile/` from the CN payload (no dev-only files, plain `8.0.0`, concise zh/en descriptions), root `mcp.json` wired with `${CODEBUDDY_PLUGIN_ROOT}`, publisher-supplied HTTPS links (homepage / support / privacy / terms required, repository optional; non-HTTPS and placeholder hosts rejected), patch + PR body + reviewer notes + manifest; `official-pr-bundle-ready` only when the required links are supplied, always `submitted: false`, `listed: false` |
+| Honest status | `distribution-package-ready`, `submitted: false`, `listed: false` — prepared packages only; no listing, approval, download figure or vendor endorsement is claimed, and adapters must be re-checked against each vendor's current docs |
 
-1. **离线网络安全体检 `modules/netsec_guard.py`**：以 AST 扫描随包运行时脚本，确认零网络客户端导入、零动态代码执行（eval/exec/os.system/popen）、`subprocess` 仅限 3 个已披露白名单文件（`mcp/server.py`、只读 git 的 `modules/workbench.py`、CI 门禁 `scripts/run_checks.py`）、零硬编码凭据、零敏感文件名；对工作区做有界文本扫描，识别私钥块、云/API 令牌、JWT、口令赋值、身份证号、银行卡号、手机号、邮箱与 `.env`/密钥文件名，命中只保留类型/文件/行号与 `••••[长度]` 掩码（原始值不输出、不落盘），给出 high/medium/low 风险与 10 条建议（对照《网络安全法》第二十一条、《数据安全法》第二十一条/第二十七条、《个人信息保护法》第六条/第五十一条/第七十三条、GDPR/OWASP），明确非渗透测试、非法律意见、非合规认证。
-2. **接入六相符与看板**：`six_check.py` 每次在 `_six_check_summary.json` 写入 `security` 块并输出 `SECURITY risk=…`，`--security-report` 写出 `六相符_网络安全体检.md`（入忽略清单不误判幽灵），审计事件记录 `securityRisk`/`securityFindings`；看板显示安全姿态，中高风险时加横幅；能力目录新增 `netsec-guard`（共 12 条）；MCP 新增第 10 个工具 `security_audit`。
-3. **16 家厂商应用市场发行级适配包** `tools/build_vendors.py` + `tools/vendors.json`：Anthropic（Claude）、OpenAI（GPT / ChatGPT）、Google DeepMind（Gemini）、xAI（Grok）、阿里巴巴（通义千问 Qwen）、深度求索（DeepSeek）、字节跳动（豆包）、月之暗面（Kimi）、智谱（GLM）、腾讯（混元）、百度（文心）、华为（盘古）、Meta（Llama / Muse）、Mistral AI、NVIDIA（Nemotron）、Amazon（Nova）；8 海外（全球版）+ 8 国内（国内版），工具清单由 `mcp/server.py` 10 个工具实时生成，每包附 `VENDOR.json`、`INSTALL.md`、`CHECKSUMS.sha256`，固定时间戳可复现；状态一律 `distribution-package-ready`、`submitted: false`、`listed: false`，**不代表已上架、已获审核或厂家背书**。
-4. **CodeBuddy 官方市场上架构建** `tools/build_official_pr.py`：针对官方市场仓库 `https://cnb.cool/codebuddy/marketplace` 离线生成 PR bundle——`plugins/six-way-reconcile/`（不含开发文件、纯 `8.0.0`）、`marketplace.json` 条目、根 `mcp.json`（`${CODEBUDDY_PLUGIN_ROOT}`）、补丁、PR 正文、审核说明与清单；要求发布主体提供真实 HTTPS 的官网/支持/隐私/条款地址（源码仓库可选；官方市场 206 个条目中 128 个未填该字段），占位域名或非 HTTPS 一律拒绝；`official-pr-bundle-ready` 仅表示材料就绪，始终 `submitted: false`、`listed: false`。
-5. **详细说明**：`marketplace/VENDOR_MATRIX.md`（16 家矩阵与提交渠道）、`references/网络安全建议与实施报告.md`（数据分析、落地映射与边界）。
+## What v7.0.0 adds
 
-## 四、v7.0.0 核心能力（按九行业实测报告 P0→P1→P2 全部落地）
+v7.0.0 acts on every P0/P1/P2 item from the nine-industry trial review: trust fixes first, then configuration that is actually honoured, then industry depth.
 
-1. **可信度（P0）**：`entityKeyFields` 为主键唯一真源（`entityKeyAliases` 字段→别名，`entityKeyNames` 派生并全含，`catalog check` 强校验），D2 按复合主键元组比对；缺清单/资产/权属证据只判 WARN 并写明不能确认，空工作区 P0/W6/F0，`--strict` 非零退出；D6 需真实权属文档与唯一路径才 PASS；总索引反向核对，幽灵路径即 D4 FAIL 并给示例。
-2. **配置名副其实（P1）**：profile 增 `files` 六类角色（库存/清单/索引/资产/权属/校验/同步报表），发现顺序顶层优先→浅层遍历→`*_sync`/`*同步目录*`；`modules/xlsx_lite.py` 纯标准库读 `.xlsx` 首个工作表缓存值（公式不计算）；打分制行业识别（groups +5 / industry +3 / detect 每命中 +1，分差 ≤1 标歧义并在 D5 与 summary 给出候选）；非音乐 D2 取多层同键 `A·` 行并给出「清单行≠实体数」；任意表重复表头行即计数并判 D4 FAIL；9 行业补全 `layerLabels`/`ledgers`/`p0–p2` 中英/`detect`/`assetExamples` 并升为 `tested`（固件入测，tested ≠ verified，音乐仍 `verified`）。
-3. **行业深化（P2）**：`--redact` 全主键与昵称/差异表/输出掩码，`--sample` 样例横幅；魔数扩至 20 种类型 / 14 类文件头（含 OFD/XML/EML/CSV/JSON），0 字节必判差异；`modules/reconcile_rules.py` 声明式勾稽规则（金额、数量×单价、容差、日期时限（工作日仅排除周末）），差异写 `六相符_金额勾稽差异.csv`，`--rules` 或自动发现；`profiles/_template.json` + `catalog.py new-industry <key>` 脚手架；九行业固件固化入 `tests/test_industry_trials.py`；能力目录 11 条（新增 `reconcile-rules`、`xlsx-lite`）。
+| Addition | Detail |
+|---|---|
+| Composite primary keys (`entityKeyFields`) | `entityKeyFields` (ordered field list) is the single source of truth; `entityKeyAliases` maps each field to its alias list and `entityKeyNames` is derived from fields + aliases. `six_check` builds a key tuple per entity and per manifest row, so the same `order_id` with a different `sku_id` is no longer a duplicate, while a real duplicate key still fails (`重复主键N`). `catalog check` enforces field ⊆ names and alias ⊆ names |
+| Evidence gating | Missing evidence is never a silent PASS: missing inventory/manifest/ownership evidence yields WARN with an explicit "cannot confirm" note; an empty workspace yields P0/W6/F0; `--strict` turns WARN into a non-zero gate. D6 passes only with a real ownership document (length + compliance cues) and unique paths |
+| Reverse index check | `ghost = index paths − files on disk` (self/excluded artifacts ignored); any ghost path makes D4 fail and lists example ghosts. The variance CSV is part of the ignore list |
+| File roles + recursive discovery + XLSX | Profiles declare `files` role globs (`inventory`, `manifest`, `assetInventory`, `ownership`, `verify`, `syncReport`); discovery prefers top-level, falls back to a shallow walk and `*_sync` / `*同步目录*` folders; `modules/xlsx_lite.py` (stdlib `zipfile` + `ElementTree`) reads the first worksheet's cached values so `.xlsx` inventories and ledgers work natively |
+| Scoring industry detection | `groups`, `industry` and per-profile `detect` globs score candidate profiles; ties are reported as `ambiguous` with candidates in the D5 note and `detection` in the summary (`method`, `score`, `candidates`). `--industry` still overrides |
+| Multi-layer manifests & duplicate headers | Non-music D2 counts only `A·` layer rows (or all non-empty keys when there is no layer column); manifest rows vs entity tuples are reconciled explicitly (`清单行N≠实体M`). Any row repeating a table's own header in inventory/report/verify/audit/manifest is counted and fails D4 (`重复表头N`) |
+| Declarative reconciliation rules | `modules/reconcile_rules.py` (`allways-reconcile-rules/1` → `allways-reconcile-result/1`): `amount` (direct amount or `qty` × `unit`, tolerance) and `date_limit` (max days, optional weekend-only business days) between CSV/XLSX files. Variances are written to `六相符_金额勾稽差异.csv`; `--rules FILE` (workspace-relative) or auto-discovery of `reconcile_rules.json` / `*勾稽规则*.json` |
+| `--redact` and `--sample` | `--redact` masks every entity key (hash-prefix tokens `••xxxxxxxx`) across Markdown/CSV/JSON/stdout, account nickname and variance rows; `--sample` marks every output as sample data. Both are recorded in the summary and the audit event |
+| 9 profiles deepened to `tested` | Every industry now has `layerLabels`, `ledgers/ledgersEn`, `p0–p2/p0En–p2En`, extended `detect` and asset examples, key fields/aliases and file roles. Status ladder: `configured → tested → verified`; 9 industries are `tested` (fixture-tested), music stays `verified`. `_template.json` + `catalog.py new-industry <key>` scaffold a new profile that passes `catalog check` |
+| Stronger magic headers | Magic checks now cover `ofd` (PK zip), `xml`, `eml`, `csv` and `json`; zero-byte files always fail asset integrity |
+| Fixtures in tests | `tests/test_industry_trials.py` turns the 9-industry trial scenarios into reproducible tests |
 
-## 五、v6.0.0 核心能力
+## What v6.0.0 adds
 
-1. **一键六维核对**：`six_check.py` 自动发现索引、同步报表、校验表、总清单、资产清单、逐屏录入、权属定稿与同步目录；缺快照只报 WARN，不伪造 PASS。
-2. **基线漂移按稳定 ID 比对**：每项检查带固定 ID（`D1.connection`…`D6.ownership`），`--save-baseline` 保存 `_six_check_baseline.json`，`--compare-baseline` 给出「新增 FAIL / 新增 WARN / 已消除」；切换 `--locale` 不再误报漂移；`--fail-on-drift` 出现新增差异即非零退出，可作 CI 门禁。
-3. **轻量 + 深度双模式**：默认比对字节数与 10 类文件头（覆盖 15 种文件类型）；`--deep` 追加 SHA-256（同轮同文件只算一次，可对比登记摘要）。
-4. **链式 SHA-256 审计日志**：每次运行追加一条事件（`seq`、`prev_hash`、`hash`），`verify_audit.py` 离线校验篡改。
-5. **自包含 HTML 看板**：`render_dashboard.py --locale zh|en|bilingual`，无外链字体/脚本/CDN，含行业徽标；账本名与平台接口建议取自当前行业配置（中文取 `ledgers`/`p0–p2`，英文取 `ledgersEn`/`p0En–p2En`）。
-6. **CI 门禁**：`--strict` 把 WARN 视为非零退出，`--fail-on-drift` 把新增漂移视为非零退出；`run_checks.py` 一条命令跑「清单校验 → 单测 → 实跑 → 看板 → 审计校验 → 双版本构建」。
-7. **行业配置真正驱动内核**：每个配置带 `detect`（自动识别通配符）、`entityKeyNames`（主键别名，用于通用 `entities` 索引逐条互证）、`layerLabels`（口径层名称）、`ledgers` 与 `p0–p2`（账本名与接口建议），并带机器可读 `status`（`verified` / `configured` / `framework`），**当前仅音乐为 verified**。
-8. **诚实边界写进代码**：不虚构同步、不虚构 PASS、不把未开放的平台能力写成已生效。
-9. **单一版本真源**：脚本、看板、MCP 服务与能力目录统一从 `.codebuddy-plugin/plugin.json` 读取版本号。
-10. **输出格式约定**：`--format md` 写 md + csv + summary，`csv` 不写 md，`json` 只写 summary（三种格式都追加审计事件，判定与退出码一致）；`ctx_ledger` 对跨来源重复行只保留首次出现并计入 `dropped.duplicates`。
-11. **上下文账本 v5**：`--focus` 聚焦词排序加权（不改写原文）；`--merge` 承接上次账本（最多占预算 35%，承接项标记 `carried`，重复计数 `priorDuplicates`，压缩比计入上次账本 tokens）；去重覆盖全部来源。
-12. **上下文透视 v5**：预算预设 `--preset 32k/128k/200k/1m`；`total.pressure` 四档（ok / elevated / high / over）；按 16 位 SHA-256 分组报告重复文本与可回收 tokens；`--format json` 无 `--out` 时直接输出 stdout。
-13. **侧栏工作台与能力目录 v5**：深色模式、快捷键（1–6 切标签、`/` 搜索、Esc 清空）、上下文快照面板；能力目录扩至 8 条（含模块 MCP 工具），支持 `--surface cli|mcp` 筛选与 `--format md` 导出，校验项更严。
-14. **MCP 十工具（海外版与官方市场启用）**：核心四工具 + `context_ledger`、`context_fold`、`inspect_context`、`render_workbench`、`capability_catalog`、`security_audit`；输入路径限制在工作区内，非法参数只返回简短错误。
-15. **可逆分层折叠 v6**：`modules/ctx_fold.py` 的 `fold` 切块并抽取折叠为摘要块，原文按内容寻址保存在 `.allways_ctx/blobs/`；`refold` 嵌套再折叠；`unfold` 先做 SHA-256 校验再还原（篡改返回退出码 3）；`search` 检索摘要与可见文件；`status` 看窗口占用、压力与完整性。不是 API 代理，不改客户端配置。
-16. **上下文历史趋势 v6**：`ctx_inspect.py --track` 记录每次 tokens、文件数、压力、分类占用与增量到 `.allways_ctx/ctx_history.json`，`--trend` 输出趋势表与最大分类变化；`.allways_ctx` 不计入工作区扫描。
-17. **工作台 2.0**：新增「折叠」面板（无账本时优雅降级）、Ctrl/⌘+K 命令面板（仅切换标签或复制 CLI 命令，**不执行**）、1–7 标签快捷键。
-18. **能力目录 2.0**：条目 9 条（新增 `ctx-fold`）；`facets` 分面、`recommend` 附理由的本地推荐、`feed --edition cn|global` 输出 `allways-market-feed/2`（国内 7 条 / 海外 9 条）、`check` 校验强化。
-19. **对标分析文档**：`references/上下文套件对标分析.md` 逐项拆解 billion-context、dsh-context、Better Sidebar、DSH Market 的功能与数据，并明确只吸收能力类别与数据设计，不打包第三方代码、不声称关联。
+v6.0.0 deepens the context suite around the four DSH ecosystem capability classes it mirrors (see `references/上下文套件对标分析.md`; the Global edition ships `references/context-suite-benchmark.md`):
 
-## 六、能力模块（`modules/`）
+| Addition | Detail |
+|---|---|
+| Reversible context fold (`modules/ctx_fold.py`) | `fold` chunks sources and folds each chunk into an extractive digest block (level 1) while keeping the exact text in a content-addressed store under `.allways_ctx/blobs/`; `refold` nests blocks into higher levels (LSM-style); `unfold` verifies SHA-256 and returns exit code 3 on a tampered blob; `search` covers digests plus optional visible files; `status` reports window usage, pressure and integrity |
+| Context trend history (`ctx_inspect.py`) | `--track` appends a compact record (tokens, files, pressure, per-category tokens, delta tokens/files) to `.allways_ctx/ctx_history.json`; `--trend` renders the history table in Markdown/JSON; `.allways_ctx` is excluded from workspace scans |
+| Workbench 2.0 (`workbench.py`) | Seventh tab `fold` reads the fold store and degrades to an empty state when absent; Ctrl/Cmd+K command palette switches tabs or **copies** CLI recipes (never executes); keys 1–7, `/`, Esc; copy falls back when the async clipboard is unavailable |
+| Catalog 2.0 (`catalog.py`) | 9 entries (adds `ctx-fold`); `facets` counts tags/kinds/surfaces; `recommend --query/--tag` ranks bundled capabilities with explicit match reasons; `feed --edition cn|global` emits `allways-market-feed/2` (7 entries for CN, 9 for Global); stricter `check` (slug ids, relative entries, non-empty bilingual summaries/tags) |
+| Nine MCP tools (`mcp/server.py`) | Adds `context_fold` (actions `fold/refold/unfold/search/status`) and `track`/`trend` flags on `inspect_context`; workspace-bounded inputs, plain output names, block-id validation, structured errors |
+| Docs & tests | Tests grow from 35 to 39: reversible fold + tamper detection + nested refold, tracked trend, workbench fold panel/palette, catalog facets/recommend/feed; English-only Global docs checked |
 
-| 模块 | 能力类别 | 做什么 |
+### v5.0.0 baseline
+
+| Addition | Detail |
+|---|---|
+| Context ledger 5.0 | `--focus` boosts matching sentences (ranking only, never rewrites); `--merge` carries up to 35% of budget from a prior ledger (`carried: true`, `merged.priorDuplicates`); duplicates removed across all sources |
+| Context inspector 5.0 | `--preset 32k/128k/200k/1m`; `total.pressure` levels ok/elevated/high/over; duplicate text groups by SHA-256 with reclaimable tokens; `--format json` prints to stdout |
+| Workbench & catalog 5.0 | Workbench adds dark-mode CSS, keyboard shortcuts (1–6, `/`, Esc) and a context snapshot panel; catalog now 8 entries, `--surface` filter, Markdown export, stricter integrity checks |
+| Eight MCP tools | Added `context_ledger`, `inspect_context`, `render_workbench`, `capability_catalog`; all paths constrained inside the workspace, bad input returns a clean error |
+| Format contract · dedupe · English APIs | `--format md` / `csv` / `json` output matrix is documented and tested (same verdict and exit code in all three); `ctx_ledger` removes duplicate lines across all sources (`dropped.duplicates`); English dashboard API suggestions come from `p0En`–`p2En` in the profile |
+| Profile-driven core | Industry profiles now really drive the engine: `detect` globs feed auto-detection, `entityKeyNames` drive the entity-key cross-check on generic `entities` indexes, `layerLabels` rename scope layers per industry, `ledgers` + `p0–p2` drive dashboard ledger names and API suggestions; `_six_check_summary.json` gains a `profile` block |
+| Locale-independent drift | Each check row carries a stable ID (`D1.connection` … `D6.ownership`); baseline comparison keys on IDs, so changing `--locale` between runs no longer reports false drift (legacy text-keyed baselines still work); `--fail-on-drift` exits non-zero when new FAIL/WARN appear |
+| Single source of version | Every script reads the version from `.codebuddy-plugin/plugin.json`; no hard-coded version strings left in scripts, dashboards or MCP metadata |
+| Protocol negotiation | MCP `initialize` echoes only supported protocol revisions (2025-06-18 / 2025-03-26 / 2024-11-05) and falls back to 2025-06-18 otherwise |
+| Robustness & wording | Per-run SHA-256 digest cache for `--deep`, safe integer parsing, single-pass index size sum, `.DS_Store` removed, English dashboard no longer mixes Chinese ledger names, listing wording corrected to "15 file types across 10 magic-header families" |
+
+Carried from v4.0–4.2:
+
+| Addition | Detail |
+|---|---|
+| Baseline drift | `--save-baseline` snapshots a run; `--compare-baseline` reports new FAILs, new WARNs and resolved items against it |
+| Zero-auth MCP server | `mcp/server.py` (stdlib only, stdio, JSON-RPC 2.0) with 4 annotated tools: `six_way_reconcile`, `render_dashboard`, `verify_audit_chain`, `list_industry_profiles`; wired via `mcp.json` + `connectors[]` in the Global edition |
+| Machine-readable honesty | every industry profile carries `status` (`verified` / `configured` / `framework`); `_six_check_summary.json` exposes `industry_status` |
+| Dual editions | one source tree builds a Chinese-first Domestic (CN) edition and an English-first Global edition; each package carries `CHECKSUMS.sha256` + `RELEASE.json` and is reproducible byte-for-byte |
+| Measured performance | `marketplace/BENCHMARK.md`: synthetic 2,000-asset workspace, light + deep + drift + dashboard + audit timings (see file for environment) |
+
+## Cross-industry by design (360 lines, one core)
+
+| Generic dimension | Music (first verified) | E-commerce | Finance | SaaS | Healthcare |
+|---|---|---|---|---|---|
+| Connection | account + points | shop + deposit | subject + balance | tenant + quota | clinic + credits |
+| Entity index | groups / `songId` | `order_id` / SKU | account / txn | subscription / usage | visit / order |
+| Asset integrity | WAV / MP3 | invoice / image | receipt / contract | bill / SLA report | report / prescription |
+| Reports | 55/55 sync flags | order-invoice list | statement tie-out | usage-bill list | fee detail |
+| Scope layers | internal/local/sync | platform/self/offline | book/clearing/regulator | billing/CRM/finance | HIS/EMR/insurance |
+| Ownership | lyric & review evidence | licence & invoice | contract & suitability | terms & audit log | consent & privacy |
+
+10 built-in profiles ship in `profiles/industries.json` (music, e-commerce,
+finance, SaaS, logistics, healthcare, content, manufacturing, education,
+government). Adding another industry = add one profile entry (3 steps in
+`references/360行业适配指南.md`). Each profile now carries `detect` (workspace
+auto-detection globs), `entityKey` + `entityKeyNames` (primary-key aliases used
+by the entity-index cross-check), `layerLabels` (redefinable scope-layer names),
+`assetExamples`, `complianceCues` and `p0–p2` API suggestions — the core reads
+all of them. Profiles follow a four-level ladder: `framework` (universal
+fallback), `configured` (untested), `tested` (fixture-tested) and `verified`
+(real reconciled evidence). Only **music is `verified`**; the nine configured
+industries are `tested` (fixtures in `tests/test_industry_trials.py`), which is
+not proof of production use.
+
+## Components
+
+| Component | Purpose |
+|---|---|
+| Skill `six-way-reconcile-dashboard` | Bilingual triggers, workflow, honest boundary handling |
+| `scripts/six_check.py` | Six-way check, `--industry`, `--deep` SHA-256, `--strict` CI gate, baseline drift, `--rules`, `--redact`, `--sample`, `--security-report`, chained audit log |
+| `scripts/render_dashboard.py` | Self-contained HTML dashboard with `--locale zh\|en\|bilingual` and industry badge |
+| `scripts/verify_audit.py` | Offline SHA-256 hash-chain verification |
+| `scripts/run_checks.py` | One-command CI gate (validation + tests + live check + dashboard + audit + editions) |
+| `modules/ctx_ledger.py`, `ctx_inspect.py`, `workbench.py`, `catalog.py` | Context ledger, context inspector, offline sidebar workbench, capability catalog |
+| `mcp/server.py`, `mcp/README.md` | Optional zero-auth MCP stdio server (Global edition via `mcp.json` wired with `${CODEBUDDY_PLUGIN_ROOT}`; also wired in the official CodeBuddy market bundle) |
+| `profiles/industries.json` | Industry adaptation layer with machine-readable `status` |
+| `modules/xlsx_lite.py`, `modules/reconcile_rules.py` | Stdlib XLSX first-sheet reader; declarative amount / date-limit rule engine |
+| `modules/netsec_guard.py` | Offline network-security baseline (AST) + masked workspace PII/secret scan + compliance-oriented recommendations (`--json`, `--report`, `--strict`) |
+| `modules/t0_ledger.py` | T0清 / T0结 / T0 六本数据洞察账本 / 其他数据账本相符: idempotent clearing, settlement tie-out, hash-chained vouchers, six ledger CSVs + report, other-ledger tie-out |
+| `tools/build_vendors.py`, `tools/vendors.json` | 16-vendor distribution packaging (Claude / Gemini / OpenAI-compatible / Bedrock / generic MCP) + `marketplace/VENDOR_MATRIX.md` |
+| `tools/build_official_pr.py` | Official CodeBuddy market (`cnb.cool/codebuddy/marketplace`) PR bundle builder: plugin tree + marketplace entry + patch + PR body + reviewer notes + manifest; refuses non-HTTPS or placeholder links |
+| `references/360行业适配指南.md`, `references/财务逻辑与接口建议.md` | 360-line mapping; four-ledger logic and P0–P2 API asks |
+| `tests/test_plugin.py`, `tests/test_industry_trials.py`, `tests/CASES.md` | Positive + negative acceptance cases incl. MCP, editions and nine-industry fixtures |
+| `editions/cn`, `editions/global`, `tools/build_editions.py` | Dual-edition overlays and reproducible release builder |
+| `tools/benchmark.py`, `marketplace/BENCHMARK.md` | Synthetic performance benchmark |
+| `LICENSE`, `SECURITY.md`, `PRIVACY.md`, `CHANGELOG.md` | Compliance skeleton |
+| `marketplace/listing.json`, `marketplace/OVERSEAS_READINESS.md` | Listing metadata and benchmark matrix |
+| `ai.workbuddy/assets/icon.svg` | Six-node hexagon with check mark |
+
+No external connector is enabled in the base/Domestic form, no credentials are
+required, and there are no network calls. Runs fully locally with Python 3
+standard library.
+
+## Capability modules (`modules/`, v8.3.0 suite)
+
+Five capability classes, two reconciliation helpers (v7), one security guard
+(v8) and the T0 clearing/settlement ledger engine (v8.3) are bundled as independent Python standard-library implementations (no
+third-party code; no affiliation with the DSH ecosystem plugins whose capability
+classes they mirror — see `modules/README.md`):
+
+| Module | Capability class | What it does |
 |---|---|---|
-| `modules/ctx_ledger.py` | 长会话上下文压缩 | 抽取式分层账本（L3 摘要 / L1 关键事实 / L2 叙述要点），严格落在 `--budget` 内；每行带 `[来源:行号]` 出处；确定性输出；不改写原文件、不生成内容 |
-| `modules/ctx_fold.py` | 可逆分层折叠 | 抽取式摘要块 + 内容寻址原文；`fold` / `refold` / `unfold`（SHA-256 校验，篡改退出 3）/ `search`（摘要 + 可见文件）/ `status`（窗口占用、压力、完整性）；原文精确还原 |
-| `modules/ctx_inspect.py` | 上下文构成透视 | 按分类估算 token 与占比、最大占用文件、预算占用、最近六相符结论、审计主体/工具；`--save-snapshot` / `--compare` 看演进；`--track` / `--trend` 看历史趋势 |
-| `modules/workbench.py` | 离线侧栏工作台 | 生成单文件自包含 `工作台侧栏.html`：总览、文件树+预览、六相符+漂移、审计链、折叠面板、只读 Git 面板、扩展 Tab（`sidebar.tabs.json` 注册）、深色模式、快捷键与仅复制的命令面板 |
-| `modules/catalog.py` + `catalog/catalog.json` | 能力目录 / 市场浏览 | 浏览、搜索、分面、推荐、完整性校验内置能力；`export --edition cn\|global` 导出上架摘录，`feed` 输出本地市场 feed（国内 10 条 / 海外 12 条） |
-| `modules/netsec_guard.py` | 网络安全与数据泄露体检 | 源码零网络/零动态执行/子进程白名单基线 + 工作区私钥/令牌/口令/身份证/银行卡/手机号/邮箱掩码扫描，风险分级与合规对照建议，`--report` 写 Markdown |
+| `modules/ctx_ledger.py` | long-session context compression | Extractive layered digest (L3 digest / L1 facts / L2 narrative) inside a token budget, every kept line keeps `[source:line]` provenance, deterministic, never rewrites sources |
+| `modules/ctx_fold.py` | reversible layered context fold | `fold` / `refold` / `unfold` / `search` / `status`: extractive digest blocks, exact originals in a content-addressed store, SHA-256-verified restore, nested levels, window usage and pressure |
+| `modules/ctx_inspect.py` | context dashboard | Tokens per category, top contributors, budget fit, latest verdict, audit actors, snapshot-to-snapshot evolution (`--save-snapshot`, `--compare`) and opt-in tracked history (`--track`, `--trend`) |
+| `modules/workbench.py` | sidebar workbench | One self-contained offline `工作台侧栏.html`: files + preview, reconciliation rows + drift, audit trail, fold panel, read-only Git panel, third-party tabs via `sidebar.tabs.json`, dark mode and a copy-only command palette (Ctrl/Cmd+K) |
+| `modules/catalog.py` + `modules/catalog/catalog.json` | plugin market browse | Browse / search / facets / recommend / integrity-check bundled capabilities (including profile key-field consistency) and scaffold new industry profiles (`new-industry`); export per-edition listing excerpts and a schema-2 local feed (`export`, `feed --edition cn\|global`) |
+| `modules/xlsx_lite.py` | spreadsheet ingest | Reads cached cell values of the first worksheet in `.xlsx` (shared strings, inline strings, basic numbers/booleans) for inventories and rule inputs |
+| `modules/reconcile_rules.py` | declarative tie-out | Amount (amount or qty × unit, tolerance) and date-limit rules with per-row variance rows and bilingual labels |
+| `modules/t0_ledger.py` | T0 clearing & settlement ledgers | **T0清** (idempotent clearing by `event_id`, duplicate blocking, same-day reversals, batch `T0C-…`), **T0结** (same-day settlement tie-out per account / batch, hash-chained `T0V-…` vouchers), **six T0 data-insight ledgers** (event / clearing / settlement / position / voucher / variance ↔ 账账 / 账款 / 账实 / 账据 / 账表) and **other data ledgers** via `t0_ledgers.json` |
+| `modules/netsec_guard.py` | network & data security audit | Source baseline (no network imports, no dynamic execution, subprocess allowlist) + bounded workspace scan for keys, tokens, passwords, IDs, bank cards, phones and e-mails with masked hits, risk level and compliance-oriented recommendations |
 
 ```bash
 python3 modules/ctx_ledger.py notes/ --budget 4000 --out 上下文账本
-python3 modules/ctx_fold.py fold . notes/ --window 200000 --json && python3 modules/ctx_fold.py status . --json
+python3 modules/ctx_fold.py fold . notes/ --window 200000 --target 0.35
+python3 modules/ctx_fold.py status . --json
 python3 modules/ctx_inspect.py . --budget 100000 --save-snapshot --track
 python3 modules/ctx_inspect.py . --budget 100000 --trend --locale en
 python3 modules/workbench.py . --out 工作台侧栏.html --locale zh
 python3 modules/catalog.py check && python3 modules/catalog.py recommend --query "reversible context"
-python3 modules/catalog.py feed --edition cn --out feed_cn.json
-python3 modules/netsec_guard.py <工作区> --locale zh --report 六相符_网络安全体检.md
-python3 tools/build_vendors.py --out dist/v8.0.0   # 16 家厂商发行级包（源码树内）
-python3 tools/build_official_pr.py --repo /path/to/cnb-marketplace --out dist/official_pr   # CodeBuddy 官方市场 PR bundle（链接由发布主体提供）
+python3 modules/catalog.py feed --edition global --out feed.json
+python3 modules/netsec_guard.py <workspace> --locale zh --report 六相符_网络安全体检.md
+python3 modules/t0_ledger.py . --init-sample --sample   # T0清 / T0结 / six ledgers demo
+python3 modules/t0_ledger.py <workspace> --locale zh --json
+python3 tools/build_vendors.py --out dist/v8.0.0   # 16 vendor packages
 ```
 
-> 说明：五个上下文模块与安全体检/对账辅助模块均为 Python 标准库**独立实现**，只在能力类别上对标 DSH 生态的
-> billion-context、dsh-context、Better Sidebar、dsh-market（详见 `modules/README.md` 与
-> `references/上下文套件对标分析.md`）：不含任何第三方代码、不依赖其运行、不声称与其存在关联。
-> 压缩与折叠为抽取式而非语义改写，折叠原文仅保存在工作区 `.allways_ctx/` 内并可校验还原，
-> 不是 API 代理、不修改客户端配置；token 为确定性估算；工作台只内嵌文本预览，
-> **不执行终端或任何 shell 命令**，命令面板只复制命令；能力目录只列出随包能力，
-> 不联网下载、不远程安装、不编造下载量或热度。
+Boundaries stated up front: compression and folding are extractive (not
+semantic summarisation) and originals are kept for verified restore; token
+counts are deterministic estimates, not a model tokenizer; the fold module is
+not an API proxy and never edits client configuration; the sidebar workbench
+embeds previews only, never executes shell commands or terminals, and its
+command palette only copies recipes; the catalog lists bundled capabilities,
+downloads nothing and never invents ratings or popularity.
 
-## 七、三步上手
+## Usage examples
 
-```bash
-# 1) 六维核对 + 保存基线
-python3 skills/six-way-reconcile-dashboard/scripts/six_check.py <工作区> --save-baseline
+- 「跑一下六相符核对」 / "Run a six-way reconciliation on this workspace"
+- 「按电商行业口径核对一下」 / "Reconcile with `--industry ecommerce`"
+- 「保存基线，下次对比漂移」 / "`--save-baseline`, then `--compare-baseline`"
+- 「生成实时六相符看板」 / "Generate the English reconcile board"
+- 「验证审计日志有没有被篡改」 / "Verify the audit chain"
+- `python3 scripts/six_check.py <workspace> --industry auto|universal|music|<key>`
+- `python3 scripts/run_checks.py <workspace>` (CI gate)
+- `python3 tools/build_editions.py --out <dir>` (build Domestic + Global editions)
+- `python3 tools/build_vendors.py --out <dir>` (build 16 vendor distribution packages)
+- `python3 tools/build_official_pr.py --repo <codebuddy/marketplace clone> --out <dir> [--homepage URL --repository URL --support URL --privacy URL --terms URL]` (official CodeBuddy market PR bundle)
+- 「做一次网络安全与数据泄露体检」 / `python3 modules/netsec_guard.py <workspace> --report 六相符_网络安全体检.md`
+- 「把长会话压到 4000 token 以内并保留出处」 / `python3 modules/ctx_ledger.py notes/ --budget 4000`
+- 「看看这个工作区的上下文都被什么占满了」 / `python3 modules/ctx_inspect.py . --budget 100000`
+- 「生成离线侧栏工作台」 / `python3 modules/workbench.py . --out 工作台侧栏.html`
+- 「搜一下有没有上下文压缩的能力」 / `python3 modules/catalog.py search context`
+- 「把这个目录折叠起来，之后还能原样还原」 / `python3 modules/ctx_fold.py fold . docs/ --json`
+- 「看看上下文占用这段时间怎么变的」 / `python3 modules/ctx_inspect.py . --track --trend`
+- 「给我一个适合当前需求的本地能力推荐」 / `python3 modules/catalog.py recommend --query "context fold"`
 
-# 2) 次日复核并对比漂移
-python3 skills/six-way-reconcile-dashboard/scripts/six_check.py <工作区> --compare-baseline
+## Boundaries
 
-# 3) 生成看板并验证审计链
-python3 skills/six-way-reconcile-dashboard/scripts/render_dashboard.py <工作区> --locale zh
-python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py <工作区>
-```
+Supported: one-command second-level verification of persisted data, incremental
+drift detection, baseline comparison, tamper-evident audit evidence, bilingual
+cross-industry dashboards. Not supported: event-driven automatic persistence of
+newly created objects until the platform opens read-only event stream, full
+inventory and per-entry entitlement ledger APIs. No fabricated PASS, no
+unverified sync or industry claims, no data leaving the machine.
 
-依赖：Python 3 标准库（3.8+），无需安装任何第三方包。平台支持：macOS / Linux / Windows。
+---
 
-## 八、组件
+## 中文说明
 
-| 组件 | 作用 |
-|---|---|
-| `skills/six-way-reconcile-dashboard/SKILL.md` | 双语触发、核对流程、边界处理 |
-| `scripts/six_check.py` | 六维核对、基线漂移、审计写入、CI 门禁 |
-| `scripts/render_dashboard.py` | 自包含 HTML 看板（中 / 英 / 双语 + 行业徽标） |
-| `scripts/verify_audit.py` | 审计链离线校验 |
-| `scripts/run_checks.py` | 一键 CI |
-| `profiles/industries.json` | 行业配置层（含 status） |
-| `references/360行业适配指南.md` | 360 行映射方法 |
-| `references/财务逻辑与接口建议.md` | 四账四层与 P0–P2 接口建议 |
-| `references/境内合规与上架说明.md` | 境内合规自评与上架材料清单 |
-| `references/上下文套件对标分析.md` | 四类 DSH 生态插件功能与数据拆解、纳入边界 |
-| `marketplace/listing.json` | 国内市场上架元数据（中文） |
-| `tests/test_plugin.py`、`tests/CASES.md` | 正例 / 反例验收用例 |
-| `mcp/server.py` | 可选只读 MCP 服务源码（国内版**未启用**连接器，仅随包提供） |
-| `modules/ctx_ledger.py`、`ctx_inspect.py`、`ctx_fold.py`、`workbench.py`、`catalog.py` | 能力模块：上下文账本、上下文透视、可逆分层折叠、离线侧栏工作台、能力目录 |
-| `modules/catalog/catalog.json`、`modules/README.md` | 能力目录数据与模块说明（含独立实现声明） |
-| `modules/netsec_guard.py` | 网络安全与数据泄露体检（源码基线 + 掩码扫描 + 建议） |
-| `marketplace/VENDOR_MATRIX.md`、`references/网络安全建议与实施报告.md` | 16 家厂家发行包矩阵；网络安全分析与落地报告 |
+把「实时清、实时结、实时六相符」做成**跨行业通用**的一键核对与看板插件：内核不绑定
+音乐或任何单一行业，**音乐/音频只是首个已实测类别**。按四账（权益账 / 业务对象账 /
+资产账 / 合规账）× 四层（实时清 → 对账 → 实时结 → 凭证）对任意行业工作区做六维交叉
+互证，输出 Markdown/CSV/JSON/HTML 看板与防篡改 SHA-256 链式审计日志。
 
-## 九、国内版 vs 海外版
+**v8.3.0 新增（底层逻辑：银行等金融机构账本基础理论「日清月结六相符」→ 提质升级为 T0清、T0结、T0六本数据洞察账本、以及其他数据六本账本相符；又名「T0数据洞察」）**：
+① `modules/t0_ledger.py`（MCP 第 11 个工具 `t0_ledger`）：**T0清**——按 `event_id` 幂等清分，完全相同的重放只入账一次并拦截重复扣费，冲突整组拒绝；冲正（`reversal_of`）校验同账户/反方向/等金额/仅一次，孤立冲正、重复冲正、金额不符全部入差异账；确定性清分批次 `T0C-YYYYMMDD-xxxxxxxx`。**T0结**——按账户或清分批次勾稽清分净额与结算到账，输出未结 `unsettled` / 超结 `settlement_excess`，结算晚于清分日记 `t0_late_settlement`（跨日结）；逐笔哈希链凭证 `T0V-…` 落盘并复验链完整与凭证合计＝结算合计。**T0 六本数据洞察账本**——事件账（账账·总账）、清分账（账账·明细）、结算账（账款）、头寸账（账实：期初＋清分净额＝期末＝实有余额）、凭证账（账据）、差异账（账表：未解释差异＝0 或 100% 有凭证解释），每本给出 PASS/WARN/FAIL 与相符口径，金额全程 Decimal 两位小数。**其他数据六本账本相符（内外账相符）**——`t0_ledgers.json`（`allways-t0-ledgers/1`：主键＋金额或数量×单价＋容差）声明任意多组其他账本对（订单↔收款、库存↔出库…），复用 `reconcile_rules` 核对，差异并入差异账。
+② 证据门控与隐私：缺结算/余额/其他账本证据只记 WARN 并写明原因，绝不伪造 PASS；`t0_explanations.*` 按差异键给出原因后降级为已解释差异；`--redact` 掩码账户/业务单号/结算单号，`--sample` 标记样例，`--init-sample` 写入确定性样例，`--strict` WARN 即非零退出。
+③ 产物：`T0清结_六本账.json` / `.md`、六本账 CSV（事件账/清分账/结算账/头寸账/凭证账/差异账）、`T0清结_结算明细.csv`、`T0清结_凭证.jsonl`、`T0清结_其他账本差异.csv`，并向 `六相符_审计日志.jsonl` 追加一条链式审计事件。
+④ 洞察看板 `render_insight.py` 新增 T0 区块（T0清 → 清分批次 → T0结 → 未结 流程、六本账卡片、其他数据账本与清结摘要面板）、导航与 T0 行动建议，中英双语、深浅主题；能力目录新增 `t0-ledger`（共 13 条能力）。边界：本地账务记录核对，不移动资金、不调用平台接口、不伪造事件流；凭证链为防篡改哈希链而非法律发票。
 
-| 项目 | 国内版（本包） | 海外版（Global） |
+**v8.0.0 新增（网络安全建议全量分析落地 + 16 家厂商应用市场发行级适配）**：
+① 离线网络安全体检 `modules/netsec_guard.py`：以 AST 扫描随包运行时脚本，确认零网络客户端导入、零动态代码执行（eval/exec/os.system/popen）、`subprocess` 仅存在于 3 个已披露白名单文件（`mcp/server.py` 固定 argv、`modules/workbench.py` 只读 git、`scripts/run_checks.py` CI 门禁）、零硬编码凭据字面量与零敏感文件名；对工作区做有界文本扫描（默认 400 文件 / 200KB，`six_check` 内 120 文件 / 128KB），识别私钥块、云/API 令牌（AKIA/sk-/ghp_/xox/AIza 等）、JWT、口令赋值、居民身份证号、银行卡号、手机号、邮箱与 `.env`/密钥文件名，命中仅保留类型/文件/行号与 `••••[长度]` 掩码（原始值不打印、不写入、不保存），给出 high/medium/low 风险级别与 10 条工程建议（对照《网络安全法》第二十一条、《数据安全法》第二十一条/第二十七条、《个人信息保护法》第六条/第五十一条/第七十三条及 GDPR/OWASP），并声明非渗透测试、非法律意见、非合规认证；
+② `six_check.py` 每次运行在 `_six_check_summary.json` 写入 `security` 块（源码基线 + 工作区扫描）并在 stdout 输出 `SECURITY risk=…`，`--security-report` 写出 `六相符_网络安全体检.md`（自动列入忽略清单不误判幽灵），审计事件记录 `securityRisk`/`securityFindings`；看板展示安全姿态并在中高风险时显示横幅；能力目录新增 `netsec-guard`（共 12 条）；MCP 新增第 10 个工具 `security_audit`（可 `report=true` 落盘，`max_files` 50–1000，仅返回掩码结果）；
+③ 16 家厂商应用市场发行级适配包 `tools/build_vendors.py` + `tools/vendors.json`：Anthropic（Claude，含 `.claude-plugin/plugin.json`、`marketplace.json`、`.mcp.json`、CLAUDE.md 与 Claude Skill 压缩包）、OpenAI（GPT / ChatGPT，`AGENTS.md` + Chat Completions / Responses 工具清单）、Google DeepMind（Gemini，`gemini-extension.json` + `GEMINI.md` + functionDeclarations）、xAI（Grok）、阿里巴巴（通义千问 Qwen）、深度求索（DeepSeek）、字节跳动（豆包）、月之暗面（Kimi）、智谱（GLM）、腾讯（混元）、百度（文心）、华为（盘古）、Meta（Llama / Muse）、Mistral AI、NVIDIA（Nemotron）、Amazon（Nova，Bedrock Converse `toolConfig` + 动作组需托管端点说明）；8 海外（全球版）+ 8 国内（国内版），工具清单由 `mcp/server.py` 的 10 个工具实时生成，每包附 `VENDOR.json`、`INSTALL.md`、`CHECKSUMS.sha256`，固定时间戳可复现；状态一律 `distribution-package-ready`、`submitted: false`、`listed: false`，**不代表已上架、已获审核或厂家背书**，提交前须对照各厂家最新文档复核。
+
+**v7.0.0 新增（按九行业实测报告 P0→P1→P2 全部落地）**：
+① 可信度修复（P0）：`entityKeyFields` 成为主键唯一真源（`entityKeyAliases` 字段→别名表，`entityKeyNames` 派生并包含全部字段，`catalog check` 强校验）；复合主键按字段顺序逐元组比对（同 `order_id` 不同 `sku_id` 不再误判重复，真重复仍 FAIL）；缺证据一律 WARN 并写明「不能确认」，空工作区 P0/W6/F0，`--strict` 时非零退出，D6 需真实权属文档与唯一路径才 PASS；总索引反向核对（索引→实物，幽灵路径即 D4 FAIL 并列示例，勾稽差异 CSV 列入忽略清单）；
+② 配置名副其实（P1）：profile 增 `files` 六类角色 glob（库存/清单/索引/资产/权属/校验/同步报表），发现顺序顶层优先→浅层遍历→`*_sync`/`*同步目录*` 目录，`*.csv` 缺失自动尝试同名 `.xlsx`；新增 `modules/xlsx_lite.py`（纯标准库读首个工作表缓存值）打通 `.xlsx` 清单与校验表；打分制行业识别（groups + industry + detect 命中计分，分差≤1 标 `ambiguous` 并把候选写入 D5 提示与 summary `detection`，`--industry` 仍可覆盖）；非音乐 D2 支持多层同键（仅取 `分类` 为 `A·` 的行，或全部非空主键行）并显式给出清单行 vs 实体数；任意表重复表头行即计数并判 D4 FAIL；9 行业补齐 `layerLabels`/`ledgers/ledgersEn`/`p0–p2` 中英/`detect`/`assetExamples`，状态由 `configured` 升 `tested`（三级阶梯 `configured → tested → verified`，tested ≠ verified，音乐仍 `verified`）；
+③ 行业深化（P2）：`--redact` 对全部主键（含账号昵称、差异表键/左右值、CSV 与 stdout）做哈希前缀掩码，`--sample` 为全部输出加样例横幅并写入 summary 与审计事件；魔数扩展 `ofd/xml/eml/csv/json`，0 字节文件必判差异；新增声明式勾稽规则 `modules/reconcile_rules.py`（`allways-reconcile-rules/1`：`amount` 直接金额或数量×单价+容差、`date_limit` 最大天数与仅排除周末的工作日；结果写入 `六相符_金额勾稽差异.csv`，`--rules FILE` 或自动发现 `reconcile_rules.json`/`*勾稽规则*.json`，规则文件/数据错误不崩溃、计入 `errorCount` 并判 D4 FAIL）；`profiles/_template.json` + `catalog.py new-industry <key>` 生成新行业骨架并通过校验；九行业实测固件固化进 `tests/test_industry_trials.py`。
+
+**v6.0.0 新增（可逆折叠 + 历史趋势 + 工作台 2.0 + 能力目录 2.0 + 九工具 MCP）**：
+① 可逆分层折叠 `modules/ctx_fold.py`：`fold` 将来源切块并抽取折叠成摘要块（保留原文于内容寻址库 `.allways_ctx/blobs/`），`refold` 嵌套折叠为更高级块，`unfold` 先做 SHA-256 校验再还原（被篡改返回退出码 3），`search` 同时检索摘要与可见文件，`status` 给出窗口占用、压力分级与逐块完整性；重复折叠自动跳过；
+② 上下文历史趋势：`ctx_inspect.py --track` 把每次 tokens、文件数、压力、分类占用与增量写入 `.allways_ctx/ctx_history.json`，`--trend` 以 Markdown/JSON 输出趋势（含最大分类变化）；`.allways_ctx` 不计入工作区扫描；
+③ 工作台 2.0：新增折叠面板（无账本时优雅降级）、Ctrl/⌘+K 命令面板（只切换标签或复制 CLI 命令，不执行）、1–7 标签快捷键、复制降级兜底；
+④ 能力目录 2.0：条目 9 条（新增 `ctx-fold`）；`facets` 分面统计、`recommend` 附匹配理由的本地推荐、`feed --edition cn|global` 输出 `allways-market-feed/2`（国内 7 条 / 海外 9 条）、`check` 校验强化；
+⑤ MCP 扩至九个工具：新增 `context_fold`（fold/refold/unfold/search/status），`inspect_context` 支持 `track`/`trend`；块 ID 与输出文件名均校验，路径不得越出工作区；
+⑥ 测试 35 → 39 项；新增 `references/上下文套件对标分析.md`（海外版 `references/context-suite-benchmark.md`），逐项拆解 billion-context、dsh-context、Better Sidebar、DSH Market 的功能与数据，并写明只吸收能力类别与数据设计、不打包代码、不声称关联。
+
+**v5.0.0 新增（上下文套件深化 + 八工具 MCP + 工作台与能力目录增强）**：
+① 上下文账本：`--focus` 聚焦词只做排序加权（不改写原文）；`--merge` 承接上次账本（最多占预算 35%，承接项带 `carried: true`，明细见 `merged`，与既有要点重复计数 `priorDuplicates`）；去重跨全部来源；合并时压缩比把上次账本 tokens 计入输入；
+② 上下文透视：`--preset 32k/128k/200k/1m`；`total.pressure` 四档（ok ≤60% / elevated ≤85% / high ≤100% / over >100%）；按 16 位 SHA-256 分组报告重复文本与可回收 tokens；`--format json` 无 `--out` 时直接输出到 stdout；
+③ 侧栏工作台：`prefers-color-scheme` 深色模式、快捷键（1–6 切标签、`/` 搜索、Esc 清空）、从 `_ctx_snapshot.json` 读取的上下文占用面板；无快照时优雅降级；
+④ 能力目录：条目增至 8 条（新增 `module-tools` 模块 MCP 工具），`list --surface cli|mcp` 筛选，`export --format md` 输出 Markdown 上架摘录，`check` 增补标签/双语/`parityOf`/`surface` 校验；
+⑤ MCP 服务扩至八个工具：新增 `context_ledger`、`inspect_context`、`render_workbench`、`capability_catalog`；输入路径必须落在工作区内，非法参数返回 `isError` 简短信息、不泄露堆栈。
+
+**v4.3–4.4 既有升级（配置驱动内核 + 稳定检查 ID + 单一版本真源）**：
+① 行业配置真正驱动内核——`detect` 通配符参与自动识别（例如工作区含 `*订单*.csv` 自动落到 `ecommerce`），
+`entityKeyNames` 主键别名对通用 `entities` 索引逐条互证，`layerLabels` 按行业重定义口径层名称，
+`ledgers` / `p0–p2` 驱动看板的账本名与平台接口建议；`_six_check_summary.json` 新增 `profile` 块；
+② 六项检查各自带稳定 ID（`D1.connection`…`D6.ownership`），基线漂移按 ID 比对，切换 `--locale`
+不再误报漂移（旧版文本键基线自动兼容）；新增 `--fail-on-drift`，出现新增 FAIL/WARN 即非零退出；
+③ 版本号单一真源：所有脚本、看板、MCP 服务与能力目录从 `.codebuddy-plugin/plugin.json` 读取版本；
+④ MCP `initialize` 只回显受支持协议版本（2025-06-18 / 2025-03-26 / 2024-11-05），未知版本回退默认；
+⑤ `--format md|csv|json` 输出矩阵写进契约并测试（判定与退出码一致）；`ctx_ledger` 跨来源重复行只保留首次出现（计入 `dropped.duplicates`）；
+⑥ 英文看板的平台接口建议改由配置 `p0En–p2En` 提供，不再硬编码；
+⑦ 健壮性：`--deep` 同轮同文件 SHA-256 只算一次、字节数非数字不再中断、索引体积单次安全求和、
+清掉误入的 `.DS_Store`；英文看板不再混入中文账本名；上架文案更正为「15 种文件类型 / 10 个文件头家族」。
+
+**v4.0–4.2 既有能力**：① 基线漂移对比（`--save-baseline` 存快照，`--compare-baseline` 报
+新增 FAIL / 新增 WARN / 已消除）；② 可选零授权只读 MCP stdio 服务（`mcp/server.py`，
+四个带注解的工具，海外版通过 `mcp.json` 启用）；③ 行业状态机器可读（`verified` /
+`configured` / `framework`）；④ 双版本可复现构建（国内版 + 海外版，包内附
+`CHECKSUMS.sha256` 与 `RELEASE.json`）；⑤ `marketplace/BENCHMARK.md` 实测数据；⑥ 能力模块套件
+`modules/`：上下文分层压缩账本（预算内、保留 `[来源:行号]` 出处）、上下文构成透视
+（分类 token、快照演进、审计主体）、离线侧栏工作台（单文件 HTML：文件预览 / 核对 /
+审计 / 只读 Git 面板 / 第三方 Tab 注册）、能力目录与上架清单导出（`catalog.py`）。
+五个模块均为 Python 标准库独立实现，仅按能力类别对标 DSH 生态对应插件，不含第三方代码、
+不声称关联；压缩为抽取式（非语义摘要），工作台不执行任何终端命令。
+
+**双版本对照**
+
+| 项目 | 国内版（CN） | 海外版（Global） |
 |---|---|---|
 | 语言 | 中文优先 | 英文优先 |
-| 形态 | 技能 + 本地脚本 | 技能 + 本地脚本 + 零授权只读 MCP stdio 服务 |
-| `mcp.json` / `connectors[]` | 不启用（零本地进程连接器） | 启用（1 个只读 MCP 服务） |
-| 上架元数据 | `marketplace/listing.json`（CN） | `marketplace/listing.json`（EN） |
-| 合规文档 | `references/境内合规与上架说明.md` | `TERMS.md` + `PRIVACY.md` + `SECURITY.md` |
-| 内核 | 同一套 v8.0.0 内核 | 同一套 v8.0.0 内核 |
+| 形态 | 技能 + 本地脚本，零本地进程连接器 | 技能 + 本地脚本 + 零授权只读 MCP 服务 |
+| 上架元数据 | `listing.json`（CN） | `listing.json`（EN） |
+| 合规文档 | `references/境内合规与上架说明.md` | `TERMS.md` + `SECURITY.md` + `PRIVACY.md` |
+| 内核 | v8.0.0 | v8.0.0 |
 
-## 十、诚实边界
+**已注册**：本地 `workbuddy-plugins-local` 市场 v8.0.0；国内公开市场与海外公开市场
+均需发布主体完成开发者身份验证、提供真实 HTTPS 链接并通过门户提审，**不声称已公开上架**。
 
-- **可做到**：本地一键秒级复核已落盘数据、增量发现新增/缺失/字节变化、基线漂移对比、可重复生成的看板与凭证。
-- **做不到（平台未开放接口时）**：平台事件驱动的新增对象自动秒级落盘；需平台开放只读事件流、全量业务对象与资产清单、逐笔权益账本接口后才能端到端达成。
-- **数据边界**：全本地运行；不联网、不采集遥测、不读取聊天记录或模型记忆；只在用户指定的工作区内写声明的输出文件。
-- **行业边界**：仅音乐类别经真实数据验证（`verified`），其余九个行业为固件测试 `tested`（不等于生产已验证），看板与 JSON 中均如实标注。
-- **安全体检边界**：`netsec_guard.py` 是本地静态与文本扫描清单，不是渗透测试、不是法律意见、不构成等保测评或合规认证；命中只留掩码占位，不保存原始敏感值。
-- **厂商发行边界**：16 家厂商包为 `distribution-package-ready`（`submitted: false`、`listed: false`），不代表已提交、已上架、已获审核或厂家背书。
-
-## 十一、迭代规则
-
-修改后必须提升 `version`、重新校验、重新注册；`name`（`six-way-reconcile`）与目录名不可修改。
-
-
-## 官方市场支持与法律信息
-
-| 项目 | 地址 |
-| --- | --- |
-| 官网 / Homepage | https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK |
-| 支持 / Support | https://allways-reconcile.app.workbuddy.host/support.html?sharecode=GQEK53MZSK |
-| 隐私政策 / Privacy Policy | https://allways-reconcile.app.workbuddy.host/privacy.html?sharecode=GQEK53MZSK |
-| 服务条款 / Terms of Service | https://allways-reconcile.app.workbuddy.host/terms.html?sharecode=GQEK53MZSK |
+**迭代**：修改后必须提升 `version` 并重新校验、注册；`name` 与目录名不可修改。

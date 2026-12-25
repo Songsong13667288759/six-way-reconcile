@@ -1,0 +1,3 @@
+﻿account,opening,cleared_net,closing,declared,difference,status
+alice,1000.00,349.50,1349.50,1349.50,0.00,matched
+bob,0.00,270.00,270.00,270.00,0.00,matched

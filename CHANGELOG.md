@@ -4,6 +4,22 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.3.0 — 2026-12-25 (T0清 / T0结 / T0六本数据洞察账本：银行「日清月结六相符」升级为 T0)
+
+底层逻辑理论：银行等金融机构账本基础理论「**日清月结六相符**」，提质升级为 **T0清、T0结、T0六本数据洞察账本、以及其他数据六本账本相符**。
+
+- **新增** `modules/t0_ledger.py`（纯标准库、离线、只读输入）：
+  - **T0清**：按 `event_id` 幂等清分——完全相同的重放只入账一次并计入 `duplicates`（重复扣费拦截），同一 `event_id` 内容不一致整组拒绝；冲正（`reversal_of`）校验同账户、反方向、等金额、仅可冲正一次，`orphan_reversal` / `double_reversal` / `reversal_mismatch` 全部入差异账；确定性清分批次 `T0C-YYYYMMDD-xxxxxxxx`。
+  - **T0结**：按账户（或当全部有效结算行带 `batch` 时按清分批次）勾稽 `清分净额 ↔ 结算到账`，输出 `unsettled` / `settlement_excess` 差异；结算日期晚于清分日记 `t0_late_settlement`（跨日结，非 T0）；逐笔哈希链凭证 `T0V-YYYYMMDD-0001-xxxxxxxx` 写入 `T0清结_凭证.jsonl` 并校验链完整与凭证合计＝结算合计。
+  - **T0 六本数据洞察账本**：事件账（账账·总账）· 清分账（账账·明细）· 结算账（账款）· 头寸账（账实）· 凭证账（账据）· 差异账（账表），每本给出 PASS/WARN/FAIL 与相符口径；金额全程 `Decimal` 保留两位小数。
+  - **其他数据六本账本相符（内外账）**：`t0_ledgers.json`（`allways-t0-ledgers/1`：主键 + 金额或数量×单价 + 容差）声明任意多组其他账本对（如订单↔收款），复用 `reconcile_rules` 评估，差异并入差异账与 `T0清结_其他账本差异.csv`。
+  - **证据门控**：缺结算数据 / 缺余额声明 / 未声明其他账本 → WARN（`settlement_unverified` / `position_unverified` / `other_ledgers_unconfigured`），绝不伪造 PASS；`t0_explanations.*` 按差异键给出原因后降级为已解释差异；`--redact` 掩码账户/业务单号/结算单号；`--sample` 标记样例；`--init-sample` 写入确定性样例数据；`--strict` WARN 即非零退出；`--no-audit` 不追加审计事件。
+  - **产物**：`T0清结_六本账.json` / `.md`、六本账 CSV（`T0清结_事件账/清分账/结算账/头寸账/凭证账/差异账.csv`）、`T0清结_结算明细.csv`、`T0清结_凭证.jsonl`、`T0清结_其他账本差异.csv`，并向 `六相符_审计日志.jsonl` 追加一条链式审计事件。
+- **MCP**：新增第 11 个工具 `t0_ledger`（复用既有 `reconcile` 连接器，无需新授权）；参数限工作区相对路径，返回 verdict / 六账本状态 / 汇总。
+- **洞察看板**：`render_insight.py` 读取 `T0清结_六本账.json`，渲染 T0 区块（T0清 → 清分批次 → T0结 → 未结 流程、六本账卡片含银行相符口径、其他数据账本与清结摘要面板）、导航项与 T0 相关行动建议；中英双语、深浅主题。
+- **能力目录与元数据**：新增 `t0-ledger` 能力（13 条能力），插件描述 / 关键词 / 连接器说明写入 T0 理论升级；`catalog check` 13 capabilities / 0 problems。
+- **验证**：样例 PASS 6/0/0 且其他账本 PASS；边界夹具（重复冲突、无效金额/零金额/无效方向、孤立冲正与重复冲正、跨日结算、超结、余额不符）产生 12 条差异并 FAIL；解释表使全部 fail 差异降级为 WARN；批次模式、中文表头列名、`--redact`、`--locale en`、缺文件 WARN 路径、MCP `t0_ledger` 调用均验证；headless Chromium 中英 / 深浅主题 / 420px 宽度 0 console error、无横向溢出。
+
 ## 8.2.0 — 2026-12-25 (T0数据洞察 v2「Aurora Glass」美工与可视化全面升级)
 
 - **Redesigned** `skills/six-way-reconcile-dashboard/scripts/render_insight.py`: the panoramic insight board is rebuilt as an aurora command-center dashboard — layered radial light, masked grid, glass cards, tabular numerals, gradient display type, sticky top bar with section nav.

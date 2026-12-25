@@ -1,0 +1,3 @@
+﻿scope,account,batch,cleared_net,settled_total,difference,status
+account,alice,,349.50,349.50,0.00,matched
+account,bob,,270.00,270.00,0.00,matched

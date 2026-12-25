@@ -1,6 +1,6 @@
 {
   "name": "allways-reconcile-board",
-  "version": "8.2.0",
+  "version": "8.3.0",
   "description": "AllWays Reconcile Board (T0 Data Insight) — local six-way reconciliation, audit chain, context suite and offline network/data-security audit. Ships 1 skill and a zero-auth, zero-network MCP stdio server with 10 tools.",
   "author": {
     "name": "Songsong13667288759",

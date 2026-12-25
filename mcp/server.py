@@ -17,6 +17,7 @@ Tools (all local, all bounded to the workspace the caller passes):
   - render_workbench      : build the offline single-file sidebar workbench
   - capability_catalog    : list / search / inspect / check / export bundled capabilities
   - security_audit        : offline network-security baseline + masked workspace PII/secret scan
+  - t0_ledger             : T0 clearing + T0 settlement + six data-insight ledgers + other-ledger tie-out
 
 The server spawns only the bundled scripts in this plugin with a fixed argv
 list (no shell). Logs go to stderr; stdout carries JSON-RPC frames only.
@@ -302,11 +303,52 @@ TOOLS = [
         "annotations": dict(WRITE_ANNOTATIONS, title="Network-security & data-leak posture audit"),
     },
     {
+        "name": "t0_ledger",
+        "title": "T0 clearing, settlement & six data-insight ledgers",
+        "description": (
+            "Upgrade the bank doctrine 'daily clearing, monthly settlement, six-way tie-out' to T0: "
+            "T0 Clear (idempotent event clearing keyed by event_id, duplicate blocking, same-day "
+            "reversals, deterministic T0C batch id), T0 Settle (same-day settlement tie-out per account "
+            "or clearing batch, hash-chained T0V vouchers, late-settlement flags) and the six T0 "
+            "data-insight ledgers (event, clearing, settlement, position, voucher, variance) plus "
+            "other data ledger pairs (orders vs receipts, stock vs shipments ...) declared in "
+            "t0_ledgers.json. Reads CSV/XLSX/JSONL inputs in the workspace, writes only declared "
+            "T0清结_* outputs and appends one chained audit event; no network, no money movement. "
+            "Missing settlement/balance/other-ledger evidence yields WARN, never a fabricated PASS. "
+            "init_sample=true writes a deterministic sample dataset first (pass sample=true to mark it)."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "workspace": {"type": "string", "description": "Absolute path of the workspace directory."},
+                "events": {"type": "string", "description": "Workspace-relative events file (default: auto-discover t0_events.*)."},
+                "settlements": {"type": "string", "description": "Workspace-relative settlement file (default: auto-discover t0_settlements.*)."},
+                "balances": {"type": "string", "description": "Workspace-relative balance file (default: auto-discover t0_balance*.*)."},
+                "ledgers": {"type": "string", "description": "Workspace-relative other-ledger config JSON (default: auto-discover t0_ledgers.json)."},
+                "explanations": {"type": "string", "description": "Workspace-relative explanations CSV/JSON mapping variance key to reason."},
+                "locale": {"type": "string", "enum": ["en", "zh"], "default": "en"},
+                "redact": {"type": "boolean", "default": False,
+                           "description": "Mask accounts, business ids and settlement ids (hash tokens)."},
+                "sample": {"type": "boolean", "default": False,
+                           "description": "Mark outputs as sample data (workflow validation, not a certificate)."},
+                "strict": {"type": "boolean", "default": False,
+                           "description": "Treat WARN as a non-zero exit (CI gate)."},
+                "init_sample": {"type": "boolean", "default": False,
+                                "description": "Write deterministic T0 sample inputs that are missing, then reconcile."},
+                "no_audit": {"type": "boolean", "default": False,
+                             "description": "Do not append an event to the chained audit log."}
+            },
+            "required": ["workspace"],
+            "additionalProperties": False
+        },
+        "annotations": dict(WRITE_ANNOTATIONS, title="T0 clearing, settlement & six data-insight ledgers"),
+    },
+    {
         "name": "capability_catalog",
         "title": "Browse bundled capability catalog",
         "description": (
             "Read-only browse, search, inspect, integrity-check and export the bundled "
-            "capability catalog (12 entries; Domestic export omits MCP entries). Listing "
+            "capability catalog (13 entries; Domestic export omits MCP entries). Listing "
             "bundled local capabilities only: downloads nothing, contacts no registry."
         ),
         "inputSchema": {
@@ -334,6 +376,7 @@ FOLD_SCRIPT = os.path.join(ROOT, "modules", "ctx_fold.py")
 INSPECT_SCRIPT = os.path.join(ROOT, "modules", "ctx_inspect.py")
 WORKBENCH_SCRIPT = os.path.join(ROOT, "modules", "workbench.py")
 NETSEC_SCRIPT = os.path.join(ROOT, "modules", "netsec_guard.py")
+T0_SCRIPT = os.path.join(ROOT, "modules", "t0_ledger.py")
 
 
 def _log(*parts):
@@ -810,6 +853,49 @@ def tool_security_audit(args):
             "structuredContent": structured, "isError": rc == 2}
 
 
+
+def tool_t0_ledger(args):
+    ws = _workspace(args)
+    locale = args.get("locale", "en")
+    if locale not in ("en", "zh"):
+        raise ValueError("'locale' must be 'en' or 'zh'")
+    cmd = [sys.executable, T0_SCRIPT, ws, "--json", "--locale", locale]
+    for key in ("events", "settlements", "balances", "ledgers", "explanations"):
+        if args.get(key) is not None:
+            rel = args.get(key)
+            if not isinstance(rel, str) or not rel.strip() or os.path.isabs(rel):
+                raise ValueError(f"'{key}' must be a workspace-relative file path")
+            full = _inside(ws, rel.strip(), must_exist=False)
+            cmd += ["--" + key, os.path.relpath(full, ws).replace(os.sep, "/")]
+    for arg, flag in (("redact", "--redact"), ("sample", "--sample"), ("strict", "--strict"),
+                      ("no_audit", "--no-audit"), ("init_sample", "--init-sample")):
+        if args.get(arg):
+            cmd.append(flag)
+    rc, text = _run(cmd)
+    data = {}
+    if text.lstrip().startswith("{"):
+        try:
+            data = json.loads(text[text.index("{"):])
+        except ValueError:
+            data = {}
+    structured = {"exit_code": rc}
+    if data:
+        for k in ("verdict", "pass", "warn", "fail", "summary", "date", "ledgers", "t0",
+                  "variances", "plugin_version", "sample", "redacted"):
+            if k in data:
+                structured[k] = data[k]
+        data.pop("variances", None)
+    else:
+        structured["error"] = text[:400]
+    body = (data.get("summary") if data else None) or text or ("exit_code=" + str(rc))
+    if data:
+        for l in data.get("ledgers", []):
+            body += "\n%s %s" % (l.get("status"), l.get("name"))
+        body += "\n\nexit_code=" + str(rc)
+    return {"content": [{"type": "text", "text": body}],
+            "structuredContent": structured, "isError": rc == 2}
+
+
 HANDLERS = {
     "six_way_reconcile": tool_six_way_reconcile,
     "render_dashboard": tool_render_dashboard,
@@ -821,6 +907,7 @@ HANDLERS = {
     "render_workbench": tool_render_workbench,
     "capability_catalog": tool_capability_catalog,
     "security_audit": tool_security_audit,
+    "t0_ledger": tool_t0_ledger,
 }
 
 
@@ -848,7 +935,7 @@ def handle(message):
             "serverInfo": {"name": SERVER_NAME, "title": "AllWays Reconcile Board",
                            "version": SERVER_VERSION},
             "instructions": (
-                "Local reconciliation, context-suite and security-audit server: ten tools. Start with "
+                "Local reconciliation, T0 clearing/settlement, context-suite and security-audit server: eleven tools. Start with "
                 "six_way_reconcile on an absolute workspace path, then render_dashboard. "
                 "Context tools: context_ledger (layered compression), context_fold "
                 "(reversible fold/refold/unfold/search/status), inspect_context "
@@ -856,7 +943,10 @@ def handle(message):
                 "with fold panel and command palette), capability_catalog (bundled "
                 "capability list/search/facets/recommend/info/check/export/feed), security_audit "
                 "(offline source baseline + masked workspace PII/secret scan, risk level and "
-                "compliance-oriented recommendations; not a penetration test or certificate). "
+                "compliance-oriented recommendations; not a penetration test or certificate), "
+                "and t0_ledger (T0 Clear + T0 Settle + six data-insight ledgers + other-ledger "
+                "tie-out; idempotent by event_id, hash-chained vouchers, local record reconciliation "
+                "only — it never moves money and never fabricates platform events). "
                 "Never claim platform-side auto-sync: event-driven persistence requires "
                 "platform APIs that this server does not have. Industry profiles on the "
                 "ladder configured -> tested -> verified: 'tested' means fixture-tested "

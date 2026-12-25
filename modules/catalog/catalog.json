@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "pluginIdentifier": "six-way-reconcile",
-  "pluginVersion": "8.2.0",
+  "pluginVersion": "8.3.0",
   "updated": "2026-12-25",
   "note": "Local capability catalog. 'parityOf' names the DSH ecosystem plugin whose capability CLASS is independently re-implemented here in Python standard library; no third-party code is bundled and no affiliation is claimed.",
   "entries": [
@@ -57,8 +57,8 @@
         "连接器"
       ],
       "entry": "mcp/server.py",
-      "summary": "Zero-auth, zero-network MCP stdio server exposing core reconciliation tools (ten tools in total with the context suite and security audit); wired via mcp.json (Global edition and official-market bundle).",
-      "summaryZh": "零授权、零网络的 MCP stdio 服务，提供核心对账类工具；海外版通过 mcp.json 启用。",
+      "summary": "Zero-auth, zero-network MCP stdio server exposing core reconciliation tools (eleven tools in total with the context suite, security audit and T0 clearing/settlement ledger engine); wired via mcp.json (Global edition and official-market bundle).",
+      "summaryZh": "零授权、零网络的 MCP stdio 服务，提供核心对账类工具（合计十一工具，含 T0清结六账本）；海外版通过 mcp.json 启用。",
       "parityOf": null
     },
     {
@@ -183,8 +183,8 @@
         "连接器"
       ],
       "entry": "mcp/server.py",
-      "summary": "MCP tools for the layered context ledger, reversible context fold, context inspector, offline workbench and capability catalog (nine tools in total together with the core set).",
-      "summaryZh": "分层上下文账本、可逆上下文折叠、上下文透视、离线侧栏工作台与能力目录的 MCP 工具（与核心工具合计九个）。",
+      "summary": "MCP tools for the layered context ledger, reversible context fold, context inspector, offline workbench and capability catalog (ten tools in total together with the core set). Plus, in the same suite, the T0 clearing/settlement engine is catalogued separately as t0-ledger.",
+      "summaryZh": "分层上下文账本、可逆上下文折叠、上下文透视、离线侧栏工作台与能力目录的 MCP 工具（与核心工具合计十个）。",
       "parityOf": null
     },
     {
@@ -250,6 +250,36 @@
       ],
       "summary": "Offline network-security baseline (AST scan: no network imports, no dynamic execution, allowlisted subprocess) plus a masked workspace scan for keys, tokens, passwords, ID numbers, bank cards, phones and e-mails, with risk level and compliance-oriented recommendations.",
       "summaryZh": "离线网络安全基线（AST 扫描：无网络导入、无动态执行、子进程白名单）叠加工作区掩码扫描（私钥/令牌/口令/身份证号/银行卡/手机号/邮箱），给出风险等级与合规对照建议。"
+    },
+    {
+      "id": "t0-ledger",
+      "name": "T0 Clearing, Settlement & Six Data-Insight Ledgers",
+      "nameZh": "T0清结与六本数据洞察账本",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "entry": "modules/t0_ledger.py",
+      "tags": [
+        "t0",
+        "t0-clear",
+        "t0-settle",
+        "clearing",
+        "settlement",
+        "ledger",
+        "voucher",
+        "idempotent",
+        "T0清",
+        "T0结",
+        "六本账",
+        "清分",
+        "结算",
+        "账本",
+        "凭证",
+        "日清月结",
+        "六相符"
+      ],
+      "summary": "Upgrades the bank doctrine of daily clearing, monthly settlement and six-way tie-out to T0: idempotent event clearing keyed by event_id with duplicate blocking and same-day reversals, same-day settlement tie-out with chained vouchers, six data-insight ledgers (event, clearing, settlement, position, voucher, variance) and arbitrary other ledger pairs reconciled via declarative key/amount rules.",
+      "summaryZh": "将银行「日清月结六相符」升级为 T0：按事件号幂等清分（重复扣费拦截、当日冲正、确定性清分批次），当日结算勾稽与哈希凭证链，形成事件账、清分账、结算账、头寸账、凭证账、差异账六本数据洞察账本，并按声明式主键/金额规则核对其他数据账本相符。"
     }
   ]
 }

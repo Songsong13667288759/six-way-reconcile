@@ -1,0 +1,25 @@
+{
+  "schema": "allways-t0-ledgers/1",
+  "pairs": [
+    {
+      "id": "orders_receipts",
+      "name": "订单 ↔ 收款",
+      "nameEn": "Orders vs receipts",
+      "left": {
+        "file": "t0_orders.csv",
+        "key": [
+          "order_id"
+        ],
+        "amount": "amount"
+      },
+      "right": {
+        "file": "t0_receipts.csv",
+        "key": [
+          "order_id"
+        ],
+        "amount": "amount"
+      },
+      "tol": 0.01
+    }
+  ]
+}

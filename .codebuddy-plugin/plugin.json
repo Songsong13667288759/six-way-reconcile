@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "six-way-reconcile",
-  "version": "8.2.0",
-  "description": "跨行业六相符对账引擎 v8：账号连接、实体索引、资产实物、清单报表、口径分层、内容权属六维互证；复合主键、证据门控（缺证据只 WARN 不伪装 PASS）、索引反向幽灵核对、XLSX 原生读取、声明式勾稽规则（金额/数量×单价/日期时限）、多层同键与重复表头检测、--redact 脱敏与 --sample 样例标识、打分制行业识别与歧义提示，9 行业配置深化至 tested；v8 新增离线网络与数据安全体检（源码零网络/零动态执行/子进程白名单基线，工作区私钥·令牌·口令·身份证·银行卡·手机号·邮箱掩码扫描，风险分级与网络安全法/数据安全法/个人信息保护法对照建议，--security-report 与 MCP security_audit）；附 16 家全球大模型厂家应用市场发行级适配包（Claude 插件 / Gemini CLI 扩展 / OpenAI 兼容工具 / Bedrock toolConfig / 通用 MCP，国内版与海外版）；保留基线漂移对比、只读 MCP 服务与上下文套件（分层压缩/可逆折叠/构成透视与趋势/离线侧栏工作台/能力目录与市场 feed）",
+  "version": "8.3.0",
+  "description": "跨行业六相符对账引擎 v8：账号连接、实体索引、资产实物、清单报表、口径分层、内容权属六维互证；复合主键、证据门控（缺证据只 WARN 不伪装 PASS）、索引反向幽灵核对、XLSX 原生读取、声明式勾稽规则（金额/数量×单价/日期时限）、多层同键与重复表头检测、--redact 脱敏与 --sample 样例标识、打分制行业识别与歧义提示，9 行业配置深化至 tested；v8 新增离线网络与数据安全体检（源码零网络/零动态执行/子进程白名单基线，工作区私钥·令牌·口令·身份证·银行卡·手机号·邮箱掩码扫描，风险分级与网络安全法/数据安全法/个人信息保护法对照建议，--security-report 与 MCP security_audit）；附 16 家全球大模型厂家应用市场发行级适配包（Claude 插件 / Gemini CLI 扩展 / OpenAI 兼容工具 / Bedrock toolConfig / 通用 MCP，国内版与海外版）；保留基线漂移对比、只读 MCP 服务与上下文套件（分层压缩/可逆折叠/构成透视与趋势/离线侧栏工作台/能力目录与市场 feed）；v8.3 底层逻辑源自银行等金融机构账本基础理论「日清月结六相符」，提质升级为 T0清（按事件号幂等清分、重复扣费拦截、当日冲正、确定性清分批次 T0C）、T0结（当日结算勾稽、跨日结算标记、哈希链凭证 T0V）、T0 六本数据洞察账本（事件账/清分账/结算账/头寸账/凭证账/差异账）以及其他数据六本账本相符（订单↔收款等任意账本对按主键+金额/数量勾稽），本地离线、不移动资金",
   "license": "MIT",
   "author": {
     "name": "A你很陋室铭·私迎"
@@ -69,7 +69,19 @@
     "数据洞察",
     "data-insight",
     "context-insight",
-    "panoramic-insight"
+    "panoramic-insight",
+    "T0清",
+    "T0结",
+    "T0六本数据洞察账本",
+    "其他数据账本相符",
+    "日清月结",
+    "六相符升级",
+    "T0 clearing",
+    "T0 settlement",
+    "six data-insight ledgers",
+    "voucher-chain",
+    "idempotent-clearing",
+    "other-ledger-tieout"
   ],
   "extensions": {
     "ai.workbuddy": {
@@ -80,8 +92,8 @@
           "en": "T0 Data Insight"
         },
         "description": {
-          "zh": "跨行业六相符对账 + 上下文账本 + 离线网络安全体检的一体化数据洞察工作台：六维互证、证据门控、审计链校验、可逆上下文折叠、安全风险体检与全景洞察看板；全本地运行，零网络、零凭据、零遥测。",
-          "en": "Unified data-insight workbench for cross-industry six-way reconciliation, the context ledger and an offline network-security audit: six-dimension cross-verification, evidence gating, audit-chain verification, reversible context folding, security risk checks and a panoramic insight dashboard. Fully local: zero network, zero credentials, zero telemetry."
+          "zh": "跨行业六相符对账 + T0清/T0结（幂等清分、当日结算、凭证链）+ T0六本数据洞察账本 + 其他数据账本相符 + 上下文账本 + 离线网络安全体检的一体化数据洞察工作台，全景洞察看板；全本地运行，零网络、零凭据、零遥测。",
+          "en": "Unified data-insight workbench: cross-industry six-way reconciliation, T0 Clear / T0 Settle (idempotent clearing, same-day settlement, hash-chained vouchers), six T0 data-insight ledgers, other-ledger tie-out, the context ledger, an offline network-security audit and a panoramic insight dashboard. Fully local: zero network, zero credentials, zero telemetry."
         }
       },
       "connectors": [
@@ -93,8 +105,8 @@
             "en": "T0 Data Insight (local, read-only)"
           },
           "description": {
-            "zh": "本地 MCP stdio 服务（十工具）：六相符核对、看板渲染、审计链校验、行业配置列表、上下文账本、可逆上下文折叠、上下文透视与趋势、离线侧栏工作台、能力目录、网络安全与数据泄露体检；无网络、无凭据、无遥测。",
-            "en": "Local MCP stdio server (ten tools): six-way check, dashboard render, audit-chain verification, industry profiles, context ledger, reversible context fold, context inspector with trend, offline workbench, capability catalog and security audit. No network, no credentials, no telemetry."
+            "zh": "本地 MCP stdio 服务（十一工具）：六相符核对、看板渲染、审计链校验、行业配置列表、上下文账本、可逆上下文折叠、上下文透视与趋势、离线侧栏工作台、能力目录、网络安全与数据泄露体检、T0清结与六本数据洞察账本（T0清 / T0结 / 六账本互证 / 其他数据账本相符）；无网络、无凭据、无遥测。",
+            "en": "Local MCP stdio server (eleven tools): six-way check, dashboard render, audit-chain verification, industry profiles, context ledger, reversible context fold, context inspector with trend, offline workbench, capability catalog, security audit and T0 Clear / T0 Settle with six data-insight ledgers and other-ledger tie-out. No network, no credentials, no telemetry."
           },
           "provider": "six-way-reconcile"
         }

@@ -152,6 +152,7 @@ if any event is missing, out of sequence, or tampered with.
 | `render_workbench` | `modules/workbench.py` | false (one HTML file) | false | true | false |
 | `capability_catalog` | `modules/catalog.py` | true | false | true | false |
 | `security_audit` | `modules/netsec_guard.py` | false (optional `六相符_网络安全体检.md` with `report=true`) | false | true | false |
+| `t0_ledger` | `modules/t0_ledger.py` | false (declared `T0清结_*` outputs + one audit event) | false | true | false |
 
 `six_way_reconcile` accepts `redact`, `sample` and `rules` (workspace-relative
 path) in addition to the CLI flags; `list_industry_profiles` returns each
@@ -159,7 +160,12 @@ profile's `entityKeyFields`, `entityKeyNames`, `status` and `statusLadder`
 with the rule that `tested` means fixture-tested only and never equals
 `verified`.
 
-Ten tools in total (four core + five context-suite tools + `security_audit`).
+Eleven tools in total (four core + five context-suite tools + `security_audit` + `t0_ledger`).
+`t0_ledger` accepts `workspace`, optional workspace-relative `events` / `settlements` /
+`balances` / `ledgers` / `explanations`, `locale` (`en`/`zh`), and booleans
+`redact`, `sample`, `strict`, `init_sample`, `no_audit`; it returns `verdict`,
+`pass` / `warn` / `fail`, `ledgers[6]`, `t0` (clear / settle / position / other)
+and the variance list; exit code `2` maps to `isError`.
 `security_audit` accepts `workspace`, optional `locale`, `report` (bool) and
 `max_files` (50–1000, default 200); it returns masked findings only and the
 risk level, never raw sensitive values. `context_fold`
@@ -194,6 +200,7 @@ JSON-RPC 2.0, protocol revision `2025-06-18`; `initialize`, `notifications/initi
 | `workbench.py <workspace> --out FILE` | true | one HTML file inside the workspace | true | false |
 | `catalog.py list\|search\|facets\|recommend\|info\|check\|export\|feed` (+ `--surface`, `--format md`, `--edition`) | true | only the named `--out` file if given | true | false |
 | `netsec_guard.py [workspace] [--json] [--report FILE] [--strict]` | true | optional workspace-relative Markdown report (validated, no escaping path) | true | false |
+| `t0_ledger.py <workspace>` (+ `--events` / `--settlements` / `--balances` / `--ledgers` / `--explanations`, `--locale`, `--redact`, `--sample`, `--strict`, `--no-audit`, `--json`, `--init-sample`, `--only-init`) | true | `T0清结_六本账.json` / `.md`, six `T0清结_*账.csv`, `T0清结_结算明细.csv`, `T0清结_凭证.jsonl`, `T0清结_其他账本差异.csv`, optional sample inputs, one chained audit event (unless `--no-audit`) | true | false |
 
 `netsec_guard.py` is offline: AST-parses bundled scripts (`modules/`, `mcp/`,
 `skills/`) for network imports / dynamic execution / subprocess allowlist
@@ -203,6 +210,27 @@ cards, phones, e-mails and sensitive filenames; hits are masked as
 `••••[length]` (raw values are never printed, written or stored). Exit 1 on
 high risk, 1 on medium with `--strict`, 2 on bad arguments. It is a hygiene
 checklist, not a penetration test, legal advice or a compliance certificate.
+
+`t0_ledger.py` implements the bank accounting doctrine 「日清月结六相符」 upgraded to
+T0: **T0清** (idempotent clearing keyed by `event_id`; identical replays are
+applied once and counted as `duplicates`; conflicting payloads reject the whole
+group; reversals must share account, opposite direction, equal amount and single
+use; deterministic batch `T0C-YYYYMMDD-xxxxxxxx`), **T0结** (settlement tie-out per
+account, or per clearing batch when every valid line carries `batch`; `unsettled`
+/ `settlement_excess` variances; cross-day `t0_late_settlement` WARN; hash-chained
+vouchers `T0V-...` whose chain and total are re-verified), the **six T0
+data-insight ledgers** (事件账 / 清分账 / 结算账 / 头寸账 / 凭证账 / 差异账, mapped
+to 账账 / 账款 / 账实 / 账据 / 账表) and **other data ledgers** declared in
+`t0_ledgers.json` (`allways-t0-ledgers/1`: `key` + `amount` or `qty`×`unit` +
+`tol`) evaluated by `reconcile_rules`. All inputs are CSV / XLSX (events also
+JSONL), auto-discovered in the workspace unless passed explicitly; outputs are
+confined to the workspace; amounts use `Decimal` to the cent; raw inputs are never
+modified. Missing settlement / balance / other-ledger evidence yields WARN, never
+a fabricated PASS; `t0_explanations.*` maps a variance key to a reason and
+downgrades blocking fails to explained notes. It is record reconciliation only:
+no money moves, no platform API is called, no event stream is invented; the
+voucher chain is tamper-evident, not a legal invoice. Exit codes: `0` ok, `1` FAIL
+(or WARN under `--strict`), `2` bad workspace or path.
 
 None of them spawns a shell; `workbench.py` runs `git -C <workspace>` with a
 fixed read-only argv list (`rev-parse`, `branch`, `log`, `status`) and degrades

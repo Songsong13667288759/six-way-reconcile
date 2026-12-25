@@ -13,19 +13,22 @@ python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickst
 Expected console line:
 
 ```text
-SIX-CHECK v8.2.0 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
+SIX-CHECK v8.3.0 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
 ```
 
-Then render the two boards:
+Then run the T0 clear / settle ledger demo (synthetic events, settlements, balances and an orders ↔ receipts ledger pair) and render the two boards:
 
 ```bash
+python3 modules/t0_ledger.py examples/quickstart-finance --sample
 python3 skills/six-way-reconcile-dashboard/scripts/render_dashboard.py examples/quickstart-finance --locale en --output six_way_dashboard_en.html
 python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py  examples/quickstart-finance --locale en --out insight_board_en.html
 ```
 
+Expected T0 verdict: `PASS` — six T0 data-insight ledgers all PASS (event / clearing / settlement / position / voucher / variance), other ledger pair (orders ↔ receipts) tied out.
+
 Online copies of these two outputs are published with the site:
 
-- <https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html> — panoramic insight board (health score 100/100, 6 dimensions at 100 %, audit chain 2/2, anomaly drill-down, advice)
+- <https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html> — panoramic insight board (health score 100/100, 6 dimensions at 100 %, audit chain 3/3, T0 section with 6/6 ledgers, anomaly drill-down, advice)
 - <https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html> — six-way dashboard
 
 ## What is in the folder
@@ -37,13 +40,15 @@ Online copies of these two outputs are published with the site:
 | `_sync/` + `流水同步报表.csv` + `流水校验.csv` + `资产清单.csv` | Synced assets with real magic headers, byte sizes, SHA-256 (dimension 3) |
 | `银行流水.csv`, `凭证总清单.csv`, `全量落盘总索引.csv` | Trigger ledger, layered inventory, full manifest with bidirectional checks (dimension 4) |
 | `清算合规定稿.md` | Ownership / compliance evidence with required cues (dimension 6) |
-| `_six_check_summary.json` | Machine-readable verdict: `pass: 6, warn: 0, fail: 0, industry: "finance", plugin_version: "8.2.0"` |
+| `_six_check_summary.json` | Machine-readable verdict: `pass: 6, warn: 0, fail: 0, industry: "finance", plugin_version: "8.3.0"` |
 | `六相符_同步看板.md`, `六相符_逐项核对.csv` | Markdown board and item-by-item CSV |
-| `六相符_审计日志.jsonl` | SHA-256 chained audit log (2 events → chain verified 2/2) |
+| `六相符_审计日志.jsonl` | SHA-256 chained audit log (3 events → chain verified 3/3) |
+| `t0_events.csv`, `t0_settlements.csv`, `t0_balance.csv`, `t0_orders.csv`, `t0_receipts.csv`, `t0_ledgers.json` | T0 synthetic inputs (9 events incl. 1 duplicate replay and 1 reversal pair, 3 settlements, 2 balances, 3 orders ↔ 3 receipts) |
+| `T0清结_六本账.json` / `.md`, `T0清结_*账.csv`, `T0清结_结算明细.csv`, `T0清结_凭证.jsonl`, `T0清结_其他账本差异.csv` | T0 clear / settle outputs: six data-insight ledgers, hash-chained vouchers `T0V-…`, other-ledger tie-out |
 | `insight_board_en.html`, `six_way_dashboard_en.html` | The two self-contained English boards (zero network, zero external assets) |
 
 Paths recorded inside the audit log refer to the build sandbox
-(`/tmp/allways_demo/...`), because the demo was generated there to keep any
+(`/tmp/allways_demo_v83/...`), because the demo was generated there to keep any
 machine-specific path out of the published files. Re-running the commands above
 inside your own clone writes your own paths.
 
