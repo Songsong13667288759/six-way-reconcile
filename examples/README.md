@@ -13,7 +13,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickst
 Expected console line:
 
 ```text
-SIX-CHECK v8.1.1 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
+SIX-CHECK v8.2.0 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
 ```
 
 Then render the two boards:
@@ -37,7 +37,7 @@ Online copies of these two outputs are published with the site:
 | `_sync/` + `流水同步报表.csv` + `流水校验.csv` + `资产清单.csv` | Synced assets with real magic headers, byte sizes, SHA-256 (dimension 3) |
 | `银行流水.csv`, `凭证总清单.csv`, `全量落盘总索引.csv` | Trigger ledger, layered inventory, full manifest with bidirectional checks (dimension 4) |
 | `清算合规定稿.md` | Ownership / compliance evidence with required cues (dimension 6) |
-| `_six_check_summary.json` | Machine-readable verdict: `pass: 6, warn: 0, fail: 0, industry: "finance", plugin_version: "8.1.1"` |
+| `_six_check_summary.json` | Machine-readable verdict: `pass: 6, warn: 0, fail: 0, industry: "finance", plugin_version: "8.2.0"` |
 | `六相符_同步看板.md`, `六相符_逐项核对.csv` | Markdown board and item-by-item CSV |
 | `六相符_审计日志.jsonl` | SHA-256 chained audit log (2 events → chain verified 2/2) |
 | `insight_board_en.html`, `six_way_dashboard_en.html` | The two self-contained English boards (zero network, zero external assets) |

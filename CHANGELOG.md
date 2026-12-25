@@ -4,13 +4,14 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
-## 8.1.1 — 2026-12-25 (全景洞察看板修复 + 能力目录版本对齐 + 测试基线修复)
+## 8.2.0 — 2026-12-25 (T0数据洞察 v2「Aurora Glass」美工与可视化全面升级)
 
-- **Fixed** `render_insight.py` per-dimension meters and anomaly drill-down: row `status` in `_six_check_summary.json` is upper-case (`PASS`/`WARN`/`FAIL`) while the renderer compared lower-case only, so all six dimension bars read `0.0% / 0 pass` and the anomaly drill-down always showed “none”. Status is now normalised (`strip().lower()`) for both the meters and the drill-down table.
-- **Fixed** `render_insight.py` English locale: action advice is now bilingual (zh/en picked by `--locale`), the footer is localised, and the verdict sub-line uses the profile's `labelEn`; previously English boards mixed Chinese advice, footer and industry label.
-- **Fixed** `modules/catalog/catalog.json` `pluginVersion` lagging behind the manifest (catalog check: 1 problem → 0). Catalog `check` is clean again (12 capabilities, 0 problems).
-- **Fixed** release test baseline: 13 hard-coded `8.0.0` version assertions now read the version from `.codebuddy-plugin/plugin.json` (`VER`), stale expectations for the 8.1.0 display-name / connector declaration / `${PLUGIN_ROOT}` mcp wiring were updated, and `tools/build_official_pr.py` follows the manifest version. `tests/test_plugin.py` 53/53 and `tests/test_industry_trials.py` 5/5 pass.
-- **Bumped** versions to 8.1.1 / 8.1.1+cn / 8.1.1+global; rebuilt CN/global editions, 16 vendor packages and the master bundle; MCP server info, dashboard headers and all manifests report 8.1.1.
+- **Redesigned** `skills/six-way-reconcile-dashboard/scripts/render_insight.py`: the panoramic insight board is rebuilt as an aurora command-center dashboard — layered radial light, masked grid, glass cards, tabular numerals, gradient display type, sticky top bar with section nav.
+- **New visual analytics**: animated SVG composite health gauge with score-band colours and A+/A/B/C/D grade; six SVG ring meters (PASS share per dimension); SVG verdict trend chart (pass / warn / fail, gradient area, hover tooltips); 26-week activity heat-map with month + weekday labels and a 5-level scale; full check registry sorted fail → warn → pass; security posture scale with stat tiles and severity pills; context footprint tiles; MCP capability chips; numbered remediation cards.
+- **New theming**: dark theme by default, light theme one click away; choice persists via `localStorage`, with a pre-paint boot script (no flash) and `prefers-reduced-motion` support.
+- **Localisation**: every UI string — nav, KPI labels, table headers, risk scale, empty states, footer — is bilingual zh/en, selected by `--locale` (English boards no longer show Chinese advice, footer or profile label).
+- **Still offline by design**: one self-contained HTML file, zero network, zero external fonts/CDNs/scripts/images, zero credentials, zero telemetry; output path still confined to the workspace.
+- **Verified**: rendered EN / ZH / light / mobile / stress (warn+fail+high risk+broken chain) fixtures in headless Chromium with 0 console errors; HTML structure, CSS braces and SVG gradient ids validated; plugin tests 53/53, industry trials 5/5, catalog check 12 capabilities / 0 problems.
 
 ## 8.1.1 — 2026-12-25 (全景洞察看板修复 + 能力目录版本对齐 + 测试基线修复)
 

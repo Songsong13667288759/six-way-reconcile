@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "pluginIdentifier": "six-way-reconcile",
-  "pluginVersion": "8.1.1",
+  "pluginVersion": "8.2.0",
   "updated": "2026-12-25",
   "note": "Local capability catalog. 'parityOf' names the DSH ecosystem plugin whose capability CLASS is independently re-implemented here in Python standard library; no third-party code is bundled and no affiliation is claimed.",
   "entries": [

@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "six-way-reconcile",
-  "version": "8.1.1",
+  "version": "8.2.0",
   "description": "跨行业六相符对账引擎 v8：账号连接、实体索引、资产实物、清单报表、口径分层、内容权属六维互证；复合主键、证据门控（缺证据只 WARN 不伪装 PASS）、索引反向幽灵核对、XLSX 原生读取、声明式勾稽规则（金额/数量×单价/日期时限）、多层同键与重复表头检测、--redact 脱敏与 --sample 样例标识、打分制行业识别与歧义提示，9 行业配置深化至 tested；v8 新增离线网络与数据安全体检（源码零网络/零动态执行/子进程白名单基线，工作区私钥·令牌·口令·身份证·银行卡·手机号·邮箱掩码扫描，风险分级与网络安全法/数据安全法/个人信息保护法对照建议，--security-report 与 MCP security_audit）；附 16 家全球大模型厂家应用市场发行级适配包（Claude 插件 / Gemini CLI 扩展 / OpenAI 兼容工具 / Bedrock toolConfig / 通用 MCP，国内版与海外版）；保留基线漂移对比、只读 MCP 服务与上下文套件（分层压缩/可逆折叠/构成透视与趋势/离线侧栏工作台/能力目录与市场 feed）",
   "license": "MIT",
   "author": {

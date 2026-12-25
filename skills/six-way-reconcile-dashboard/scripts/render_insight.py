@@ -1,15 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""T0数据洞察 — offline panoramic insight board builder.
+"""T0数据洞察 — offline panoramic insight board builder (v2 "Aurora Glass").
 
 Fuses the plugin's own workspace artifacts into one self-contained HTML file:
   _six_check_summary.json   six-dimension verdict, evidence, profile, security
-  六相符_审计日志.jsonl       chained audit events (heat-map + trends)
+  六相符_审计日志.jsonl       chained audit events (activity map + trends)
   .allways_ctx/             context ledger / fold / history footprint
 
-Beyond a plain usage dashboard it adds a composite health score, audit-chain
-re-verification, risk-ranked remediation advice and anomaly drill-down.
-No network, no external assets, no telemetry.
+Design v2 (render_insight.py 8.2.0):
+  - Aurora command-center look: layered radial light, masked grid, glass cards,
+    tabular numerals, gradient display type, dark theme by default + light toggle.
+  - Animated SVG health gauge, six SVG ring meters (pass share per dimension),
+    SVG verdict trend chart (pass / warn / fail), 26-week activity heat-map.
+  - Full check registry sorted fail -> warn -> pass, security posture scale,
+    context footprint tiles, MCP capability chips and ranked remediation cards.
+  - Still 100% self-contained: no network, no external assets, no telemetry,
+    no fonts/CDNs, works from file:// and in air-gapped environments.
 
 Usage:
     python3 render_insight.py <workspace> [--out T0数据洞察_全景洞察.html] [--locale zh|en]
@@ -20,6 +26,7 @@ import datetime
 import hashlib
 import html
 import json
+import math
 import os
 import sys
 
@@ -27,9 +34,17 @@ TOOLS = ["six_way_reconcile", "render_dashboard", "verify_audit_chain", "list_in
          "context_ledger", "context_fold", "inspect_context", "render_workbench",
          "security_audit", "capability_catalog"]
 
+HEAT_WEEKS = 26
+
 
 def esc(s):
     return html.escape(str(s if s is not None else ""))
+
+
+def fmt_val(v):
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    return v
 
 
 def load_json(path):
@@ -84,6 +99,18 @@ def date_of(ts):
         return None
 
 
+def grade_of(score):
+    if score >= 95:
+        return "A+"
+    if score >= 85:
+        return "A"
+    if score >= 70:
+        return "B"
+    if score >= 55:
+        return "C"
+    return "D"
+
+
 def compute(summary, events, ws, ctx_info):
     rows = summary.get("rows") or []
     dims = {}
@@ -114,16 +141,16 @@ def compute(summary, events, ws, ctx_info):
     score += 20.0 * ev_ok / ev_total
     score = int(round(score))
 
-    # heat-map: last 12 weeks (84 days), counts by audit date
+    # activity heat-map: last HEAT_WEEKS weeks (columns) x 7 weekdays (rows)
     today = datetime.date.today()
-    start = today - datetime.timedelta(days=83)
+    start = today - datetime.timedelta(days=HEAT_WEEKS * 7 - 1)
     counts = {}
     for ev in events:
         d = date_of(ev.get("ts"))
         if d and start <= d <= today:
             counts[d] = counts.get(d, 0) + 1
     heat = []
-    for w in range(12):
+    for w in range(HEAT_WEEKS):
         col = []
         for wd in range(7):
             d = start + datetime.timedelta(days=w * 7 + wd)
@@ -192,35 +219,569 @@ def compute(summary, events, ws, ctx_info):
                       "fail": int(o.get("fail") or 0), "risk": o.get("securityRisk") or "-",
                       "elapsed": o.get("elapsed") or "-"})
     return {"dims": dim_meters, "pass": pass_n, "warn": warn_n, "fail": fail_n, "score": score,
-            "ev_ok": ev_ok, "ev_total": ev_total, "risk": risk, "sec": sec,
+            "grade": grade_of(score), "ev_ok": ev_ok, "ev_total": ev_total, "risk": risk, "sec": sec,
             "chain_ok": chain_ok, "chain_total": chain_total, "chain_good": chain_good,
             "heat": heat, "trend": trend, "advice": advice, "ctx": ctx_info,
             "summary": summary, "rows": rows}
 
 
+# --------------------------------------------------------------------------- #
+# design primitives
+# --------------------------------------------------------------------------- #
+
+ICONS = {
+    "pass": '<circle cx="12" cy="12" r="9"/><path d="m8.4 12.4 2.4 2.4 4.8-5.2"/>',
+    "warn": '<path d="M12 9v4.5"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.9 18a2 2 0 0 0 1.7 3h16.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/>',
+    "fail": '<circle cx="12" cy="12" r="9"/><path d="m15 9-6 6M9 9l6 6"/>',
+    "evidence": '<path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12.5 9 4.5 9-4.5"/><path d="m3 17 9 4.5 9-4.5"/>',
+    "risk": '<path d="M12 3 4.5 6v5.6c0 4.4 3.2 7.6 7.5 8.9 4.3-1.3 7.5-4.5 7.5-8.9V6L12 3Z"/><path d="m9.2 12.2 2 2 3.6-4"/>',
+    "chain": '<path d="M10.2 13.4a4.5 4.5 0 0 0 6.6.4l2-2a4.5 4.5 0 0 0-6.2-6.5l-1.1 1.1"/><path d="M13.8 10.6a4.5 4.5 0 0 0-6.6-.4l-2 2a4.5 4.5 0 0 0 6.2 6.5l1.1-1.1"/>',
+    "check": '<circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/>',
+    "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
+    "moon": '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
+}
+
+LOGO_SVG = (
+    '<svg viewBox="0 0 40 40" aria-hidden="true">'
+    '<defs><linearGradient id="lgMark" x1="0" y1="0" x2="1" y2="1">'
+    '<stop offset="0" stop-color="#22d3ee"/><stop offset=".55" stop-color="#818cf8"/>'
+    '<stop offset="1" stop-color="#34d399"/></linearGradient></defs>'
+    '<rect x="2" y="2" width="36" height="36" rx="11" fill="url(#lgMark)" opacity=".14"/>'
+    '<rect x="2.5" y="2.5" width="35" height="35" rx="10.5" fill="none" stroke="url(#lgMark)" stroke-opacity=".55"/>'
+    '<path d="M11 13.5h18M20 13.5v15" stroke="url(#lgMark)" stroke-width="3.2" stroke-linecap="round"/>'
+    '<circle cx="30.5" cy="29.5" r="2.2" fill="#34d399"/></svg>'
+)
+
+
+def icon(name, cls="ico"):
+    return ('<svg class="' + cls + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'
+            + ICONS.get(name, "") + "</svg>")
+
+
+def ring(pct, size, stroke, gid, colors, cls=""):
+    """SVG progress ring with an animated gradient stroke."""
+    pct = max(0.0, min(100.0, float(pct)))
+    r = (size - stroke) / 2.0
+    c = 2 * math.pi * r
+    off = c * (1.0 - pct / 100.0)
+    c1, c2 = colors
+    return (
+        f'<svg class="ring {cls}" viewBox="0 0 {size} {size}" role="img" aria-label="{pct:.0f}%">'
+        f'<defs><linearGradient id="{gid}" x1="0%" y1="0%" x2="100%" y2="100%">'
+        f'<stop offset="0%" stop-color="{c1}"/><stop offset="100%" stop-color="{c2}"/></linearGradient></defs>'
+        f'<circle cx="{size / 2:.1f}" cy="{size / 2:.1f}" r="{r:.2f}" fill="none" stroke="var(--track)" stroke-width="{stroke}"/>'
+        f'<circle class="ring-fg" cx="{size / 2:.1f}" cy="{size / 2:.1f}" r="{r:.2f}" fill="none" stroke="url(#{gid})" '
+        f'stroke-width="{stroke}" stroke-linecap="round" stroke-dasharray="{c:.2f}" '
+        f'style="--c:{c:.2f};--off:{off:.2f}" transform="rotate(-90 {size / 2:.1f} {size / 2:.1f})"/>'
+        '</svg>'
+    )
+
+
+def nice_ceiling(v):
+    v = max(1, int(v))
+    return max(4, int(math.ceil(v / 4.0)) * 4)
+
+
+def trend_svg(trend, L):
+    """SVG multi-series trend chart (pass / warn / fail per run)."""
+    W, H = 760, 252
+    Lp, Rp, Tp, Bp = 44, 14, 16, 34
+    n = len(trend)
+    totals = [t["pass"] + t["warn"] + t["fail"] for t in trend]
+    ymax = nice_ceiling(max(totals + [1]))
+    pw, ph = W - Lp - Rp, H - Tp - Bp
+
+    def X(i):
+        return Lp + pw * (i / (n - 1) if n > 1 else 0.5)
+
+    def Y(v):
+        return Tp + ph * (1.0 - float(v) / ymax)
+
+    parts = []
+    parts.append('<defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1">'
+                 '<stop offset="0" stop-color="#34d399" stop-opacity=".30"/>'
+                 '<stop offset="1" stop-color="#34d399" stop-opacity="0"/></linearGradient></defs>')
+    for k in range(5):
+        v = ymax * k / 4.0
+        y = Y(v)
+        dash = "" if k == 0 else ' stroke-dasharray="3 5"'
+        parts.append(f'<line x1="{Lp}" y1="{y:.1f}" x2="{W - Rp}" y2="{y:.1f}" stroke="var(--grid)" stroke-width="1"{dash}/>')
+        parts.append(f'<text x="{Lp - 10}" y="{y + 3.5:.1f}" text-anchor="end" class="ax">{int(round(v))}</text>')
+
+    idx = sorted(set([0, n - 1] + ([n // 2] if n >= 5 else [])))
+    for i in idx:
+        parts.append(f'<text x="{X(i):.1f}" y="{H - 9}" text-anchor="middle" class="ax">#{esc(trend[i]["seq"])}</text>')
+
+    if n == 1:
+        t0 = trend[0]
+        y = Y(t0["pass"])
+        parts.append(f'<line x1="{Lp}" y1="{y:.1f}" x2="{W - Rp}" y2="{y:.1f}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="4 6" opacity=".55"/>')
+        parts.append(f'<circle cx="{X(0):.1f}" cy="{y:.1f}" r="6" fill="var(--ok)"/>')
+        parts.append(f'<circle cx="{X(0):.1f}" cy="{y:.1f}" r="12" fill="none" stroke="var(--ok)" stroke-opacity=".35"/>')
+    else:
+        pass_pts = [(X(i), Y(t["pass"])) for i, t in enumerate(trend)]
+        area = (f'M {Lp:.1f} {Y(0):.1f} L '
+                + " L ".join(f"{x:.1f} {y:.1f}" for x, y in pass_pts)
+                + f' L {X(n - 1):.1f} {Y(0):.1f} Z')
+        parts.append(f'<path d="{area}" fill="url(#gArea)"/>')
+        line = " ".join(f"{x:.1f},{y:.1f}" for x, y in pass_pts)
+        parts.append(f'<polyline points="{line}" fill="none" stroke="var(--ok)" stroke-width="2.4" '
+                     'stroke-linejoin="round" stroke-linecap="round"/>')
+        warn_pts = [(X(i), Y(t["warn"])) for i, t in enumerate(trend)]
+        fail_pts = [(X(i), Y(t["fail"])) for i, t in enumerate(trend)]
+        if any(t["warn"] for t in trend):
+            pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in warn_pts)
+            parts.append(f'<polyline points="{pts}" fill="none" stroke="var(--warn)" stroke-width="2" '
+                         'stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="5 4"/>')
+        if any(t["fail"] for t in trend):
+            pts = " ".join(f"{x:.1f},{y:.1f}" for x, y in fail_pts)
+            parts.append(f'<polyline points="{pts}" fill="none" stroke="var(--bad)" stroke-width="2" '
+                         'stroke-linejoin="round" stroke-linecap="round"/>')
+        for i, t in enumerate(trend):
+            x, y = pass_pts[i]
+            tip = f'{t["date"]} · pass {t["pass"]} · warn {t["warn"]} · fail {t["fail"]} · risk {t["risk"]}'
+            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2">'
+                         f'<title>{esc(tip)}</title></circle>')
+            for key, col, pts in (("warn", "var(--warn)", warn_pts), ("fail", "var(--bad)", fail_pts)):
+                if t[key]:
+                    parts.append(f'<circle cx="{pts[i][0]:.1f}" cy="{pts[i][1]:.1f}" r="3.2" fill="{col}">'
+                                 f'<title>{esc(t["date"])} · {key} {t[key]}</title></circle>')
+    label = L["trend"]
+    return (f'<svg class="trend-svg" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}">'
+            + "".join(parts) + "</svg>")
+
+
+def heatmap_html(heat, zh, L):
+    weeks = len(heat)
+    months, prev_m = [], None
+    for col in heat:
+        d0 = col[0][0]
+        if d0.month != prev_m:
+            months.append((d0.month, True))
+            prev_m = d0.month
+        else:
+            months.append((d0.month, False))
+    month_html = "".join(
+        f'<span>{(f"{m}月" if zh else datetime.date(2024, m, 1).strftime("%b")) if show else ""}</span>'
+        for m, show in months
+    )
+    wd_labels = ["周一", "周二", "周三", "周四", "周五", "周六", "周日"] if zh else ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
+    day_html = ""
+    for r in range(7):
+        d = heat[0][r][0]
+        lab = wd_labels[d.weekday()] if r in (0, 2, 4, 6) else ""
+        day_html += f"<span>{esc(lab)}</span>"
+    unit = L["events_unit"]
+    cols_html, total = "", 0
+    for col in heat:
+        cells = []
+        for (dt, n, lv) in col:
+            total += n
+            tip = f"{dt.isoformat()} · {n} {unit}"
+            cells.append(f'<i class="hc lv{lv}" title="{esc(tip)}"></i>')
+        cols_html += '<div class="heat-col">' + "".join(cells) + "</div>"
+    grid_style = f"grid-template-columns:repeat({weeks},minmax(0,1fr))"
+    return (
+        '<div class="heat">'
+        f'<div class="heat-days">{day_html}</div>'
+        '<div class="heat-body">'
+        f'<div class="heat-months" style="{grid_style}">{month_html}</div>'
+        f'<div class="heat-cols" style="{grid_style}">{cols_html}</div>'
+        '</div></div>'
+        '<div class="heat-foot">'
+        f'<span>{esc(L["heat_less"])}</span>'
+        '<i class="hc lv0"></i><i class="hc lv1"></i><i class="hc lv2"></i><i class="hc lv3"></i><i class="hc lv4"></i>'
+        f'<span>{esc(L["heat_more"])}</span>'
+        f'<span class="heat-total">{esc(L["heat_total"].format(n=total))}</span>'
+        '</div>'
+    ), total
+
+
+CSS = r"""
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI Variable","Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono","JetBrains Mono","Cascadia Code",Menlo,Consolas,"Liberation Mono",monospace;
+  --radius:20px;
+  --ok:#34d399;--warn:#fbbf24;--bad:#fb7185;
+  --accent-cyan:#22d3ee;--accent-violet:#a78bfa;--accent-blue:#60a5fa;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#05070e;--bg-dot:#0a1020;
+  --card:rgba(15,23,42,.66);--card-2:rgba(15,23,42,.5);
+  --border:rgba(148,178,255,.13);--border-strong:rgba(148,178,255,.28);
+  --ink:#eef4ff;--ink-2:#c6d3e8;--muted:#93a5c0;--faint:#7b8ca6;
+  --track:rgba(148,178,255,.12);--grid:rgba(148,178,255,.075);
+  --chip-bg:rgba(148,178,255,.07);--chip-border:rgba(148,178,255,.15);
+  --topbar:rgba(7,11,20,.68);
+  --glow-1:rgba(34,211,238,.17);--glow-2:rgba(129,140,248,.15);--glow-3:rgba(52,211,153,.10);
+  --shadow:0 30px 70px -42px rgba(0,0,0,.9);
+  --accent:#22d3ee;
+  --h0:rgba(148,178,255,.09);--h1:#0e4f5b;--h2:#0b7a7a;--h3:#14b8a6;--h4:#5eead4;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#eef3fa;--bg-dot:#ffffff;
+  --card:rgba(255,255,255,.9);--card-2:#ffffff;
+  --border:#dde6f2;--border-strong:#bccde3;
+  --ink:#0c1a2e;--ink-2:#33465f;--muted:#516478;--faint:#6f8098;
+  --track:#e4ecf7;--grid:#e4ebf5;
+  --chip-bg:#f2f6fc;--chip-border:#dbe5f2;
+  --topbar:rgba(255,255,255,.78);
+  --glow-1:rgba(14,165,233,.13);--glow-2:rgba(139,92,246,.10);--glow-3:rgba(16,185,129,.08);
+  --shadow:0 24px 60px -44px rgba(15,40,80,.3);
+  --accent:#0369a1;--ok:#059669;--warn:#b45309;--bad:#dc2626;
+  --h0:#e9eff7;--h1:#c7efe3;--h2:#8fe0cd;--h3:#3dc7a7;--h4:#0f9f82;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:var(--font);font-size:14px;line-height:1.5;color:var(--ink);background:var(--bg);
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body::before{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:radial-gradient(1100px 560px at 8% -8%,var(--glow-1),transparent 62%),
+             radial-gradient(900px 520px at 96% -6%,var(--glow-2),transparent 58%),
+             radial-gradient(900px 680px at 55% 112%,var(--glow-3),transparent 64%)}
+body::after{content:"";position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.6;
+  background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);
+  background-size:58px 58px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 58% at 50% 0%,#000 0%,transparent 78%);
+  mask-image:radial-gradient(ellipse 90% 58% at 50% 0%,#000 0%,transparent 78%)}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:var(--topbar);border-bottom:1px solid var(--border);
+  backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%)}
+.topbar-in{max-width:1560px;margin:0 auto;padding:11px 28px;display:flex;align-items:center;gap:20px}
+.brand{display:flex;align-items:center;gap:10px;flex:0 0 auto}
+.brand-mark{width:36px;height:36px;display:block;filter:drop-shadow(0 6px 16px rgba(34,211,238,.28))}
+.brand-mark svg{width:100%;height:100%;display:block}
+.brand-txt{display:flex;flex-direction:column;line-height:1.15}
+.brand-txt strong{font-size:14.5px;font-weight:720;letter-spacing:.01em}
+.brand-txt span{font-size:9px;letter-spacing:.18em;color:var(--faint);font-weight:650;margin-top:2px}
+.nav{display:flex;gap:2px;margin-left:8px}
+.nav a{font-size:12px;color:var(--muted);padding:6px 11px;border-radius:99px;transition:color .2s,background .2s}
+.nav a:hover{color:var(--ink);background:var(--chip-bg)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--chip-bg);
+  border:1px solid var(--chip-border);font-size:11px;color:var(--ink-2);white-space:nowrap}
+.chip.mono{font-family:var(--mono);font-size:10.5px}
+.chip .k{color:var(--faint)}
+.live{color:var(--ok)}
+.live i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(52,211,153,.22);animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.35}}
+.icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--chip-bg);
+  color:var(--ink-2);display:grid;place-items:center;cursor:pointer;transition:all .2s}
+.icon-btn:hover{border-color:var(--border-strong);color:var(--ink)}
+.icon-btn svg{width:17px;height:17px}
+:root[data-theme="dark"] .ico-sun{display:block}
+:root[data-theme="dark"] .ico-moon{display:none}
+:root[data-theme="light"] .ico-sun{display:none}
+:root[data-theme="light"] .ico-moon{display:block}
+
+/* ---------- layout ---------- */
+.wrap{position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:30px 28px 20px}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap}
+.eyebrow{font-size:9.5px;font-weight:750;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.page-head h1{margin:0;font-size:clamp(26px,3vw,38px);line-height:1.12;letter-spacing:-.025em;font-weight:760;
+  background:linear-gradient(100deg,var(--ink) 25%,var(--accent-cyan) 78%,var(--accent-violet));
+  -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
+.lede{margin:8px 0 0;color:var(--muted);font-size:13px;max-width:780px}
+.page-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+section{margin-bottom:16px}
+.card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px 22px;box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
+.card::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent)}
+:root[data-theme="light"] .card::before{opacity:0}
+.card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
+.card-head h2{margin:0;font-size:15px;font-weight:680;letter-spacing:-.01em;line-height:1.25}
+.card-head .eyebrow{margin-bottom:3px}
+
+/* ---------- hero ---------- */
+.hero-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(0,.94fr);gap:16px;margin-bottom:16px}
+.hero-card{display:flex;flex-direction:column}
+.hero-body{display:flex;align-items:center;gap:26px;flex:1}
+.gauge{position:relative;width:186px;height:186px;flex:0 0 auto}
+.gauge .ring{width:100%;height:100%}
+.gauge::after{content:"";position:absolute;inset:20px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 50% 32%,var(--g-glow,rgba(34,211,238,.16)),transparent 70%)}
+.gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;z-index:1}
+.gauge-center b{font-size:52px;line-height:1;font-weight:770;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.gauge-center span{font-size:9.5px;color:var(--faint);letter-spacing:.14em;text-transform:uppercase}
+.hero-info{flex:1;min-width:0}
+.grade-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grade{display:inline-grid;place-items:center;min-width:44px;height:30px;padding:0 12px;border-radius:9px;
+  font-size:14px;font-weight:780;letter-spacing:.02em;color:#04120f;
+  background:linear-gradient(135deg,#5eead4,#34d399);box-shadow:0 8px 24px -10px rgba(52,211,153,.75)}
+.grade.b{background:linear-gradient(135deg,#fde68a,#fbbf24)}
+.grade.c{background:linear-gradient(135deg,#fdba74,#fb923c)}
+.grade.d{background:linear-gradient(135deg,#fda4af,#fb7185)}
+.hero-verdict{font-size:16px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
+.hero-sub{margin-top:6px;font-size:12px;color:var(--muted)}
+.stack-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--track);margin-top:16px;gap:2px}
+.stack-bar i{display:block;height:100%;border-radius:99px}
+.stack-bar .ok{background:linear-gradient(90deg,#22d3ee,#34d399)}
+.stack-bar .warn{background:var(--warn)}
+.stack-bar .bad{background:var(--bad)}
+.stack-legend{display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
+
+/* ---------- KPI grid ---------- */
+.kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.kpi{position:relative;padding:15px 16px 14px;border-radius:16px;background:var(--card);border:1px solid var(--border);
+  box-shadow:var(--shadow);overflow:hidden;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  transition:transform .25s,border-color .25s}
+.kpi:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+.kpi::after{content:"";position:absolute;left:16px;right:16px;top:0;height:1px;opacity:.6;
+  background:linear-gradient(90deg,transparent,var(--k-accent),transparent)}
+.kpi.ok{--k-accent:var(--ok)}.kpi.warn{--k-accent:var(--warn)}.kpi.bad{--k-accent:var(--bad)}
+.kpi.blue{--k-accent:var(--accent-blue)}.kpi.violet{--k-accent:var(--accent-violet)}.kpi.cyan{--k-accent:var(--accent-cyan)}
+.kpi-top{display:flex;align-items:center;gap:8px;margin-bottom:9px}
+.kpi-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--k-accent);
+  background:color-mix(in srgb,var(--k-accent) 15%,transparent)}
+.kpi-ico svg{width:14px;height:14px}
+.kpi-lab{font-size:11px;color:var(--muted);font-weight:650;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-val{font-size:30px;line-height:1;font-weight:750;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.kpi-val small{font-size:12px;font-weight:500;color:var(--faint);margin-left:2px;letter-spacing:0}
+.kpi-sub{font-size:10.5px;color:var(--faint);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-meter{height:4px;border-radius:99px;background:var(--track);margin-top:10px;overflow:hidden}
+.kpi-meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--k-accent),color-mix(in srgb,var(--k-accent) 55%,#fff));animation:grow 1s .15s cubic-bezier(.22,1,.36,1) both}
+@keyframes grow{from{width:0}}
+
+/* ---------- rings ---------- */
+.ring{display:block}
+.ring-fg{stroke-dashoffset:var(--off);animation:ringIn 1.4s cubic-bezier(.22,1,.36,1) both}
+@keyframes ringIn{from{stroke-dashoffset:var(--c)}to{stroke-dashoffset:var(--off)}}
+
+/* ---------- dimensions ---------- */
+.dim-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px}
+.dim-tile{position:relative;padding:16px 12px 14px;border-radius:14px;background:var(--card-2);border:1px solid var(--border);
+  text-align:center;transition:transform .25s,border-color .25s}
+.dim-tile:hover{transform:translateY(-2px);border-color:var(--border-strong)}
+.dim-ring{position:relative;width:88px;height:88px;margin:0 auto 10px}
+.dim-ring .ring{width:100%;height:100%}
+.dim-ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:740;
+  font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.dim-name{font-size:11.5px;font-weight:620;color:var(--ink-2);min-height:30px;display:flex;align-items:center;justify-content:center;line-height:1.3}
+.dim-counts{display:flex;justify-content:center;gap:8px;font-size:10px;margin-top:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.dim-counts .c-ok{color:var(--ok)}.dim-counts .c-warn{color:var(--warn)}.dim-counts .c-bad{color:var(--bad)}
+
+/* ---------- trend + heat ---------- */
+.duo{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:16px}
+.chart-wrap{margin-top:2px}
+.trend-svg{display:block;width:100%;height:auto;overflow:visible}
+.trend-svg .ax{font-size:10px;fill:var(--faint);font-family:var(--mono)}
+.legend{display:flex;gap:12px;font-size:11px;color:var(--muted);align-items:center;flex-wrap:wrap;padding-top:2px}
+.heat{display:flex;gap:8px}
+.heat-days{display:grid;grid-template-rows:repeat(7,1fr);gap:4px;width:30px;padding-top:22px;flex:0 0 auto}
+.heat-days span{display:flex;align-items:center;justify-content:flex-end;font-size:9px;color:var(--faint);line-height:1}
+.heat-body{flex:1;min-width:0}
+.heat-months{display:grid;gap:4px;height:16px;margin-bottom:6px;font-size:9.5px;color:var(--faint);letter-spacing:.02em}
+.heat-months span{white-space:nowrap;overflow:visible}
+.heat-cols{display:grid;gap:4px}
+.heat-col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.hc{display:block;width:100%;aspect-ratio:1;border-radius:4px;background:var(--h0);transition:transform .15s}
+.heat-col .hc:hover{transform:scale(1.22)}
+.lv0{background:var(--h0)}.lv1{background:var(--h1)}.lv2{background:var(--h2)}.lv3{background:var(--h3)}
+.lv4{background:var(--h4);box-shadow:0 0 10px -1px var(--h4)}
+.heat-foot{display:flex;align-items:center;gap:4px;margin-top:12px;font-size:10px;color:var(--faint)}
+.heat-foot .hc{width:11px;height:11px;aspect-ratio:auto;flex:0 0 auto}
+.heat-total{margin-left:auto;font-variant-numeric:tabular-nums}
+
+/* ---------- checks table ---------- */
+.table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead th{text-align:left;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+  font-weight:720;padding:0 12px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
+tbody td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tbody tr:last-child td{border-bottom:0}
+tbody tr{transition:background .15s}
+tbody tr:hover{background:var(--chip-bg)}
+tbody tr.is-warn{background:color-mix(in srgb,var(--warn) 5%,transparent)}
+tbody tr.is-fail{background:color-mix(in srgb,var(--bad) 6%,transparent)}
+td.dim{color:var(--ink-2);font-weight:640;white-space:nowrap}
+td.item{color:var(--ink-2);min-width:180px}
+td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-word;line-height:1.55}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:750;
+  letter-spacing:.05em;white-space:nowrap}
+.pill.pass,.pill.low,.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.pill.warn,.pill.medium,.pill.mid{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
+.pill.fail,.pill.high,.pill.bad{background:color-mix(in srgb,var(--bad) 17%,transparent);color:var(--bad)}
+
+/* ---------- security / context ---------- */
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.tile{padding:12px 13px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);min-width:0}
+.tile span{display:block;font-size:9.5px;color:var(--faint);letter-spacing:.04em;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile b{font-size:19px;font-weight:740;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ok-txt{color:var(--ok)}.mid-txt{color:var(--warn)}.bad-txt{color:var(--bad)}
+.risk-scale{margin:0 0 12px}
+.risk-track{display:flex;gap:6px;height:8px}
+.risk-track i{flex:1;border-radius:99px;opacity:.16;transition:opacity .3s}
+.risk-track i.low{background:var(--ok);color:var(--ok)}.risk-track i.mid{background:var(--warn);color:var(--warn)}.risk-track i.bad{background:var(--bad);color:var(--bad)}
+.risk-track i.on{opacity:1;box-shadow:0 0 18px -3px currentColor}
+.risk-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--faint);margin-top:6px;letter-spacing:.08em;text-transform:uppercase}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.chip .v{font-family:var(--mono);font-size:10.5px;color:var(--ink-2)}
+.flist{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
+.flist li{display:flex;gap:8px;align-items:baseline;font-size:11.5px;padding:8px 10px;border-radius:10px;background:var(--card-2);border:1px solid var(--border);flex-wrap:wrap}
+.flist .mono{font-family:var(--mono);font-size:10.5px;color:var(--muted);word-break:break-all}
+.empty{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:12px;border:1px dashed var(--border-strong);
+  color:var(--muted);font-size:12px;margin-top:12px;background:var(--card-2)}
+.empty .ico{width:22px;height:22px;color:var(--ok);flex:0 0 auto}
+.empty b{display:block;color:var(--ink-2);font-size:12.5px;font-weight:650}
+.empty small{display:block;font-size:11px;color:var(--faint);margin-top:2px}
+.tool{display:inline-block;padding:5px 10px;border-radius:9px;background:var(--chip-bg);border:1px solid var(--chip-border);
+  font-family:var(--mono);font-size:10.5px;color:var(--ink-2)}
+.tool::before{content:"›";color:var(--accent);margin-right:5px;font-weight:750}
+.subhead{font-size:11px;font-weight:680;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:16px 0 0}
+
+/* ---------- advice ---------- */
+.advice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.advice-grid.single{grid-template-columns:1fr}
+.advice{display:flex;gap:12px;padding:14px 16px;border-radius:13px;background:var(--card-2);border:1px solid var(--border);
+  position:relative;overflow:hidden}
+.advice::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--accent-cyan),var(--accent-violet))}
+.adv-n{font-family:var(--mono);font-size:11px;font-weight:750;color:var(--accent);padding-top:1px;flex:0 0 auto}
+.advice p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+
+/* ---------- footer ---------- */
+.foot{position:relative;z-index:1;text-align:center;padding:22px 20px 40px;color:var(--faint);font-size:10.5px;letter-spacing:.03em}
+.foot .sep{margin:0 8px;opacity:.5}
+
+/* ---------- responsive ---------- */
+@media (max-width:1280px){.nav{display:none}}
+@media (max-width:1180px){.dim-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:1020px){
+  .hero-grid,.duo{grid-template-columns:1fr}
+  .wrap{padding:22px 18px 16px}
+  .topbar-in{padding:10px 18px}
+}
+@media (max-width:720px){
+  .kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .dim-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .advice-grid{grid-template-columns:1fr}
+  .hero-body{flex-direction:column;align-items:flex-start;gap:18px}
+  .gauge{width:158px;height:158px;margin:0 auto}
+  .gauge-center b{font-size:44px}
+  .live span{display:none}
+  .page-head{align-items:flex-start}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media print{body::before,body::after{display:none}.topbar{position:static}.card,.kpi{box-shadow:none}}
+"""
+
+THEME_BOOT_JS = (
+    "(function(){try{var t=localStorage.getItem('t0-insight-theme');"
+    "if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);}}catch(e){}})();"
+)
+
+THEME_JS = r"""
+(function(){
+  var root=document.documentElement, btn=document.getElementById('themeBtn');
+  if(!btn) return;
+  function sync(){
+    var light=root.getAttribute('data-theme')==='light';
+    btn.setAttribute('aria-pressed', light?'true':'false');
+    btn.title = light ? (btn.dataset.titleLight||'Switch to dark') : (btn.dataset.titleDark||'Switch to light');
+    btn.setAttribute('aria-label', btn.title);
+  }
+  sync();
+  btn.addEventListener('click', function(){
+    var next = root.getAttribute('data-theme')==='light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try{ localStorage.setItem('t0-insight-theme', next); }catch(e){}
+    sync();
+  });
+})();
+"""
+
+
 def render(d, locale):
     zh = locale != "en"
     L = {
-        "title": "T0数据洞察 · 全景洞察" if zh else "T0 Data Insight · Panoramic Board",
-        "sub": "六相符对账 × 上下文账本 × 安全体检 的一体化离线洞察" if zh else "Six-way reconciliation × context ledger × security audit",
-        "score": "综合健康分" if zh else "Health score",
-        "pass": "通过" if zh else "Pass", "warn": "提示" if zh else "Warn", "fail": "不符" if zh else "Fail",
-        "risk": "安全风险" if zh else "Security risk", "chain": "审计链" if zh else "Audit chain",
-        "evidence": "证据覆盖" if zh else "Evidence", "verdict": "最近结论" if zh else "Latest verdict",
-        "dims": "六维互证" if zh else "Six dimensions",
-        "anomaly": "异常明细" if zh else "Anomaly drill-down",
-        "incoming": "趋势（最近 30 次）" if zh else "Trend (last 30 runs)",
-        "incoming2": "活动热力图（近 12 周）" if zh else "Activity heat-map (12 weeks)",
-        "security": "安全与数据泄露体检" if zh else "Security & data-leak audit",
-        "ctx": "上下文与工作区足迹" if zh else "Context & workspace footprint",
-        "tools": "可用能力（MCP 工具）" if zh else "Available capabilities (MCP tools)",
-        "advice": "行动建议" if zh else "Actionable advice",
-        "none": "无" if zh else "none",
+        "brand_sub": "PANORAMIC INSIGHT BOARD",
+        "nav_overview": "总览" if zh else "Overview",
+        "nav_dims": "六维" if zh else "Dimensions",
+        "nav_trend": "趋势" if zh else "Trend",
+        "nav_checks": "核对" if zh else "Checks",
+        "nav_security": "安全" if zh else "Security",
+        "nav_actions": "行动" if zh else "Actions",
+        "offline": "离线运行 · 零遥测" if zh else "Offline · zero telemetry",
+        "theme_to_light": "切换到浅色主题" if zh else "Switch to light theme",
+        "theme_to_dark": "切换到深色主题" if zh else "Switch to dark theme",
+        "title": "全景洞察 · 一屏看懂六相符" if zh else "Panoramic insight, one screen",
+        "lede": ("六维互证 × 证据门控 × 哈希链审计 × 安全体检，全部离线融合为一张洞察看板。"
+                 if zh else
+                 "Six-way reconciliation × evidence gates × hash-chained audit × security audit, fused offline into one insight board."),
+        "overview": "综合健康分" if zh else "Composite health score",
+        "gauge_of": "满分 100" if zh else "out of 100",
+        "evidence": "证据覆盖" if zh else "Evidence coverage",
+        "risk": "安全风险" if zh else "Security risk",
+        "chain": "审计链" if zh else "Audit chain",
+        "pass": "通过" if zh else "Pass",
+        "warn": "提示" if zh else "Warn",
+        "fail": "不符" if zh else "Fail",
+        "kpi_pass_sub": "项检查通过" if zh else "checks passed",
+        "kpi_warn_sub": "项非阻断提示" if zh else "non-blocking notes",
+        "kpi_fail_sub": "项阻断不符" if zh else "blocking variances",
+        "kpi_ev_sub": "项证据来源已就绪" if zh else "evidence sources ready",
+        "kpi_risk_sub": "处发现 · 扫描 {files} 个文件" if zh else "{files} files scanned for findings",
         "chain_ok": "校验通过" if zh else "verified",
         "chain_bad": "校验异常" if zh else "broken",
         "chain_na": "暂无记录" if zh else "no events",
-        "heat_less": "少" if zh else "less", "heat_more": "多" if zh else "more",
-        "footer": ("T0数据洞察 · 由 render_insight.py 离线生成 · 本地数据 · 零网络 · 零凭据 · 零遥测" if zh else
+        "dims": "六维互证" if zh else "Six dimensions",
+        "pass_rate": "通过率" if zh else "pass rate",
+        "dims_note": "圆环 = 该维 PASS 占比" if zh else "ring = PASS share per dimension",
+        "trend": "通过趋势（最近 30 次）" if zh else "Verdict trend (last 30 runs)",
+        "trend_empty": "暂无审计事件 · 先运行一次六相符对账" if zh else "No audit events yet — run a six-way check first",
+        "trend_empty_sub": "运行 six_check 后这里会出现逐次趋势曲线" if zh else "Run six_check and the per-run curve will appear here",
+        "activity": "活动热力图（近 26 周）" if zh else "Activity heat-map (last 26 weeks)",
+        "events_unit": "次" if zh else "events",
+        "heat_less": "少" if zh else "Less",
+        "heat_more": "多" if zh else "More",
+        "heat_total": "共 {n} 次审计事件" if zh else "{n} audit events total",
+        "checks": "逐项核对" if zh else "Check registry",
+        "checks_badge": "{f} fail · {w} warn" if zh else "{f} fail · {w} warn",
+        "th_status": "状态" if zh else "Status",
+        "th_dim": "维度" if zh else "Dimension",
+        "th_item": "检查项" if zh else "Check",
+        "th_measured": "实测值" if zh else "Measured",
+        "security": "安全与数据泄露体检" if zh else "Security & data-leak audit",
+        "risk_low": "低风险" if zh else "Low",
+        "risk_med": "中风险" if zh else "Medium",
+        "risk_high": "高风险" if zh else "High",
+        "src": "源码与工作区扫描" if zh else "Source & workspace scan",
+        "findings": "疑似敏感发现" if zh else "Suspected findings",
+        "files_scanned": "扫描文件" if zh else "Files scanned",
+        "bytes_scanned": "扫描字节" if zh else "Bytes scanned",
+        "source_files": "源码文件" if zh else "Source files",
+        "src_ok": "源码体检" if zh else "Source audit",
+        "network": "网络导入" if zh else "Network imports",
+        "dynamic": "动态调用" if zh else "Dynamic calls",
+        "subprocess": "子进程" if zh else "Subprocess",
+        "outside": "白名单外" if zh else "Outside allow-list",
+        "secret_lit": "凭据字面量" if zh else "Credential literals",
+        "sensitive_files": "敏感文件" if zh else "Sensitive files",
+        "no_findings": "未发现疑似敏感信息" if zh else "No suspected sensitive findings",
+        "no_findings_sub": "本地静态与文本扫描清单，非渗透测试、不构成合规认证" if zh else "Local static & text-scan checklist; not a penetration test or compliance certification",
+        "ctx": "上下文与工作区足迹" if zh else "Context & workspace footprint",
+        "ctx_artifacts": "上下文产物" if zh else "Context artifacts",
+        "ctx_bytes": "上下文字节" if zh else "Context bytes",
+        "ctx_history": "历史记录" if zh else "History records",
+        "ctx_fold": "折叠缓存字节" if zh else "Fold store bytes",
+        "ctx_none": "暂无上下文数据" if zh else "No context data yet",
+        "ctx_none_sub": "运行上下文折叠或账本工具后会在这里汇总" if zh else "Run the context fold or ledger tools and totals will appear here",
+        "tools": "可用能力 · MCP 工具" if zh else "Capabilities · MCP tools",
+        "advice": "行动建议" if zh else "Actionable advice",
+        "advice_badge": "按优先级排序" if zh else "ranked by priority",
+        "none": "无" if zh else "none",
+        "generated": "生成于" if zh else "Generated",
+        "footer": ("T0数据洞察 · 由 render_insight.py 离线生成 · 本地数据 · 零网络 · 零凭据 · 零遥测"
+                   if zh else
                    "T0 Data Insight · generated offline by render_insight.py · local data · zero network · zero credentials · zero telemetry"),
     }
     s = d["summary"]
@@ -228,150 +789,343 @@ def render(d, locale):
     sec = d["sec"] or {}
     ws = sec.get("workspace") or {}
     src = sec.get("source") or {}
-    risk_cls = {"low": "ok", "medium": "mid", "high": "bad"}.get(d["risk"], "mid")
+    ctx = d["ctx"] or {}
+    ver = esc(s.get("plugin_version") or "")
+    checked_at = esc(s.get("checked_at") or "-")
+    elapsed = esc(s.get("elapsed") or "-")
+    prof_label = ((prof.get("label") if zh else (prof.get("labelEn") or prof.get("label")))
+                  or prof.get("key") or "-")
+    prof_status = prof.get("status") or "-"
+    total_checks = max(1, d["pass"] + d["warn"] + d["fail"])
+    risk_cls = {"low": "ok", "medium": "warn", "high": "bad"}.get(d["risk"], "warn")
+    risk_pill = {"low": "low", "medium": "medium", "high": "high"}.get(d["risk"], "medium")
+    risk_pct = {"low": 100.0, "medium": 62.0, "high": 26.0}.get(d["risk"], 50.0)
     chain_txt = L["chain_ok"] if d["chain_good"] else (L["chain_na"] if not d["chain_total"] else L["chain_bad"])
-    chain_cls = "ok" if d["chain_good"] else ("mid" if not d["chain_total"] else "bad")
+    chain_cls = "ok" if d["chain_good"] else ("warn" if not d["chain_total"] else "bad")
+    grade = d["grade"]
+    gcls = {"A+": "a", "A": "a", "B": "b", "C": "c"}.get(grade, "d")
+    if d["score"] >= 80:
+        hero_cols, hero_glow = ("#22d3ee", "#34d399"), "rgba(34,211,238,.16)"
+    elif d["score"] >= 60:
+        hero_cols, hero_glow = ("#fbbf24", "#fb923c"), "rgba(251,191,36,.16)"
+    else:
+        hero_cols, hero_glow = ("#fb7185", "#f43f5e"), "rgba(251,113,133,.18)"
 
-    kpi = f"""
-    <section class="kpis">
-      <div class="kpi hero"><div class="k-lab">{esc(L['score'])}</div><div class="k-num">{d['score']}<span>/100</span></div>
-        <div class="ring" style="--p:{d['score']}"><span>{d['score']}</span></div></div>
-      <div class="kpi"><div class="k-lab">{esc(L['pass'])}</div><div class="k-num ok-txt">{d['pass']}</div></div>
-      <div class="kpi"><div class="k-lab">{esc(L['warn'])}</div><div class="k-num mid-txt">{d['warn']}</div></div>
-      <div class="kpi"><div class="k-lab">{esc(L['fail'])}</div><div class="k-num bad-txt">{d['fail']}</div></div>
-      <div class="kpi"><div class="k-lab">{esc(L['evidence'])}</div><div class="k-num">{d['ev_ok']}<span>/{d['ev_total']}</span></div></div>
-      <div class="kpi"><div class="k-lab">{esc(L['risk'])}</div><div class="k-num {risk_cls}-txt">{esc(d['risk'].upper())}</div></div>
-      <div class="kpi"><div class="k-lab">{esc(L['chain'])}</div><div class="k-num {chain_cls}-txt">{chain_txt}</div>
-        <div class="k-sub">{d['chain_ok']}/{d['chain_total']} events</div></div>
-      <div class="kpi"><div class="k-lab">{esc(L['verdict'])}</div><div class="k-verdict">{esc(s.get('summary') or '-')}</div>
-        <div class="k-sub">{esc((prof.get('label') if zh else (prof.get('labelEn') or prof.get('label'))) or prof.get('key') or '-')} · {esc(prof.get('status') or '-')}</div></div>
+    # ---------- page head ----------
+    page_head = f"""
+    <div class="page-head">
+      <div>
+        <div class="eyebrow">{esc(L['brand_sub'])}</div>
+        <h1>{esc(L['title'])}</h1>
+        <p class="lede">{esc(L['lede'])}</p>
+      </div>
+      <div class="page-meta">
+        <span class="chip">{esc(prof_label)} · {esc(prof_status)}</span>
+        <span class="chip mono">{esc(L['generated'])} {checked_at}</span>
+        <span class="chip mono">{elapsed}s</span>
+      </div>
+    </div>"""
+
+    # ---------- hero ----------
+    pass_w = 100.0 * d["pass"] / total_checks
+    warn_w = 100.0 * d["warn"] / total_checks
+    fail_w = 100.0 * d["fail"] / total_checks
+    hero = f"""
+    <section class="hero-grid" id="overview">
+      <article class="card hero-card">
+        <div class="card-head">
+          <div><div class="eyebrow">01 · Overview</div><h2>{esc(L['overview'])}</h2></div>
+          <span class="pill {risk_pill}">{esc(L['risk'])} · {esc(d['risk'].upper())}</span>
+        </div>
+        <div class="hero-body">
+          <div class="gauge" style="--g-glow:{hero_glow}">{ring(d['score'], 196, 14, 'gHero', hero_cols)}
+            <div class="gauge-center"><b>{d['score']}</b><span>{esc(L['gauge_of'])}</span></div>
+          </div>
+          <div class="hero-info">
+            <div class="grade-row">
+              <span class="grade {gcls}">{esc(grade)}</span>
+              <span class="hero-verdict">{esc(s.get('summary') or '-')}</span>
+            </div>
+            <div class="hero-sub">{esc(prof_label)} · {esc(prof_status)} · {esc(s.get('industry') or '-')}</div>
+            <div class="stack-bar" role="img" aria-label="{d['pass']} pass / {d['warn']} warn / {d['fail']} fail">
+              <i class="ok" style="width:{pass_w:.1f}%"></i><i class="warn" style="width:{warn_w:.1f}%"></i><i class="bad" style="width:{fail_w:.1f}%"></i>
+            </div>
+            <div class="stack-legend">
+              <span><i class="dot ok"></i>{d['pass']} {esc(L['pass'])}</span>
+              <span><i class="dot warn"></i>{d['warn']} {esc(L['warn'])}</span>
+              <span><i class="dot bad"></i>{d['fail']} {esc(L['fail'])}</span>
+            </div>
+          </div>
+        </div>
+      </article>
+      <div class="kpi-grid">
+        {kpi_card('ok', 'pass', L['pass'], f"{d['pass']}<small>/{total_checks}</small>", L['kpi_pass_sub'], pass_w)}
+        {kpi_card('warn', 'warn', L['warn'], f"{d['warn']}<small>/{total_checks}</small>", L['kpi_warn_sub'], warn_w)}
+        {kpi_card('bad', 'fail', L['fail'], f"{d['fail']}<small>/{total_checks}</small>", L['kpi_fail_sub'], fail_w)}
+        {kpi_card('blue', 'evidence', L['evidence'], f"{d['ev_ok']}<small>/{d['ev_total']}</small>", L['kpi_ev_sub'], 100.0 * d['ev_ok'] / max(1, d['ev_total']))}
+        {kpi_card(risk_cls, 'risk', L['risk'], esc(d['risk'].upper()), L['kpi_risk_sub'].format(files=ws.get('filesScanned', '-')), risk_pct)}
+        {kpi_card(chain_cls if chain_cls != 'warn' else 'cyan', 'chain', L['chain'], f"{d['chain_ok']}<small>/{d['chain_total']}</small>", chain_txt, 100.0 * d['chain_ok'] / max(1, d['chain_total']))}
+      </div>
     </section>"""
 
-    dims_html = "".join(f"""
-      <div class="dim"><div class="dim-h"><b>{esc(m['name'])}</b><span>{m['pct']}%</span></div>
-        <div class="bar"><i class="ok" style="width:{round(100*m['pass']/max(1,m['pass']+m['warn']+m['fail']),1)}%"></i><i class="mid" style="width:{round(100*m['warn']/max(1,m['pass']+m['warn']+m['fail']),1)}%"></i><i class="bad" style="width:{round(100*m['fail']/max(1,m['pass']+m['warn']+m['fail']),1)}%"></i></div>
-        <div class="dim-s"><span class="ok-txt">{m['pass']} pass</span> · <span class="mid-txt">{m['warn']} warn</span> · <span class="bad-txt">{m['fail']} fail</span></div></div>"""
-                            for m in d["dims"])
+    # ---------- dimensions ----------
+    dim_cards = []
+    for i, m in enumerate(d["dims"]):
+        if m["fail"]:
+            cols = ("#fb7185", "#f43f5e")
+        elif m["warn"]:
+            cols = ("#fbbf24", "#fb923c")
+        else:
+            cols = ("#22d3ee", "#34d399")
+        dim_cards.append(f"""
+        <div class="dim-tile">
+          <div class="dim-ring">{ring(m['pct'], 88, 8, f'gDim{i}', cols)}<span>{m['pct']}%</span></div>
+          <div class="dim-name">{esc(m['name'])}</div>
+          <div class="dim-counts">
+            <span class="c-ok">{m['pass']} {esc(L['pass'])}</span>
+            <span class="c-warn">{m['warn']} {esc(L['warn'])}</span>
+            <span class="c-bad">{m['fail']} {esc(L['fail'])}</span>
+          </div>
+        </div>""")
+    dims_section = f"""
+    <section class="card" id="dimensions">
+      <div class="card-head">
+        <div><div class="eyebrow">02 · Dimensions</div><h2>{esc(L['dims'])}</h2></div>
+        <span class="chip">{esc(L['dims_note'])}</span>
+      </div>
+      <div class="dim-grid">{''.join(dim_cards)}</div>
+    </section>"""
 
-    bad_rows = [r for r in d["rows"] if str(r.get("status") or "").strip().lower() in ("fail", "warn")]
-    bad_rows = (bad_rows[:24])
-    an_html = "".join(f"""
-      <tr><td><span class="pill {esc(str(r.get('status') or '').lower())}">{esc(r.get('status'))}</span></td>
-        <td>{esc(r.get('dimension') or '')}</td><td>{esc(r.get('item') or r.get('name') or '')}</td>
-        <td class="mono">{esc(r.get('measured') or r.get('detail') or '')}</td></tr>""" for r in bad_rows) or \
-             f'<tr><td colspan="4" class="muted">{esc(L["none"])}</td></tr>'
-
+    # ---------- trend + heat ----------
     if d["trend"]:
-        mx = max([t["pass"] + t["warn"] + t["fail"] for t in d["trend"]] + [1])
-        bars = "".join(f"""
-          <div class="tbar" title="{esc(t['date'])} seq={esc(t['seq'])} pass={t['pass']} warn={t['warn']} fail={t['fail']} risk={esc(t['risk'])}">
-            <div class="stack" style="height:{round(100*(t['pass']+t['warn']+t['fail'])/mx,1)}%">
-              <i class="bad" style="flex:{max(t['fail'],0)}"></i><i class="mid" style="flex:{max(t['warn'],0)}"></i><i class="ok" style="flex:{max(t['pass'],0)}"></i>
-            </div></div>""" for t in d["trend"])
-        legend = f'<span class="lg"><i class="dot ok"></i>{esc(L["pass"])}</span><span class="lg"><i class="dot mid"></i>{esc(L["warn"])}</span><span class="lg"><i class="dot bad"></i>{esc(L["fail"])}</span>'
+        trend_body = trend_svg(d["trend"], L)
+        trend_extra = ""
     else:
-        bars, legend = f'<div class="muted">{esc(L["none"])}</div>', ""
+        trend_body = empty_state(L["trend_empty"], L["trend_empty_sub"])
+        trend_extra = ""
+    heat_body, _heat_total = heatmap_html(d["heat"], zh, L)
+    trend_section = f"""
+    <section class="duo" id="trend">
+      <article class="card">
+        <div class="card-head">
+          <div><div class="eyebrow">03 · Trend</div><h2>{esc(L['trend'])}</h2></div>
+          <div class="legend">
+            <span><i class="dot ok"></i>{esc(L['pass'])}</span>
+            <span><i class="dot warn"></i>{esc(L['warn'])}</span>
+            <span><i class="dot bad"></i>{esc(L['fail'])}</span>
+          </div>
+        </div>
+        <div class="chart-wrap">{trend_body}</div>
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <div><div class="eyebrow">04 · Activity</div><h2>{esc(L['activity'])}</h2></div>
+        </div>
+        {heat_body}
+      </article>
+    </section>"""
 
-    cell_cls = ["lv0", "lv1", "lv2", "lv3", "lv4"]
-    heat_html = "".join(
-        '<div class="hcol">' + "".join(
-            f'<i class="{cell_cls[lv]}" title="{iso} · {n}"></i>' for (dt, n, lv) in col for iso in [dt.isoformat()])
-        + "</div>" for col in d["heat"])
+    # ---------- check registry ----------
+    order = {"fail": 0, "warn": 1, "pass": 2}
+    sorted_rows = sorted(d["rows"], key=lambda r: order.get(str(r.get("status") or "").strip().lower(), 3))[:24]
+    rows_html = ""
+    for r in sorted_rows:
+        st = str(r.get("status") or "").strip().lower()
+        st_cls = st if st in ("pass", "warn", "fail") else "warn"
+        tr_cls = " is-warn" if st == "warn" else (" is-fail" if st == "fail" else "")
+        rows_html += (
+            f'<tr class="{tr_cls.strip()}">'
+            f'<td><span class="pill {st_cls}">{esc(str(r.get("status") or "-").upper())}</span></td>'
+            f'<td class="dim">{esc(r.get("dimension") or "")}</td>'
+            f'<td class="item">{esc(r.get("item") or r.get("name") or "")}</td>'
+            f'<td class="measured">{esc(r.get("measured") or r.get("detail") or "")}</td></tr>'
+        )
+    if not rows_html:
+        rows_html = f'<tr><td colspan="4" class="measured">{esc(L["none"])}</td></tr>'
+    checks_section = f"""
+    <section class="card" id="checks">
+      <div class="card-head">
+        <div><div class="eyebrow">05 · Checks</div><h2>{esc(L['checks'])}</h2></div>
+        <span class="chip">{esc(L['checks_badge'].format(f=d['fail'], w=d['warn']))}</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>{esc(L['th_status'])}</th><th>{esc(L['th_dim'])}</th><th>{esc(L['th_item'])}</th><th>{esc(L['th_measured'])}</th></tr></thead>
+          <tbody>{rows_html}</tbody>
+        </table>
+      </div>
+    </section>"""
 
-    src_bits = []
-    for k in ("networkImports", "dynamicExec", "subprocess", "credentialLiterals"):
-        if k in src:
-            v = src.get(k)
-            src_bits.append(f"<span class='chip'>{esc(k)}: {esc(v if not isinstance(v, list) else len(v))}</span>")
-    findings_html = ""
-    for f in (ws.get("findings") or [])[:8]:
-        t = f.get("type") or f.get("kind") or ""
-        m = f.get("matched") or f.get("preview") or f.get("file") or ""
-        sev = f.get("severity") or ""
-        findings_html += f"<li><span class='pill {esc(sev)}'>{esc(sev)}</span> {esc(t)} <span class='mono'>{esc(m)}</span></li>"
-    findings_html = f"<ul class='flist'>{findings_html}</ul>" if findings_html else f"<div class='muted'>{esc(L['none'])}</div>"
+    # ---------- security & context ----------
+    findings = ws.get("findings") or []
+    if findings:
+        f_items = ""
+        for f in findings[:8]:
+            sev = str(f.get("severity") or "").strip().lower()
+            sev_cls = sev if sev in ("high", "medium", "low") else "medium"
+            ftype = f.get("type") or f.get("kind") or ""
+            matched = f.get("matched") or f.get("preview") or f.get("file") or ""
+            f_items += (
+                f'<li><span class="pill {sev_cls}">{esc(sev.upper() or "-")}</span>'
+                f'<span>{esc(ftype)}</span><span class="mono">{esc(matched)}</span></li>'
+            )
+        findings_html = f'<ul class="flist">{f_items}</ul>'
+    else:
+        findings_html = empty_state(L["no_findings"], L["no_findings_sub"])
 
-    ctx = d["ctx"] or {}
-    ctx_chips = "".join(f"<span class='chip'>{esc(k)}: {esc(v)}</span>" for k, v in ctx.items()) or \
-                f"<span class='muted'>{esc(L['none'])}</span>"
-    tools_html = "".join(f"<span class='tool'>{esc(t)}</span>" for t in TOOLS)
-    advice_html = "".join(f"<li>{esc(a['zh'] if zh else a['en'])}</li>" for a in d["advice"])
+    chips = [f'<span class="chip"><span class="k">{esc(L["src_ok"])}</span><span class="v">{esc(fmt_val(src.get("ok", "-")))}</span></span>']
+    for key, lab in (("networkImports", L["network"]), ("dynamicCalls", L["dynamic"]),
+                     ("secretLiterals", L["secret_lit"]), ("sensitiveFiles", L["sensitive_files"])):
+        if key in src:
+            v = src.get(key)
+            v = len(v) if isinstance(v, list) else v
+            chips.append(f'<span class="chip"><span class="k">{esc(lab)}</span><span class="v">{esc(fmt_val(v))}</span></span>')
+    if "subprocessFiles" in src:
+        v = src.get("subprocessFiles")
+        chips.append(f'<span class="chip"><span class="k">{esc(L["subprocess"])}</span><span class="v">{esc(len(v) if isinstance(v, list) else v)}</span></span>')
+    if "subprocessOutsideAllowlist" in src:
+        chips.append(f'<span class="chip"><span class="k">{esc(L["outside"])}</span><span class="v">{esc(fmt_val(src.get("subprocessOutsideAllowlist")))}</span></span>')
+    src_chips = "".join(chips)
+
+    risk_on = {"low": "low", "medium": "mid", "high": "bad"}.get(d["risk"], "mid")
+    sec_tiles = f"""
+        <div class="risk-scale">
+          <div class="risk-track">
+            <i class="low {'on' if risk_on == 'low' else ''}"></i><i class="mid {'on' if risk_on == 'mid' else ''}"></i><i class="bad {'on' if risk_on == 'bad' else ''}"></i>
+          </div>
+          <div class="risk-labels"><span>{esc(L['risk_low'])}</span><span>{esc(L['risk_med'])}</span><span>{esc(L['risk_high'])}</span></div>
+        </div>
+        <div class="tiles">
+          <div class="tile"><span>{esc(L['findings'])}</span><b class="{risk_cls}-txt">{esc(ws.get('findingCount', 0))}</b></div>
+          <div class="tile"><span>{esc(L['files_scanned'])}</span><b>{esc(ws.get('filesScanned', '-'))}</b></div>
+          <div class="tile"><span>{esc(L['bytes_scanned'])}</span><b>{esc(ws.get('bytesScanned', '-'))}</b></div>
+          <div class="tile"><span>{esc(L['source_files'])}</span><b>{esc(src.get('filesScanned', '-'))}</b></div>
+        </div>
+        <div class="chips">{src_chips}</div>
+        {findings_html}"""
+
+    if ctx:
+        ctx_tiles = [
+            (L["ctx_artifacts"], ctx.get("artifacts", 0)),
+            (L["ctx_bytes"], ctx.get("bytes", 0)),
+            (L["ctx_history"], ctx.get("historyRecords", 0)),
+            (L["ctx_fold"], ctx.get("foldStore", 0)),
+        ]
+        ctx_tiles_html = '<div class="tiles">' + "".join(
+            f'<div class="tile"><span>{esc(k)}</span><b>{esc(v)}</b></div>' for k, v in ctx_tiles) + "</div>"
+    else:
+        ctx_tiles_html = empty_state(L["ctx_none"], L["ctx_none_sub"])
+
+    tools_html = "".join(f'<span class="tool">{esc(t)}</span>' for t in TOOLS)
+    security_section = f"""
+    <section class="duo" id="security">
+      <article class="card">
+        <div class="card-head">
+          <div><div class="eyebrow">06 · Security</div><h2>{esc(L['security'])}</h2></div>
+          <span class="pill {risk_pill}">{esc(d['risk'].upper())}</span>
+        </div>
+        {sec_tiles}
+      </article>
+      <article class="card">
+        <div class="card-head">
+          <div><div class="eyebrow">06 · Context</div><h2>{esc(L['ctx'])}</h2></div>
+        </div>
+        {ctx_tiles_html}
+        <div class="subhead">{esc(L['tools'])}</div>
+        <div class="chips">{tools_html}</div>
+      </article>
+    </section>"""
+
+    # ---------- advice ----------
+    adv_cards = ""
+    adv_cls = " single" if len(d["advice"]) == 1 else ""
+    for i, a in enumerate(d["advice"], 1):
+        adv_cards += (
+            f'<div class="advice"><span class="adv-n">{i:02d}</span>'
+            f'<p>{esc(a["zh"] if zh else a["en"])}</p></div>'
+        )
+    actions_section = f"""
+    <section class="card" id="actions">
+      <div class="card-head">
+        <div><div class="eyebrow">07 · Actions</div><h2>{esc(L['advice'])}</h2></div>
+        <span class="chip">{esc(L['advice_badge'])}</span>
+      </div>
+      <div class="advice-grid{adv_cls}">{adv_cards}</div>
+    </section>"""
+
+    topbar = f"""
+    <header class="topbar">
+      <div class="topbar-in">
+        <div class="brand">
+          <span class="brand-mark">{LOGO_SVG}</span>
+          <div class="brand-txt"><strong>{'T0数据洞察' if zh else 'T0 Data Insight'}</strong><span>{esc(L['brand_sub'])}</span></div>
+        </div>
+        <nav class="nav" aria-label="Sections">
+          <a href="#overview">{esc(L['nav_overview'])}</a>
+          <a href="#dimensions">{esc(L['nav_dims'])}</a>
+          <a href="#trend">{esc(L['nav_trend'])}</a>
+          <a href="#checks">{esc(L['nav_checks'])}</a>
+          <a href="#security">{esc(L['nav_security'])}</a>
+          <a href="#actions">{esc(L['nav_actions'])}</a>
+        </nav>
+        <div class="top-right">
+          <span class="chip live"><i></i><span>{esc(L['offline'])}</span></span>
+          <span class="chip mono">v{ver}</span>
+          <button id="themeBtn" class="icon-btn" type="button" aria-pressed="false"
+            data-title-dark="{esc(L['theme_to_light'])}" data-title-light="{esc(L['theme_to_dark'])}" title="{esc(L['theme_to_light'])}">
+            {icon('sun', 'ico ico-sun')}{icon('moon', 'ico ico-moon')}
+          </button>
+        </div>
+      </div>
+    </header>"""
+
+    footer = f"""
+    <footer class="foot">{esc(L['footer'])}<span class="sep">·</span>v{ver}<span class="sep">·</span>{esc(L['generated'])} {checked_at}</footer>"""
 
     return f"""<!DOCTYPE html>
-<html lang="{'zh-CN' if zh else 'en'}"><head><meta charset="utf-8">
+<html lang="{'zh-CN' if zh else 'en'}" data-theme="dark">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<meta name="generator" content="render_insight.py / allways-insight/2">
 <title>{esc(prof.get('key') or 'workspace')} · {esc(L['title'])}</title>
-<style>
-:root{{--bg:#f3f6fb;--card:#fff;--ink:#132038;--muted:#6b7a90;--line:#e3e9f2;--ok:#0aa77a;--mid:#e6a23c;--bad:#d9534f;--brand:#1a4480;--accent:#00b389;--soft:#7fb3f5}}
-*{{box-sizing:border-box}}body{{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",Segoe UI,sans-serif}}
-.wrap{{max-width:1440px;margin:0 auto;padding:22px 22px 40px}}
-header{{display:flex;align-items:center;gap:14px;margin-bottom:18px}}
-.logo{{width:44px;height:44px;border-radius:12px;background:var(--brand);display:grid;place-items:center;color:#fff;font-weight:700}}
-h1{{font-size:20px;margin:0}} .sub{{color:var(--muted);font-size:12px}}
-.meta{{margin-left:auto;color:var(--muted);font-size:12px;text-align:right}}
-section{{margin-bottom:16px}}
-.kpis{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}}
-.kpi{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;position:relative;min-height:86px}}
-.k-lab{{font-size:12px;color:var(--muted)}} .k-num{{font-size:26px;font-weight:700;margin-top:2px}} .k-num span{{font-size:13px;color:var(--muted);font-weight:500}}
-.k-sub{{font-size:11px;color:var(--muted);margin-top:2px}} .k-verdict{{font-weight:600;margin-top:4px;font-size:13px}}
-.kpi.hero{{background:linear-gradient(135deg,#1a4480,#0f2f5c);color:#fff;border:0}}
-.kpi.hero .k-lab{{color:#bcd3f5}} .kpi.hero .k-sub{{color:#bcd3f5}}
-.ring{{position:absolute;right:12px;top:12px;width:56px;height:56px;border-radius:50%;background:conic-gradient(#00d6a3 calc(var(--p)*1%),rgba(255,255,255,.18) 0);display:grid;place-items:center}}
-.ring span{{display:none}}
-.grid2{{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}}
-.grid2b{{display:grid;grid-template-columns:1fr 1fr;gap:16px}}
-.card{{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}}
-.card h2{{font-size:14px;margin:0 0 10px;display:flex;align-items:center;gap:8px}}
-.card h2::before{{content:"";width:4px;height:14px;border-radius:2px;background:var(--accent)}}
-.dim{{margin-bottom:11px}} .dim-h{{display:flex;justify-content:space-between;font-size:12.5px}}
-.bar{{height:9px;background:#eef2f8;border-radius:99px;overflow:hidden;display:flex;margin:4px 0 2px}}
-.bar i{{display:block;height:100%}} .bar .ok,.dot.ok,.lv3,.lv4{{background:var(--ok)}} .bar .mid,.dot.mid{{background:var(--mid)}} .bar .bad,.dot.bad{{background:var(--bad)}}
-.dim-s{{font-size:11px;color:var(--muted)}}
-table{{width:100%;border-collapse:collapse;font-size:12px}} th,td{{text-align:left;padding:6px 6px;border-bottom:1px solid var(--line);vertical-align:top}}
-th{{color:var(--muted);font-weight:600;font-size:11.5px}} .mono{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px;color:#3c4a63;word-break:break-all}}
-.pill{{display:inline-block;padding:1px 8px;border-radius:99px;font-size:11px;font-weight:600;background:#eef2f8;color:#4a5a73}}
-.pill.fail,.pill.high{{background:#fde8e7;color:#b4362f}} .pill.warn,.pill.medium{{background:#fdf3e2;color:#9b6a10}} .pill.pass,.pill.low{{background:#e2f6ef;color:#087a5a}}
-.ok-txt{{color:var(--ok)}} .mid-txt{{color:#b0771a}} .bad-txt{{color:#b4362f}} .muted{{color:var(--muted)}}
-.trend{{display:flex;align-items:flex-end;gap:4px;height:130px;padding-top:6px}}
-.tbar{{flex:1;min-width:6px;height:100%;display:flex;align-items:flex-end}}
-.stack{{width:100%;display:flex;flex-direction:column-reverse;border-radius:4px 4px 2px 2px;overflow:hidden}}
-.stack i{{display:block}} .lg{{font-size:11.5px;color:var(--muted);margin-left:10px}} .dot{{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}}
-.heat{{display:flex;gap:4px}} .hcol{{display:flex;flex-direction:column;gap:4px}}
-.heat i{{width:13px;height:13px;border-radius:3px;display:block}} .lv0{{background:#eaf0f8}} .lv1{{background:#c9e9de}} .lv2{{background:#9fdcc6}} .lv3{{background:#41c49f}} .lv4{{background:#0aa77a}}
-.chips{{display:flex;flex-wrap:wrap;gap:6px}} .chip{{background:#f1f5fb;border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:11.5px}}
-.tool{{background:#edf3fc;color:#20477f;border-radius:8px;padding:3px 9px;font-size:11.5px;font-family:ui-monospace,Menlo,monospace}}
-.flist{{margin:0;padding:0;list-style:none}} .flist li{{padding:3px 0;font-size:12px;border-bottom:1px dashed var(--line)}}
-ol.advice{{margin:0;padding-left:18px}} ol.advice li{{margin-bottom:6px}}
-footer{{color:var(--muted);font-size:11px;margin-top:18px;text-align:center}}
-@media (max-width:1000px){{.kpis{{grid-template-columns:repeat(2,1fr)}}.grid2,.grid2b{{grid-template-columns:1fr}}}}
-</style></head><body><div class="wrap">
-<header><div class="logo">T0</div><div><h1>{esc(L['title'])}</h1><div class="sub">{esc(L['sub'])}</div></div>
-<div class="meta">{esc(s.get('locale') or 'zh')} · {esc(s.get('elapsed', '-'))}s · allways-insight/1</div></header>
-{kpi}
-<section class="grid2">
-  <div class="card"><h2>{esc(L['dims'])}</h2>{dims_html}</div>
-  <div class="card"><h2>{esc(L['incoming'])}</h2><div class="trend">{bars}</div><div style="margin-top:6px">{legend}</div>
-    <h2 style="margin-top:14px">{esc(L['incoming2'])}</h2><div class="heat">{heat_html}</div>
-    <div class="sub" style="margin-top:4px">{esc(L['heat_less'])} ◻ → ◼ {esc(L['heat_more'])}</div></div>
-</section>
-<section class="card"><h2>{esc(L['anomaly'])}</h2>
-<table><thead><tr><th>status</th><th>dimension</th><th>item</th><th>measured</th></tr></thead><tbody>{an_html}</tbody></table></section>
-<section class="grid2b">
-  <div class="card"><h2>{esc(L['security'])}</h2>
-    <div class="chips" style="margin-bottom:8px">
-      <span class="pill {esc(d['risk'])}">{esc(d['risk'].upper())}</span>
-      <span class="chip">source ok: {esc(src.get('ok', '-'))}</span>
-      {''.join(src_bits)}
-      <span class="chip">workspace findings: {esc(ws.get('findingCount', 0))}</span>
-      <span class="chip">files scanned: {esc(ws.get('filesScanned', '-'))}</span>
-      <span class="chip">bytes: {esc(ws.get('bytesScanned', '-'))}</span>
-    </div>{findings_html}</div>
-  <div class="card"><h2>{esc(L['ctx'])}</h2><div class="chips">{ctx_chips}</div>
-    <h2 style="margin-top:14px">{esc(L['tools'])}</h2><div class="chips">{tools_html}</div>
-    <h2 style="margin-top:14px">{esc(L['advice'])}</h2><ol class="advice">{advice_html}</ol></div>
-</section>
-<footer>{esc(L['footer'])}</footer>
-</div></body></html>"""
+<script>{THEME_BOOT_JS}</script>
+<style>{CSS}</style>
+</head>
+<body>
+{topbar}
+<main class="wrap">
+{page_head}
+{hero}
+{dims_section}
+{trend_section}
+{checks_section}
+{security_section}
+{actions_section}
+</main>
+{footer}
+<script>{THEME_JS}</script>
+</body>
+</html>
+"""
+
+
+def kpi_card(cls, icon_name, label, val_html, sub, pct):
+    pct = max(0.0, min(100.0, float(pct)))
+    return (
+        f'<div class="kpi {cls}">'
+        f'<div class="kpi-top"><span class="kpi-ico">{icon(icon_name)}</span><span class="kpi-lab">{esc(label)}</span></div>'
+        f'<div class="kpi-val">{val_html}</div>'
+        f'<div class="kpi-sub">{esc(sub)}</div>'
+        f'<div class="kpi-meter"><i style="width:{pct:.1f}%"></i></div>'
+        '</div>'
+    )
+
+
+def empty_state(title, sub=""):
+    sub_html = f"<small>{esc(sub)}</small>" if sub else ""
+    return f'<div class="empty">{icon("check")}<div><b>{esc(title)}</b>{sub_html}</div></div>'
 
 
 def main():
@@ -382,14 +1136,17 @@ def main():
     a = ap.parse_args()
     ws = os.path.abspath(a.workspace)
     if not os.path.isdir(ws):
-        print("workspace not found", file=sys.stderr); return 2
+        print("workspace not found", file=sys.stderr)
+        return 2
     summary = load_json(os.path.join(ws, "_six_check_summary.json"))
     if not isinstance(summary, dict):
-        print("missing _six_check_summary.json — run six_check first", file=sys.stderr); return 2
+        print("missing _six_check_summary.json — run six_check first", file=sys.stderr)
+        return 2
     out = a.out if os.path.isabs(a.out) else os.path.join(ws, a.out)
     out = os.path.abspath(out)
     if not out.startswith(ws + os.sep):
-        print("output must stay inside workspace", file=sys.stderr); return 2
+        print("output must stay inside workspace", file=sys.stderr)
+        return 2
     events = load_jsonl(os.path.join(ws, "六相符_审计日志.jsonl"))
     ctxdir = os.path.join(ws, ".allways_ctx")
     ctx_info = {}
@@ -398,8 +1155,10 @@ def main():
         for root, _, fs in os.walk(ctxdir):
             for fn in fs:
                 n += 1
-                try: b += os.path.getsize(os.path.join(root, fn))
-                except OSError: pass
+                try:
+                    b += os.path.getsize(os.path.join(root, fn))
+                except OSError:
+                    pass
         ctx_info["artifacts"] = n
         ctx_info["bytes"] = b
         hist = load_json(os.path.join(ctxdir, "ctx_history.json"))
@@ -418,7 +1177,7 @@ def main():
     with open(out, "w", encoding="utf-8") as f:
         f.write(html_out)
     print(json.dumps({"out": out, "bytes": len(html_out.encode("utf-8")), "score": d["score"],
-                      "pass": d["pass"], "warn": d["warn"], "fail": d["fail"],
+                      "grade": d["grade"], "pass": d["pass"], "warn": d["warn"], "fail": d["fail"],
                       "chain": [d["chain_ok"], d["chain_total"]], "risk": d["risk"],
                       "heat_days": sum(1 for col in d["heat"] for _, n, _ in col if n)}, ensure_ascii=False))
     return 0
