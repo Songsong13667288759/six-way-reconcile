@@ -1,14 +1,14 @@
 {
   "plugin": "AllWays Reconcile Board",
-  "plugin_version": "8.4.0",
+  "plugin_version": "8.5.0",
   "policy_version": "six-way-2.0",
   "industry": "finance",
   "industry_label": "Finance & Payments",
   "industry_status": "tested",
-  "base": "/tmp/allways_demo_v84/examples/quickstart-finance",
-  "checked_at": "2026-12-25 23:52:35",
-  "now": "2026-12-25 23:52",
-  "elapsed": 0.022,
+  "base": "/tmp/allways_demo_v85",
+  "checked_at": "2026-12-26 09:04:00",
+  "now": "2026-12-26 09:04",
+  "elapsed": 0.025,
   "summary": "All six dimensions reconciled",
   "pass": 6,
   "warn": 0,
@@ -63,8 +63,8 @@
       "note": "Ownership evidence cross-checked; unauthorized content never reported as synced"
     }
   ],
-  "file_total": 13,
-  "size_mb": 0.0,
+  "file_total": 38,
+  "size_mb": 0.05,
   "audio_total": 5,
   "asset_total": 5,
   "layers": {
@@ -86,10 +86,20 @@
       {
         "key": "finance",
         "score": 5
+      },
+      {
+        "key": "ecommerce",
+        "score": 2
+      },
+      {
+        "key": "saas",
+        "score": 1
       }
     ],
     "scores": {
-      "finance": 5
+      "finance": 5,
+      "ecommerce": 2,
+      "saas": 1
     }
   },
   "redacted": false,
@@ -225,11 +235,11 @@
   "rules_file": null,
   "security": {
     "schema": "allways-netsec/1",
-    "generatedAt": "2026-12-25 23:52:36",
+    "generatedAt": "2026-12-26 09:04:00",
     "source": {
       "schema": "allways-netsec-source/1",
-      "root": "/tmp/allways_demo_v84/plugin",
-      "filesScanned": 15,
+      "root": "/Users/maca/WorkBuddy/2026-12-20-21-34-34/github_repo_six-way-reconcile",
+      "filesScanned": 17,
       "networkImports": 0,
       "dynamicCalls": 0,
       "subprocessFiles": [
@@ -254,10 +264,10 @@
       "ok": true
     },
     "workspace": {
-      "base": "/tmp/allways_demo_v84/examples/quickstart-finance",
-      "filesScanned": 13,
+      "base": "/tmp/allways_demo_v85",
+      "filesScanned": 36,
       "filesSkipped": 4,
-      "bytesScanned": 22518,
+      "bytesScanned": 60169,
       "findings": [],
       "findingCount": 0,
       "bySeverity": {

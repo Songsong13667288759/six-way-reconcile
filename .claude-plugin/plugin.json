@@ -1,7 +1,7 @@
 {
   "name": "allways-reconcile-board",
-  "version": "8.4.0",
-  "description": "AllWays Reconcile Board (T0 Data Insight) — local six-way reconciliation, audit chain, context suite and offline network/data-security audit. Ships 1 skill and a zero-auth, zero-network MCP stdio server with 10 tools.",
+  "version": "8.5.0",
+  "description": "AllWays Reconcile Board (T0 Data Insight) — local six-way reconciliation, audit chain, context suite, variance root-cause attribution & bounded forecast, release-readiness evidence pack and offline network/data-security audit. Ships 1 skill and a zero-auth, zero-network MCP stdio server with 13 tools.",
   "author": {
     "name": "Songsong13667288759",
     "url": "https://github.com/Songsong13667288759"
@@ -18,7 +18,11 @@
     "security-audit",
     "context-engineering",
     "mcp",
-    "offline"
+    "offline",
+    "variance-attribution",
+    "forecast",
+    "release-readiness",
+    "compliance-evidence"
   ],
   "skills": "./skills/"
 }

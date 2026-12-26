@@ -1,9 +1,9 @@
 {
   "schemaVersion": "1.0.0",
   "pluginIdentifier": "six-way-reconcile",
-  "pluginVersion": "8.4.0",
-  "updated": "2026-12-25",
-  "note": "Local capability catalog. 'parityOf' names the DSH ecosystem plugin whose capability CLASS is independently re-implemented here in Python standard library; no third-party code is bundled and no affiliation is claimed. v8.4 ledger display names follow mainstream LLM / Token statistics vocabulary and the stats panels of the same DSH ecosystem (Billion Context, DSH context, Better Sidebar, DSH market).",
+  "pluginVersion": "8.5.0",
+  "updated": "2026-12-26",
+  "note": "Local capability catalog. 'parityOf' names the DSH ecosystem plugin whose capability CLASS is independently re-implemented here in Python standard library; no third-party code is bundled and no affiliation is claimed. v8.4 ledger display names follow mainstream LLM / Token statistics vocabulary and the stats panels of the same DSH ecosystem (Billion Context, DSH context, Better Sidebar, DSH market). v8.5 completes the eight function pillars with variance root-cause attribution + bounded forecast and the release-readiness & compliance evidence pack.",
   "entries": [
     {
       "id": "six-check",
@@ -54,11 +54,14 @@
         "connector",
         "stdio",
         "reconcile",
-        "连接器"
+        "连接器",
+        "variance-attribution",
+        "release-readiness",
+        "十三工具"
       ],
       "entry": "mcp/server.py",
-      "summary": "Zero-auth, zero-network MCP stdio server exposing core reconciliation tools (eleven tools in total with the context suite, security audit and T0 clearing/settlement ledger engine with Token-named ledgers and four six-ledger groups); wired via mcp.json (Global edition and official-market bundle).",
-      "summaryZh": "零授权、零网络的 MCP stdio 服务，提供核心对账类工具（合计十一工具，含 T0清结六账本与四组六本账（Token 统计 / 耗时 / 调用 / 费用））；海外版通过 mcp.json 启用。",
+      "summary": "Zero-auth, zero-network MCP stdio server exposing core reconciliation tools (thirteen tools in total with the context suite, security audit, T0 clearing/settlement Token-named ledgers with four six-ledger groups, variance attribution/forecast and release readiness); wired via mcp.json (Global edition and official-market bundle).",
+      "summaryZh": "零授权、零网络的 MCP stdio 服务，提供核心对账类工具（合计十三工具，含 T0清结六账本与四组六本账（Token 统计 / 耗时 / 调用 / 费用）、差异根因归因与预测、发行就绪度与合规证据包）；海外版通过 mcp.json 启用。",
       "parityOf": null
     },
     {
@@ -183,8 +186,8 @@
         "连接器"
       ],
       "entry": "mcp/server.py",
-      "summary": "MCP tools for the layered context ledger, reversible context fold, context inspector, offline workbench and capability catalog (ten tools in total together with the core set). Plus, in the same suite, the T0 clearing/settlement engine is catalogued separately as t0-ledger.",
-      "summaryZh": "分层上下文账本、可逆上下文折叠、上下文透视、离线侧栏工作台与能力目录的 MCP 工具（与核心工具合计十个）。",
+      "summary": "MCP tools for the layered context ledger, reversible context fold, context inspector, offline workbench, capability catalog and the v8.5 variance-attribution / release-readiness tools (thirteen tools in total together with the core set). The T0 clearing/settlement engine is catalogued separately as t0-ledger.",
+      "summaryZh": "分层上下文账本、可逆上下文折叠、上下文透视、离线侧栏工作台、能力目录，以及 v8.5 差异根因归因与预测、发行就绪度与合规证据包工具（与核心工具合计十三）。",
       "parityOf": null
     },
     {
@@ -297,6 +300,60 @@
       ],
       "summary": "Upgrades the bank doctrine of daily clearing, monthly settlement and six-way tie-out to T0, named after mainstream LLM / Token statistics (DeepSeek, OpenAI, Anthropic, Gemini usage fields; Billion Context / DSH context / Better Sidebar / DSH market stats panels): idempotent event clearing keyed by event_id, same-day settlement tie-out with chained vouchers, six Token-named data-insight ledgers (Token Consumption, Token Breakdown, Cost Settlement, Quota Position, Call Voucher, Unattributed Variance; legacy keys kept as aliases) and other data ledgers tied out through four six-slot groups (token_mix, latency, invocation, cost) or arbitrary pairs.",
       "summaryZh": "将银行「日清月结六相符」升级为 T0，并采用大模型厂家主流数据与 Token 统计名称（Token 消耗账 token_consumption、Token 清分账 token_breakdown、费用结算账 cost_settlement、配额头寸账 quota_position、调用凭证账 call_voucher、未归属差异账 unattributed_variance，旧键保留别名）；按事件号幂等清分（重复扣费拦截、当日冲正、确定性清分批次）、当日结算勾稽与哈希凭证链；其他数据账本可按四组六本账（Token 构成、耗时、调用、费用，各六槽位，对应 Token 统计 / 耗时统计 / 调用统计 / 费用统计面板）或任意账本对按声明式规则勾稽，缺槽位只记 WARN。"
+    },
+    {
+      "id": "variance-attrib",
+      "name": "Variance root-cause attribution & bounded forecast",
+      "nameZh": "差异根因归因与预测",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "tags": [
+        "variance",
+        "attribution",
+        "root-cause",
+        "forecast",
+        "trend",
+        "prediction",
+        "diff",
+        "residual",
+        "差异",
+        "归因",
+        "根因",
+        "预测",
+        "残差"
+      ],
+      "entry": "modules/variance_attrib.py",
+      "summary": "Deterministic root-cause attribution for reconciliation and T0 variances (duplicate entry, missing side, timing/deadline, rounding, unit scale, billing/cache classification, data quality, rule error; residuals stay explicitly unattributed) plus an OLS linear-trend forecast with MAE/RMSE/MAPE, one-step holdout error and a 90% prediction interval; fewer than 3 points yields no forecast.",
+      "summaryZh": "对账与 T0 差异的确定性根因归因（重复入账、单边漏记、时间性/时限、舍入、数量级、计费/缓存归类、数据质量、规则错误；残差明确标为未归因），并给出普通最小二乘线性趋势预测、MAE/RMSE/MAPE、一步留出回测误差与 90% 预测区间；少于 3 个观测点不出预测。",
+      "parityOf": null
+    },
+    {
+      "id": "release-readiness",
+      "name": "Release readiness & compliance evidence pack",
+      "nameZh": "发行就绪度与合规证据包",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "tags": [
+        "release",
+        "readiness",
+        "compliance",
+        "evidence",
+        "pack",
+        "checksums",
+        "audit",
+        "packaging",
+        "发行",
+        "就绪度",
+        "合规",
+        "证据包",
+        "校验和"
+      ],
+      "entry": "modules/release_readiness.py",
+      "summary": "Local deterministic package audit (manifest, dual editions, catalog, MCP tool contract, docs and MIT license, offline source baseline, supplied checksum/test evidence, hygiene) with a 0-100 score and ready/conditional/blocked verdict, emitting a Markdown + JSON (+ optional deterministic ZIP) evidence pack; missing evidence is WARN and the pack is a self-assessment, not a certification.",
+      "summaryZh": "本地确定性包体审计（清单、双版本、能力目录、MCP 工具契约、文档与 MIT 许可、离线源码基线、已提供的校验和/测试证据、包体卫生），给出 0-100 分与 ready/conditional/blocked 结论，输出 Markdown + JSON（可选确定性 ZIP）证据包；缺失证据只记 WARN，且属于自评而非认证。",
+      "parityOf": null
     }
   ]
 }

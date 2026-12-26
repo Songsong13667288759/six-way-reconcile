@@ -18,6 +18,8 @@ Tools (all local, all bounded to the workspace the caller passes):
   - capability_catalog    : list / search / inspect / check / export bundled capabilities
   - security_audit        : offline network-security baseline + masked workspace PII/secret scan
   - t0_ledger             : T0 clearing + T0 settlement + six Token-named data-insight ledgers, four six-ledger stats groups and other-ledger tie-out
+  - variance_attribution  : variance root-cause attribution + bounded linear trend forecast on daily series
+  - release_readiness     : local release-readiness audit and compliance evidence pack (Markdown/JSON/optional ZIP)
 
 The server spawns only the bundled scripts in this plugin with a fixed argv
 list (no shell). Logs go to stderr; stdout carries JSON-RPC frames only.
@@ -351,11 +353,79 @@ TOOLS = [
         "annotations": dict(WRITE_ANNOTATIONS, title="T0 clearing, settlement & six Token-named data-insight ledgers"),
     },
     {
+        "name": "variance_attribution",
+        "title": "Variance root-cause attribution & bounded forecast",
+        "description": (
+            "Attribute reconciliation variances to deterministic root causes and forecast the daily "
+            "variance series. Reads workspace variance CSVs (six-way amount/date-limit differences and "
+            "T0 other-ledger differences), an optional T0 summary JSON for blocked-duplicate context and "
+            "explanations, and an optional daily series CSV (date,variance). Taxonomy: duplicate_entry, "
+            "missing_on_right, missing_on_left, timing_or_deadline, rounding, unit_scale, "
+            "billing_classification, data_quality, rule_error, plus explicitly unattributed residuals "
+            "(amount_mismatch / unclassified). Forecast is ordinary-least-squares linear trend with MAE / "
+            "RMSE / MAPE, residual std, one-step holdout error and a 90% prediction interval; fewer than "
+            "3 observations yields forecast.available=false (never fabricated). Writes <out>.md and "
+            "<out>.json inside the workspace only; no network. Heuristics explain structure, they are not "
+            "proof of fraud, and residuals need human review."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "workspace": {"type": "string", "description": "Absolute path of the workspace directory."},
+                "variance": {"type": "string", "description": "Workspace-relative variance CSV (default: auto-discover 六相符_金额勾稽差异.csv / T0清结_其他账本差异.csv)."},
+                "t0": {"type": "string", "description": "Workspace-relative T0 summary JSON (default: auto-discover T0清结_六本账.json)."},
+                "series": {"type": "string", "description": "Workspace-relative daily series CSV with date,variance columns (default: auto-discover)."},
+                "out": {"type": "string", "description": "Output prefix, plain filename without extension (default: 六相符_差异归因与预测)."},
+                "horizon": {"type": "integer", "minimum": 1, "maximum": 12, "default": 3,
+                            "description": "Forecast days ahead (1-12, default 3)."},
+                "locale": {"type": "string", "enum": ["en", "zh"], "default": "en"},
+                "init_sample": {"type": "boolean", "default": False,
+                                "description": "Write deterministic sample variance/series inputs if missing, then analyze."},
+                "sample": {"type": "boolean", "default": False,
+                           "description": "Mark outputs as sample data (workflow validation, not a certificate)."},
+                "strict": {"type": "boolean", "default": False,
+                           "description": "Exit 1 when unattributed residuals remain."}
+            },
+            "required": ["workspace"],
+            "additionalProperties": False
+        },
+        "annotations": dict(WRITE_ANNOTATIONS, title="Variance root-cause attribution & bounded forecast"),
+    },
+    {
+        "name": "release_readiness",
+        "title": "Release-readiness audit & compliance evidence pack",
+        "description": (
+            "Run a local, deterministic release-readiness audit of the bundled plugin package and write a "
+            "compliance evidence pack into the workspace: verdict ready / conditional / blocked, score "
+            "0-100, grade and per-check details. Checks: manifest, dual-edition consistency, catalog "
+            "integrity, MCP tool contract (tool count, handlers, openWorldHint=false), documentation & "
+            "MIT license, offline source baseline, checksum verification and test evidence when supplied, "
+            "package hygiene. Missing checksum/test evidence yields WARN, never a fabricated PASS. Writes "
+            "<out>.md and <out>.json (and <out>.zip with zip=true) inside the workspace; no network. This "
+            "is a self-assessment evidence pack, not a certification, legal opinion or marketplace approval."
+        ),
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "workspace": {"type": "string", "description": "Absolute path of the workspace directory that receives the evidence pack."},
+                "out": {"type": "string", "description": "Output prefix, plain filename without extension (default by locale: 发行就绪度与合规证据包 / Release_Readiness_Evidence_Pack)."},
+                "locale": {"type": "string", "enum": ["en", "zh"], "default": "en"},
+                "checksums": {"type": "string", "description": "Workspace-relative sha256sum-style checksums file to verify."},
+                "tests": {"type": "string", "description": "Workspace-relative test evidence file (JSON total/passed or unittest output text)."},
+                "zip": {"type": "boolean", "default": False,
+                        "description": "Also write a deterministic evidence ZIP (pack + indexed evidence copies)."}
+            },
+            "required": ["workspace"],
+            "additionalProperties": False
+        },
+        "annotations": dict(WRITE_ANNOTATIONS, title="Release-readiness audit & compliance evidence pack"),
+    },
+    {
         "name": "capability_catalog",
         "title": "Browse bundled capability catalog",
         "description": (
             "Read-only browse, search, inspect, integrity-check and export the bundled "
-            "capability catalog (13 entries; Domestic export omits MCP entries). Listing "
+            "capability catalog (15 entries; Domestic export omits MCP entries). Listing "
             "bundled local capabilities only: downloads nothing, contacts no registry."
         ),
         "inputSchema": {
@@ -384,6 +454,8 @@ INSPECT_SCRIPT = os.path.join(ROOT, "modules", "ctx_inspect.py")
 WORKBENCH_SCRIPT = os.path.join(ROOT, "modules", "workbench.py")
 NETSEC_SCRIPT = os.path.join(ROOT, "modules", "netsec_guard.py")
 T0_SCRIPT = os.path.join(ROOT, "modules", "t0_ledger.py")
+VARIANCE_SCRIPT = os.path.join(ROOT, "modules", "variance_attrib.py")
+READINESS_SCRIPT = os.path.join(ROOT, "modules", "release_readiness.py")
 
 
 def _log(*parts):
@@ -903,6 +975,109 @@ def tool_t0_ledger(args):
             "structuredContent": structured, "isError": rc == 2}
 
 
+def tool_variance_attribution(args):
+    ws = _workspace(args)
+    locale = args.get("locale", "en")
+    if locale not in ("en", "zh"):
+        raise ValueError("'locale' must be 'en' or 'zh'")
+    horizon = args.get("horizon", 3)
+    if isinstance(horizon, bool) or not isinstance(horizon, int) or not (1 <= horizon <= 12):
+        raise ValueError("'horizon' must be an integer between 1 and 12")
+    cmd = [sys.executable, VARIANCE_SCRIPT, ws, "--json", "--locale", locale,
+           "--horizon", str(horizon)]
+    if args.get("out") is not None:
+        out = _plain_name(args.get("out"), "out")
+        cmd += ["--out", out]
+    else:
+        out = "六相符_差异归因与预测"
+    for key, flag in (("variance", "--variance"), ("t0", "--t0"), ("series", "--series")):
+        if args.get(key) is not None:
+            rel = args.get(key)
+            if not isinstance(rel, str) or not rel.strip() or os.path.isabs(rel):
+                raise ValueError(f"'{key}' must be a workspace-relative file path")
+            full = _inside(ws, rel.strip(), must_exist=False)
+            cmd += [flag, os.path.relpath(full, ws).replace(os.sep, "/")]
+    for arg, flag in (("init_sample", "--init-sample"), ("sample", "--sample"), ("strict", "--strict")):
+        if args.get(arg):
+            cmd.append(flag)
+    rc, stdout, stderr = _run_split(cmd)
+    data = {}
+    if stdout.lstrip().startswith("{"):
+        try:
+            data = json.loads(stdout)
+        except ValueError:
+            data = {}
+    structured = {"exit_code": rc}
+    if data:
+        for k in ("verdict", "attribution", "forecast", "t0Context", "sources",
+                  "boundary", "sample", "pluginVersion", "locale"):
+            if k in data:
+                structured[k] = data[k]
+        a = data.get("attribution", {})
+        f = data.get("forecast", {})
+        body = ("variance_attribution %s | variances=%s attributed=%s unattributed=%s | rate=%s%% | forecast=%s" % (
+            data.get("verdict"), a.get("totalVariances"), a.get("attributedCount"),
+            a.get("unattributedCount"), a.get("attributionRate", 0) * 100,
+            ("%s/%s" % (f.get("direction"), f.get("confidence"))) if f.get("available") else f.get("reason")))
+        body += "\nwritten: %s.md, %s.json" % (out, out)
+    else:
+        structured["error"] = (stderr or stdout)[:400]
+        body = (stdout + stderr).strip() or ("exit_code=" + str(rc))
+    return {"content": [{"type": "text", "text": body}],
+            "structuredContent": structured, "isError": rc == 2}
+
+
+def tool_release_readiness(args):
+    ws = _workspace(args)
+    locale = args.get("locale", "en")
+    if locale not in ("en", "zh"):
+        raise ValueError("'locale' must be 'en' or 'zh'")
+    prefix = args.get("out")
+    if prefix is not None:
+        prefix = _plain_name(prefix, "out")
+    else:
+        prefix = "Release_Readiness_Evidence_Pack" if locale == "en" else "发行就绪度与合规证据包"
+    cmd = [sys.executable, READINESS_SCRIPT, ROOT, "--out-dir", ws, "--out", prefix,
+           "--locale", locale, "--json"]
+    for key, flag in (("checksums", "--checksums"), ("tests", "--tests")):
+        if args.get(key) is not None:
+            rel = args.get(key)
+            if not isinstance(rel, str) or not rel.strip() or os.path.isabs(rel):
+                raise ValueError(f"'{key}' must be a workspace-relative file path")
+            full = _inside(ws, rel.strip(), must_exist=True)
+            cmd += [flag, full]
+    if args.get("zip"):
+        cmd.append("--zip")
+    rc, stdout, stderr = _run_split(cmd)
+    data = {}
+    if stdout.lstrip().startswith("{"):
+        try:
+            data = json.loads(stdout)
+        except ValueError:
+            data = {}
+    structured = {"exit_code": rc}
+    if data:
+        for k in ("verdict", "score", "grade", "passed", "warn", "failed", "checkCount",
+                  "toolCount", "capabilityCount", "missingEvidence", "checks", "boundary",
+                  "version", "locale"):
+            if k in data:
+                structured[k] = data[k]
+        outputs = [prefix + ".md", prefix + ".json"]
+        if args.get("zip"):
+            outputs.append(prefix + ".zip")
+        structured["outputs"] = outputs
+        body = ("release_readiness %s | score=%.1f %s | %d PASS / %d WARN / %d FAIL | tools=%s capabilities=%s" % (
+            data.get("verdict"), data.get("score", 0), data.get("grade"),
+            data.get("passed", 0), data.get("warn", 0), data.get("failed", 0),
+            data.get("toolCount"), data.get("capabilityCount")))
+        body += "\nwritten: " + ", ".join(outputs)
+    else:
+        structured["error"] = (stderr or stdout)[:400]
+        body = (stdout + stderr).strip() or ("exit_code=" + str(rc))
+    return {"content": [{"type": "text", "text": body}],
+            "structuredContent": structured, "isError": rc == 2}
+
+
 HANDLERS = {
     "six_way_reconcile": tool_six_way_reconcile,
     "render_dashboard": tool_render_dashboard,
@@ -915,6 +1090,8 @@ HANDLERS = {
     "capability_catalog": tool_capability_catalog,
     "security_audit": tool_security_audit,
     "t0_ledger": tool_t0_ledger,
+    "variance_attribution": tool_variance_attribution,
+    "release_readiness": tool_release_readiness,
 }
 
 
@@ -942,7 +1119,7 @@ def handle(message):
             "serverInfo": {"name": SERVER_NAME, "title": "AllWays Reconcile Board",
                            "version": SERVER_VERSION},
             "instructions": (
-                "Local reconciliation, T0 clearing/settlement, context-suite and security-audit server: eleven tools. Start with "
+                "Local reconciliation, T0 clearing/settlement, context-suite, security-audit, variance-attribution and release-readiness server: thirteen tools. Start with "
                 "six_way_reconcile on an absolute workspace path, then render_dashboard. "
                 "Context tools: context_ledger (layered compression), context_fold "
                 "(reversible fold/refold/unfold/search/status), inspect_context "
@@ -955,7 +1132,14 @@ def handle(message):
                 "token_consumption, token_breakdown, cost_settlement, quota_position, call_voucher, "
                 "unattributed_variance — plus four six-ledger groups token_mix / latency / invocation / cost "
                 "and other-ledger tie-out; idempotent by event_id, hash-chained vouchers, local record reconciliation "
-                "only — it never moves money and never fabricates platform events). "
+                "only — it never moves money and never fabricates platform events), "
+                "variance_attribution (deterministic root-cause attribution of variance CSVs plus a bounded "
+                "OLS linear-trend forecast with residual error and 90% prediction interval — no trained ML, "
+                "unattributed residuals stay explicit, fewer than 3 points yields forecast.available=false), "
+                "and release_readiness (local package audit — manifest, editions, catalog, MCP contract, docs, "
+                "offline baseline, supplied checksums/test evidence, hygiene — writing a Markdown/JSON/optional "
+                "ZIP compliance evidence pack; missing evidence is WARN, and it is a self-assessment, not a "
+                "certification or marketplace approval). "
                 "Never claim platform-side auto-sync: event-driven persistence requires "
                 "platform APIs that this server does not have. Industry profiles on the "
                 "ladder configured -> tested -> verified: 'tested' means fixture-tested "

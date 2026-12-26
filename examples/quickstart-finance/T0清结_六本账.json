@@ -2,11 +2,11 @@
   "schema": "allways-t0-summary/1",
   "tool": "t0_ledger.py",
   "plugin": "AllWays Reconcile Board",
-  "plugin_version": "8.4.0",
+  "plugin_version": "8.5.0",
   "policy_version": "t0-1.0",
-  "generated_at": "2026-12-25 23:52:36",
+  "generated_at": "2026-12-26 09:04:05",
   "locale": "zh",
-  "workspace": "quickstart-finance",
+  "workspace": "allways_demo_v85",
   "date": "2026-12-25",
   "verdict": "PASS",
   "pass": 6,
@@ -697,7 +697,7 @@
       "bob": "270.00"
     }
   },
-  "elapsed": 0.039,
+  "elapsed": 0.03,
   "sample": true,
   "redacted": false
 }

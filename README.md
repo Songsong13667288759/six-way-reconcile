@@ -1,6 +1,6 @@
 # AllWays Reconcile Board
 
-**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.4.0** (Cross-Industry · Dual Edition: Domestic CN + Global)
+**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.0** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
 A local, financial-grade reconciliation and dashboard plugin for multi-platform
 data synchronization — **any industry plugs in via configuration; music & audio is
@@ -15,6 +15,20 @@ layers** (Real-Time Clear → Reconcile → Real-Time Settle → Evidence). Prod
 reproducible Markdown, CSV, JSON and self-contained HTML dashboards, plus a
 tamper-evident chained SHA-256 audit log.
 
+## What v8.5.0 adds — variance attribution & forecast + release-readiness evidence pack (eight pillars complete)
+
+v8.5.0 delivers the two formerly reserved function classes (⑦ and ⑧), so all eight function pillars are now bundled, tested and shipped locally.
+
+| Upgrade | Detail |
+|---|---|
+| **Variance root-cause attribution** (`modules/variance_attrib.py`, MCP `variance_attribution`, catalog `variance-attrib`) | Reads declarative-rule and T0 other-ledger variance CSVs plus optional T0 context (`T0清结_六本账.json`) and attributes every row deterministically: `duplicate_entry`, `missing_on_right`, `missing_on_left`, `timing_or_deadline`, `rounding`, `unit_scale`, `billing_classification`, `data_quality`, `rule_error`; `amount_mismatch` / `unclassified` stay explicitly **unattributed**. Each row carries confidence, absolute variance and evidence codes; causes aggregate by absolute amount with share, confidence and recommended action; attribution rate is reported by amount and by count |
+| **Bounded trend forecast** | Ordinary least-squares linear trend on a daily variance series (≥3 points) with slope/day, in-sample MAE / RMSE / MAPE, residual std, one-step holdout error and a 90% prediction interval; fewer than 3 observations yields `forecast.available=false` with a reason — never a fabricated forecast. Statistical extrapolation on local data only; not a trained ML model and not a guarantee |
+| **Release-readiness audit** (`modules/release_readiness.py`, MCP `release_readiness`, catalog `release-readiness`) | Nine weighted local checks (weights total 100): manifest 15 · dual editions 10 · catalog 10 · MCP tool contract 15 (loads `mcp/server.py` locally, verifies tool count, unique names, annotations, `HANDLERS` parity) · documentation & MIT license 10 · offline source baseline 10 · checksum verification 10 · test evidence 10 · package hygiene 10 → 0-100 score, grade A+/A/B/C/D and verdict `ready` / `conditional` / `blocked` |
+| **Compliance evidence pack** | Writes `<out>.md` + `<out>.json` (and optional deterministic `<out>.zip`) with per-check details and a SHA-256 evidence index; supplied `--checksums` / `--tests` evidence must pass, and **omitted evidence is WARN, never PASS**. Clearly a self-assessment and evidence-collection aid — not a certification, legal opinion, penetration test or marketplace approval |
+| **Surfaces** | MCP **thirteen tools** (adds `variance_attribution` and `release_readiness`), catalog **fifteen capabilities**, `--init-sample` deterministic variance/series samples (10 rows covering the taxonomy + 8-day series), CLI/MCP docs and schema IDs `allways-variance-attribution/1` / `allways-release-readiness/1`; all local, zero network, zero credentials, zero telemetry |
+
+**Roadmap — 八功能全部落地**: ① T0清 / T0结 + 六本数据洞察账本 ② 分层上下文账本 ③ 可逆折叠 + 上下文透视 ④ 离线侧栏工作台 ⑤ 能力目录 + 市场 feed ⑥ 离线网络安全体检 ⑦ 差异根因归因与预测 ⑧ 发行就绪度与合规证据包 — all eight function pillars are delivered as of v8.5.0 and will keep iterating together; no reserve item remains unshipped, and no capability beyond local, deterministic, offline operation is claimed. 中文：**八大功能全部落地，后续持续同步迭代**。
+
 ## What v8.4.0 adds — LLM / Token statistics naming + four six-ledger groups
 
 **Naming upgrade**: every T0 ledger display name now follows mainstream LLM-vendor Token statistics (OpenAI, Anthropic, Gemini, DeepSeek usage fields) and the DSH-ecosystem stats panels (Billion Context, DSH context, Better Sidebar, DSH market: Token stats, Latency stats, Invocation stats, Cost stats). Legacy keys stay as aliases and output file names are unchanged.
@@ -28,10 +42,6 @@ tamper-evident chained SHA-256 audit log.
 | **费用六本账** (`cost`, 费用统计) | — | `input_cost` 输入费用账 · `output_cost` 输出费用账 · `cache_read_cost` 缓存读费用账 · `cache_write_cost` 缓存写费用账 · `tool_cost` 工具费用账 · `cost_variance` 费用差异账 |
 | **Groups in `t0_ledgers.json`** | pairs only → optional `groups` | Each group maps six slot names to `pairs[].id`; per-group PASS/WARN/FAIL; missing slot → `other_group_incomplete` WARN (evidence gating); unknown group / slot / missing pair → FAIL; explanations downgrade group variances to WARN |
 | **Sample & board** | — | `--init-sample` adds 8 usage ↔ bill sample files (tokens / latency / calls / cost); sample declares 4 groups × 6 slots + orders ↔ receipts (25 rules, all PASS); insight board T0 panel shows four group cards with slot status chips and a group summary row |
-
-**Roadmap — 六底蕴 · 八储备**: the six bundled function classes (① T0清 / T0结 + 六本数据洞察账本 ② 分层上下文账本 ③ 可逆折叠 + 上下文透视 ④ 离线侧栏工作台 ⑤ 能力目录 + 市场 feed ⑥ 离线网络安全体检) keep iterating in lock-step; two reserve function classes are queued for v8.5+ — ⑦ 差异根因归因（方差归因与预测）and ⑧ 发行就绪度与合规证据包（尚未实现，仅作储备，不在此版本宣称可用）. 中文：**六大功能持续同步迭代，两大储备功能继往开来（v8.5+，未落地不宣称）**。
-
-**Roadmap — 六底蕴 · 八储备**: the six bundled function classes (① T0清 / T0结 + 六本数据洞察账本 ② 分层上下文账本 ③ 可逆折叠 + 上下文透视 ④ 离线侧栏工作台 ⑤ 能力目录 + 市场 feed ⑥ 离线网络安全体检) keep iterating in lock-step; two reserve function classes are queued for v8.5+ — ⑦ 差异根因归因（方差归因与预测）and ⑧ 发行就绪度与合规证据包（尚未实现，仅作储备，不在此版本宣称可用）. 中文：**六大功能持续同步迭代，两大储备功能继往开来（v8.5+，未落地不宣称）**。
 
 ## What v8.3.0 adds — T0 Clear, T0 Settle & six data-insight ledgers
 
@@ -57,7 +67,7 @@ v8.0.0 adds an offline **network & data security audit** and **16-vendor distrib
 | Recommendations & compliance map | 10 engineering recommendations with PRC Cybersecurity Law / Data Security Law / PIPL references and overseas expectations (GDPR Art.5/25, OWASP ASVS), plus explicit boundaries: not a penetration test, not legal advice, not a compliance certificate |
 | `--security-report` + summary `security` | `six_check.py` always records a `security` block (source baseline + bounded workspace scan, 120 files / 128 KB) in `_six_check_summary.json` and stdout `SECURITY risk=…`; `--security-report` writes `六相符_网络安全体检.md`; the dashboard shows posture and a risk banner; `catalog.py` lists `netsec-guard` (12 entries) |
 | MCP `security_audit` (10th tool) | Offline audit over MCP; `report=true` writes the Markdown report; `max_files` 50–1000; masked output only; workspace-bound |
-| 16-vendor distribution packages (`tools/build_vendors.py` + `tools/vendors.json`) | Per-vendor zip with the full edition payload plus adapter: Claude Code plugin (`.claude-plugin/plugin.json` + `marketplace.json` + `.mcp.json` + Claude skill zip), Gemini CLI extension (`gemini-extension.json` + `GEMINI.md`), OpenAI-compatible tool schemas (Chat Completions + Responses), Amazon Bedrock Converse `toolConfig`, generic MCP stdio config + `AGENTS.md`; tool schemas generated live from `mcp/server.py` (10 tools) |
+| 16-vendor distribution packages (`tools/build_vendors.py` + `tools/vendors.json`) | Per-vendor zip with the full edition payload plus adapter: Claude Code plugin (`.claude-plugin/plugin.json` + `marketplace.json` + `.mcp.json` + Claude skill zip), Gemini CLI extension (`gemini-extension.json` + `GEMINI.md`), OpenAI-compatible tool schemas (Chat Completions + Responses), Amazon Bedrock Converse `toolConfig`, generic MCP stdio config + `AGENTS.md`; tool schemas generated live from `mcp/server.py` (13 tools) |
 | Vendors covered | Anthropic (Claude), OpenAI (GPT / ChatGPT), Google DeepMind (Gemini), xAI (Grok), Alibaba (Qwen), DeepSeek, ByteDance (Doubao), Moonshot (Kimi), Zhipu (GLM), Tencent (Hunyuan), Baidu (ERNIE), Huawei (Pangu), Meta (Llama / Muse), Mistral AI, NVIDIA (Nemotron), Amazon (Nova) — 8 overseas (Global) + 8 domestic (CN), reproducible zips with `CHECKSUMS.sha256` and `VENDOR.json`; see `marketplace/VENDOR_MATRIX.md` |
 | Official CodeBuddy market PR bundle (`tools/build_official_pr.py`) | Offline builder for a PR against `https://cnb.cool/codebuddy/marketplace`: `plugins/six-way-reconcile/` from the CN payload (no dev-only files, plain `8.0.0`, concise zh/en descriptions), root `mcp.json` wired with `${CODEBUDDY_PLUGIN_ROOT}`, publisher-supplied HTTPS links (homepage / support / privacy / terms required, repository optional; non-HTTPS and placeholder hosts rejected), patch + PR body + reviewer notes + manifest; `official-pr-bundle-ready` only when the required links are supplied, always `submitted: false`, `listed: false` |
 | Honest status | `distribution-package-ready`, `submitted: false`, `listed: false` — prepared packages only; no listing, approval, download figure or vendor endorsement is claimed, and adapters must be re-checked against each vendor's current docs |
@@ -171,12 +181,14 @@ No external connector is enabled in the base/Domestic form, no credentials are
 required, and there are no network calls. Runs fully locally with Python 3
 standard library.
 
-## Capability modules (`modules/`, v8.4.0 suite)
+## Capability modules (`modules/`, v8.5.0 suite)
 
 Five capability classes, two reconciliation helpers (v7), one security guard
-(v8) and the T0 clearing/settlement ledger engine (v8.3) are bundled as independent Python standard-library implementations (no
-third-party code; no affiliation with the DSH ecosystem plugins whose capability
-classes they mirror — see `modules/README.md`):
+(v8), the T0 clearing/settlement ledger engine (v8.3/v8.4) and the v8.5
+variance-attribution and release-readiness pillars are bundled as independent
+Python standard-library implementations (no third-party code; no affiliation
+with the DSH ecosystem plugins whose capability classes they mirror — see
+`modules/README.md`):
 
 | Module | Capability class | What it does |
 |---|---|---|
@@ -189,6 +201,8 @@ classes they mirror — see `modules/README.md`):
 | `modules/reconcile_rules.py` | declarative tie-out | Amount (amount or qty × unit, tolerance) and date-limit rules with per-row variance rows and bilingual labels |
 | `modules/t0_ledger.py` | T0 clearing & settlement ledgers | **T0清** (idempotent clearing by `event_id`, duplicate blocking, same-day reversals, batch `T0C-…`), **T0结** (same-day settlement tie-out per account / batch, hash-chained `T0V-…` vouchers), **six Token-named T0 data-insight ledgers** (Token Consumption `token_consumption` / Token Breakdown `token_breakdown` / Cost Settlement `cost_settlement` / Quota Position `quota_position` / Call Voucher `call_voucher` / Unattributed Variance `unattributed_variance` ↔ 账账 / 账款 / 账实 / 账据 / 账表) and **other data ledgers** via `t0_ledgers.json` (`pairs` + four six-slot groups `token_mix` / `latency` / `invocation` / `cost`) |
 | `modules/netsec_guard.py` | network & data security audit | Source baseline (no network imports, no dynamic execution, subprocess allowlist) + bounded workspace scan for keys, tokens, passwords, IDs, bank cards, phones and e-mails with masked hits, risk level and compliance-oriented recommendations |
+| `modules/variance_attrib.py` | variance root-cause attribution & forecast (v8.5) | Deterministic attribution of variance rows into 9 structural causes + explicit unattributed residuals, aggregation by absolute variance, and an OLS linear-trend forecast with MAE/RMSE/MAPE, holdout error and 90% prediction interval (`allways-variance-attribution/1`) |
+| `modules/release_readiness.py` | release readiness & compliance evidence pack (v8.5) | Nine weighted local package checks → 0-100 score, grade and ready/conditional/blocked verdict, Markdown + JSON + optional deterministic ZIP evidence pack with SHA-256 evidence index (`allways-release-readiness/1`) |
 
 ```bash
 python3 modules/ctx_ledger.py notes/ --budget 4000 --out 上下文账本
@@ -202,7 +216,10 @@ python3 modules/catalog.py feed --edition global --out feed.json
 python3 modules/netsec_guard.py <workspace> --locale zh --report 六相符_网络安全体检.md
 python3 modules/t0_ledger.py . --init-sample --sample   # T0清 / T0结 / six ledgers demo
 python3 modules/t0_ledger.py <workspace> --locale zh --json
-python3 tools/build_vendors.py --out dist/v8.0.0   # 16 vendor packages
+python3 modules/variance_attrib.py <workspace> --init-sample --sample --locale zh
+python3 modules/variance_attrib.py <workspace> --series 差异归因_序列.csv --horizon 3
+python3 modules/release_readiness.py <plugin-root> --out-dir dist --checksums CHECKSUMS.sha256 --tests tests.json --zip
+python3 tools/build_vendors.py --out dist/v8.5.0   # 16 vendor packages
 ```
 
 Boundaries stated up front: compression and folding are extractive (not
@@ -251,6 +268,12 @@ unverified sync or industry claims, no data leaving the machine.
 音乐或任何单一行业，**音乐/音频只是首个已实测类别**。按四账（权益账 / 业务对象账 /
 资产账 / 合规账）× 四层（实时清 → 对账 → 实时结 → 凭证）对任意行业工作区做六维交叉
 互证，输出 Markdown/CSV/JSON/HTML 看板与防篡改 SHA-256 链式审计日志。
+
+**v8.5.0 新增（补齐第八大功能：差异根因归因与预测 + 发行就绪度与合规证据包，八项功能全部落地）**：
+① 第 7 项功能 `modules/variance_attrib.py`（MCP 第 12 个工具 `variance_attribution`，能力目录 `variance-attrib`）：读取声明式勾稽差异与 T0 其他账本差异 CSV、T0 摘要（拦截重复扣费与已说明差异）及按日差异序列，按确定性规则归因为重复入账/重复扣费、右表漏记、左表漏记、时间性/时限、舍入尾差、数量级/单位错配、计费口径/缓存归类、数据质量、规则配置错误；`amount_mismatch` 与 `unclassified` 明确保留为**未归因残差**，不冒充已解释；每行带置信度、绝对差额与证据码，根因按绝对金额汇总占比/置信度/建议动作，归因率分金额口径与笔数口径。
+② 预测：按日差异序列做普通最小二乘线性趋势（≥3 个观测点），输出每日斜率、样本内 MAE/RMSE/MAPE、残差标准差、一步留出回测误差与 90% 预测区间；少于 3 点返回 `forecast.available=false` 并说明原因，绝不伪造预测；仅为本地统计外推，不是训练型机器学习模型，也不是承诺。
+③ 第 8 项功能 `modules/release_readiness.py`（MCP 第 13 个工具 `release_readiness`，能力目录 `release-readiness`）：九项加权本地检查（清单 15、双版本一致 10、能力目录 10、MCP 工具契约 15、文档与 MIT 许可 10、离线源码基线 10、校验和验证 10、测试证据 10、包体卫生 10，合计 100）→ 0-100 分、A+/A/B/C/D 等级与 `ready` / `conditional` / `blocked` 结论；输出 Markdown + JSON + 可选确定性 ZIP 证据包（含 SHA-256 证据索引）；未提供校验和/测试证据只记 WARN 绝不计 PASS；属于自评与证据归集，不是认证、法律意见、渗透测试或市场审批。
+④ 界面与文档：MCP 十三工具、能力目录 15 条（国内导出 13 条）；`--init-sample` 生成 10 行覆盖全分类的样例差异与 8 日样例序列；全本地离线、零网络、零凭据、零遥测。
 
 **v8.4.0 新增（账本命名升级：大模型 / Token 统计口径 + 四组其他数据六本账）**：
 ① T0 六本数据洞察账本改用主流大模型 / Token 统计名称（旧键保留为别名，输出文件名不变）：**Token 消耗账** `token_consumption`（旧 event）、**Token 清分账** `token_breakdown`（旧 clear）、**费用结算账** `cost_settlement`（旧 settle）、**配额头寸账** `quota_position`（旧 position）、**调用凭证账** `call_voucher`（旧 voucher）、**未归属差异账** `unattributed_variance`（旧 variance）；命名参照 OpenAI（prompt/completion/cached tokens）、Anthropic（input/output/cache_read/cache_creation tokens）、Gemini（promptTokenCount/candidatesTokenCount/cachedContentTokenCount）、DeepSeek（prompt_cache_hit/miss_tokens）与 DSH 生态统计面板（Billion Context / DSH context / Better Sidebar / DSH market 的 Token 统计、耗时统计、调用统计、费用统计）。

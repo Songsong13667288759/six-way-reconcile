@@ -30,9 +30,13 @@ Logs are written to stderr; stdout carries JSON-RPC frames only.
 | `render_workbench` | plain `output` HTML inside the workspace | write annotations | Offline sidebar workbench (7 tabs, command palette) |
 | `capability_catalog` | none (read-only) | `readOnlyHint=true` | List/search/info/check/export/feed of bundled capabilities |
 | `security_audit` | optional `六相符_网络安全体检.md` with `report=true` | `readOnlyHint=false` | Offline network-security baseline + masked workspace scan for keys, tokens, passwords, IDs, bank cards, phones and e-mails; risk level and recommendations; raw values never emitted |
+| `t0_ledger` | `T0清结_*` outputs inside the workspace; appends one chained audit event unless `no_audit=true` | write annotations | T0 Clear / T0 Settle + six Token-named data-insight ledgers + four six-ledger groups (`token_mix`, `latency`, `invocation`, `cost`) + other-ledger tie-out; evidence gating |
+| `variance_attribution` | `<out>.md` + `<out>.json` inside the workspace | write annotations | Deterministic variance root-cause attribution (residuals stay explicit) + bounded OLS trend forecast with 90% interval; no trained ML |
+| `release_readiness` | `<out>.md` + `<out>.json` (+ `<out>.zip` with `zip=true`) inside the workspace | write annotations | Nine-check package readiness audit and compliance evidence pack; missing checksum/test evidence is WARN, not a fabricated PASS; self-assessment only |
 
-Ten tools in total: four core reconciliation tools, five context-suite tools and
-`security_audit`. Every tool validates its arguments first: `workspace` must be an existing
+Thirteen tools in total: four core reconciliation tools, five context-suite tools,
+`security_audit`, `t0_ledger`, `variance_attribution` and `release_readiness`.
+Every tool validates its arguments first: `workspace` must be an existing
 absolute directory; `output` must be a plain filename (no path separators);
 `industry` and `locale` are restricted to known values; `rules` must be a workspace-relative path (absolute or `..` rejected); fold block ids must
 match `f<n>-<8 hex>`; `target` lies in 0.05–0.95 and `window` is >= 100; `max_files`

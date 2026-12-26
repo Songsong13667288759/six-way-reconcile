@@ -4,6 +4,19 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.5.0 — 2026-12-26 (八项功能全部落地：差异根因归因与预测 + 发行就绪度与合规证据包)
+
+- **第 7 项功能 — 差异根因归因与预测** `modules/variance_attrib.py`（MCP `variance_attribution`，能力目录 `variance-attrib`，schema `allways-variance-attribution/1`）：
+  - 输入自动发现 `六相符_金额勾稽差异.csv` / `T0清结_其他账本差异.csv`、`T0清结_六本账.json`（拦截重复扣费上下文与 `t0_explanations`）和 `date,variance` 日序列；`--init-sample` 写入 10 行覆盖全分类的样例差异与 8 日样例序列。
+  - 确定性根因分类：`duplicate_entry`（重复入账/重复扣费）· `missing_on_right` · `missing_on_left` · `timing_or_deadline` · `rounding` · `unit_scale`（10/100/1000/10000 倍数量级）· `billing_classification`（计费口径/缓存归类）· `data_quality` · `rule_error`；`amount_mismatch` 与 `unclassified` 明确为**未归因残差**（`attributed=false`），不冒充已解释。每行带 `rowId`、置信度、绝对差额与证据码；根因按绝对金额汇总占比/置信度/建议动作；同时给出金额口径与笔数口径归因率；`--strict` 有残差时退出 1。
+  - 线性趋势预测：日序列 ≥3 点做普通最小二乘，输出每日斜率、截距、样本内 MAE/RMSE/MAPE、残差标准差、一步留出回测误差与 90% 预测区间（t=1.645 正态近似）；少于 3 点返回 `forecast.available=false` 与原因，绝不伪造预测；边界为本地统计外推、非训练型机器学习模型、非承诺。
+- **第 8 项功能 — 发行就绪度与合规证据包** `modules/release_readiness.py`（MCP `release_readiness`，能力目录 `release-readiness`，schema `allways-release-readiness/1`）：
+  - 九项加权本地检查（合计 100）：`manifest` 15 · `editions` 10 · `catalog` 10 · `mcp_contract` 15（本地加载 `mcp/server.py`，校验工具数、唯一名、必填字段、`HANDLERS` 对齐、`openWorldHint=false`、版本一致）· `documentation` 10（9 份必需文档 + MIT 许可全文 + 版本提及）· `offline_baseline` 10（复用 `netsec_guard.scan_source`）· `integrity_checksums` 10（`--checksums` sha256sum 校验）· `tests_evidence` 10（JSON 或 unittest 文本，`--tests`）· `hygiene` 10（无 `.DS_Store`/敏感文件，缓存计入排除说明）。
+  - 评分：PASS 计全权重、WARN 计半权重、FAIL 计 0 → 0–100 分与 A+/A/B/C/D 等级；结论 `ready`（全部 PASS 且已提供校验和+测试证据）/ `conditional`（无 FAIL 但有 WARN）/ `blocked`（任一 FAIL，退出 1）。未提供校验和/测试证据只记 WARN，绝不伪造 PASS。
+  - 输出 `<out>.md` + `<out>.json` + 可选确定性 `<out>.zip`（固定时间戳，含证据副本书），附 SHA-256 证据索引与边界声明：自评与证据归集，不是认证、法律意见、渗透测试或市场审批；全本地、零网络。
+- **MCP / 能力目录 / 文档**：MCP 工具 11 → **13**（新增 `variance_attribution`、`release_readiness`）；能力目录 13 → **15** 条（国内导出 13 条，仍省略 2 个 MCP 条目）；`mcp/README.md`、`SKILL.md`、`modules/README.md`、`references/tool-contract.md`、README 中英、插件清单与双版本 `plugin.ext.json` / listing 同步；版本 8.5.0（`+cn` / `+global`）。
+- **验证**：`tests/test_plugin.py` 60/60（新增 v8.5 模块/预测/门控/T0 上下文/MCP 用例）、`tests/test_industry_trials.py` 5/5、`catalog check` 15 capabilities / 0 problems、官方校验器 valid；详见发行回执。
+
 ## 8.4.0 — 2026-12-25 (账本命名升级：大模型 / Token 统计口径 + 四组其他数据六本账)
 
 - **六本 T0 数据洞察账本改用主流大模型 / Token 统计命名**（旧键保留为别名，输出文件名不变，`ledgers[]` 增 `alias` / `aliases`）：

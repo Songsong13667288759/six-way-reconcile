@@ -8,9 +8,9 @@
   "plugins": [
     {
       "name": "six-way-reconcile",
-      "description": "T0数据洞察：跨行业六相符对账引擎 + 上下文账本 + 离线网络安全体检；全本地运行，零网络、零凭据、零遥测。",
-      "description_en": "T0 Data Insight: cross-industry six-way reconciliation engine with context ledger and offline network/data-leak audit; fully local, zero network/credentials/telemetry.",
-      "version": "8.4.0",
+      "description": "T0数据洞察：跨行业六相符对账引擎 + 上下文账本 + 差异根因归因与预测 + 发行就绪度与合规证据包 + 离线网络安全体检；零网络、零凭据、零遥测。",
+      "description_en": "T0 Data Insight: cross-industry six-way reconciliation engine with context ledger, variance root-cause attribution & forecast, release-readiness evidence pack and offline network/data-leak audit; zero network/credentials/telemetry.",
+      "version": "8.5.0",
       "source": "./",
       "license": "MIT",
       "author": {
@@ -25,7 +25,13 @@
         "security-audit",
         "mcp-server",
         "xlsx",
-        "dashboard"
+        "dashboard",
+        "variance-attribution",
+        "forecast",
+        "release-readiness",
+        "evidence-pack",
+        "差异归因",
+        "发行就绪度"
       ],
       "homepage": "https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK",
       "repository": "https://github.com/Songsong13667288759/six-way-reconcile"

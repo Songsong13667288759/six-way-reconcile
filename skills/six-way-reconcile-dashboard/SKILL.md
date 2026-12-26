@@ -1,9 +1,9 @@
 ---
 name: six-way-reconcile-dashboard
-description: Use when the user needs cross-industry reconciliation of local data, audit of persisted asset/manifest snapshots, baseline drift comparison, or a "AllWays Reconcile Board" / "Real-Time Clear, Real-Time Settle, Real-Time Six-Way Reconcile" dashboard — for music, e-commerce, finance, SaaS, logistics, healthcare, manufacturing, education, government or any of the 360 lines. Typical Chinese prompts: 「跑一下六相符核对」「按电商/金融/物流口径做对账」「保存基线，对比上次差异」「生成实时六相符看板」「核对一下资产和清单有没有对上」「验证审计日志有没有被篡改」「做一份跨行业清分结算看板」「把长会话压到预算内并保留出处」「看看上下文被什么占满了」「生成离线侧栏工作台」「搜一下上下文压缩能力」「做一次网络安全与数据泄露体检」「生成全部厂商发行包」. Typical English prompts: "run a six-way reconciliation", "save a baseline and compare drift", "reconcile with industry ecommerce", "generate the English reconcile board", "verify the audit chain", "compress these notes within a token budget", "inspect what the context is made of", "build the offline sidebar workbench", "search bundled capabilities", "run a network-security and data-leak audit", "run T0 clearing and settlement", "reconcile the six Token-named T0 data-insight ledgers and other ledgers", "upgrade daily clearing / monthly settlement to T0", "name the six ledgers after Token statistics", "tie out token_mix / latency / invocation / cost six-ledger groups", "build all vendor distribution packages". 「T0清、T0结、六本账对一下」「按日清月结六相符做 T0 升级版清分结算」「把事件流水、结算、余额和其他账本对平」.
+description: Use when the user needs cross-industry reconciliation of local data, audit of persisted asset/manifest snapshots, baseline drift comparison, or a "AllWays Reconcile Board" / "Real-Time Clear, Real-Time Settle, Real-Time Six-Way Reconcile" dashboard — for music, e-commerce, finance, SaaS, logistics, healthcare, manufacturing, education, government or any of the 360 lines. Typical Chinese prompts: 「跑一下六相符核对」「按电商/金融/物流口径做对账」「保存基线，对比上次差异」「生成实时六相符看板」「核对一下资产和清单有没有对上」「验证审计日志有没有被篡改」「做一份跨行业清分结算看板」「把长会话压到预算内并保留出处」「看看上下文被什么占满了」「生成离线侧栏工作台」「搜一下上下文压缩能力」「做一次网络安全与数据泄露体检」「生成全部厂商发行包」. Typical English prompts: "run a six-way reconciliation", "save a baseline and compare drift", "reconcile with industry ecommerce", "generate the English reconcile board", "verify the audit chain", "compress these notes within a token budget", "inspect what the context is made of", "build the offline sidebar workbench", "search bundled capabilities", "run a network-security and data-leak audit", "run T0 clearing and settlement", "reconcile the six Token-named T0 data-insight ledgers and other ledgers", "upgrade daily clearing / monthly settlement to T0", "name the six ledgers after Token statistics", "tie out token_mix / latency / invocation / cost six-ledger groups", "attribute these variances to root causes and forecast the trend", "prepare a release-readiness and compliance evidence pack", "build all vendor distribution packages". 「T0清、T0结、六本账对一下」「按日清月结六相符做 T0 升级版清分结算」「把事件流水、结算、余额和其他账本对平」.
 ---
 
-# AllWays Reconcile Board — Cross-Industry Six-Way Reconciliation Skill (v8.4.0)
+# AllWays Reconcile Board — Cross-Industry Six-Way Reconciliation Skill (v8.5.0)
 
 Follow the financial control model of **four ledgers** (Entitlement / Entity /
 Asset / Compliance) × **four layers** (Real-Time Clear → Reconcile → Real-Time
@@ -75,9 +75,10 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
 7. **One-command CI gate**: `python3 scripts/run_checks.py <workspace>`.
 8. **MCP surface (Global edition only)**: when the workspace client exposes the
    `reconcile` MCP server (`mcp/server.py`), the same operations are available as
-   eleven tools: `six_way_reconcile`, `render_dashboard`, `verify_audit_chain`,
+   thirteen tools: `six_way_reconcile`, `render_dashboard`, `verify_audit_chain`,
    `list_industry_profiles`, `context_ledger`, `context_fold`, `inspect_context`,
-   `render_workbench`, `capability_catalog`, `security_audit` and `t0_ledger`. Inputs and paths are constrained
+   `render_workbench`, `capability_catalog`, `security_audit`, `t0_ledger`,
+   `variance_attribution` and `release_readiness`. Inputs and paths are constrained
    to the workspace; invalid arguments return an error result, never a trace.
    Skill invocation stays the default in the base and Domestic editions, where
    no MCP connector is declared.
@@ -103,8 +104,9 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
       Ctrl/Cmd+K); no shell or terminal, never executes commands;
     - `python3 modules/catalog.py list|search|facets|recommend|info|check|export|feed|new-industry ... [--edition cn|global] [--surface cli|mcp] [--format md]`
       — browse, facet, get explainable local recommendations, verify (including
-      profile key-field consistency) and export bundled capabilities (13 entries
-      incl. `ctx-fold`, `reconcile-rules`, `xlsx-lite`, `netsec-guard`, `t0-ledger` and module MCP tools), or
+      profile key-field consistency) and export bundled capabilities (15 entries
+      incl. `ctx-fold`, `reconcile-rules`, `xlsx-lite`, `netsec-guard`, `t0-ledger`,
+      `variance-attrib`, `release-readiness` and module MCP tools), or
       emit `allways-market-feed/2` per edition; `new-industry <key>` scaffolds a
       new industry profile from `profiles/_template.json`;
     - `python3 modules/t0_ledger.py <workspace> [--events F] [--settlements F] [--balances F] [--ledgers F] [--explanations F] [--locale zh|en] [--redact] [--sample] [--strict] [--no-audit] [--json] [--init-sample]`
@@ -123,6 +125,25 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
       evidence is WARN (never a fabricated PASS); it reconciles records only — it
       never moves money, calls a platform API or invents an event stream;
       `--init-sample` writes deterministic sample inputs;
+    - `python3 modules/variance_attrib.py <workspace> [--variance FILE ...] [--t0 FILE] [--series FILE] [--out 六相符_差异归因与预测] [--locale zh|en] [--horizon 3] [--init-sample] [--sample] [--strict] [--json]`
+      — v8.5 **差异根因归因与预测**: deterministic root-cause taxonomy
+      (duplicate_entry, missing_on_right/left, timing_or_deadline, rounding,
+      unit_scale, billing_classification, data_quality, rule_error; residuals
+      stay explicitly unattributed as amount_mismatch / unclassified), attribution
+      rate by absolute amount and count, per-cause confidence and action, and a
+      bounded OLS linear-trend forecast with MAE/RMSE/MAPE, one-step holdout
+      error and 90% prediction interval (fewer than 3 points yields no forecast,
+      never fabricated); writes `<out>.md` / `<out>.json`; `--init-sample` writes
+      deterministic variance/series samples;
+    - `python3 modules/release_readiness.py [ROOT] [--out-dir DIR] [--out PREFIX] [--locale zh|en] [--checksums FILE] [--tests FILE] [--zip] [--json]`
+      — v8.5 **发行就绪度与合规证据包**: nine weighted local checks (manifest,
+      dual editions, catalog integrity, MCP tool contract, documentation & MIT
+      license, offline source baseline, supplied checksum verification, supplied
+      test evidence, package hygiene) → 0-100 score, grade and
+      ready/conditional/blocked verdict, Markdown + JSON + optional deterministic
+      ZIP evidence pack with SHA-256 evidence index; missing checksum/test
+      evidence is WARN, never PASS; it is a self-assessment, not a certification,
+      legal opinion or marketplace approval;
     - `python3 modules/xlsx_lite.py <file.xlsx> [--json]` — first-worksheet
       cached values (read-only, never evaluates formulas or date serials);
     - `python3 modules/reconcile_rules.py --rules FILE [--workspace DIR] [--locale zh|en] [--json] [--out CSV]`
@@ -168,6 +189,9 @@ that repeats a table's own header row is reported as duplicate-header drift.
 ## Constraints
 
 - Never fabricate data, statuses, or platform capabilities.
+- Never present a variance forecast as a guarantee and never hide unattributed
+  residuals; never call release readiness `ready` a certification or marketplace
+  approval — missing checksum/test evidence stays WARN.
 - Never label a `configured` or `tested` industry profile as `verified`: the
   ladder is `configured -> tested -> verified`, `tested` means fixture-tested
   only, and only music has live verified evidence so far.

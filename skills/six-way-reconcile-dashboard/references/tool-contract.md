@@ -153,6 +153,8 @@ if any event is missing, out of sequence, or tampered with.
 | `capability_catalog` | `modules/catalog.py` | true | false | true | false |
 | `security_audit` | `modules/netsec_guard.py` | false (optional `六相符_网络安全体检.md` with `report=true`) | false | true | false |
 | `t0_ledger` | `modules/t0_ledger.py` | false (declared `T0清结_*` outputs + one audit event) | false | true | false |
+| `variance_attribution` | `modules/variance_attrib.py` | false (named `.md` / `.json` inside the workspace) | false | true | false |
+| `release_readiness` | `modules/release_readiness.py` | false (named `.md` / `.json` / optional `.zip` inside the workspace) | false | true | false |
 
 `six_way_reconcile` accepts `redact`, `sample` and `rules` (workspace-relative
 path) in addition to the CLI flags; `list_industry_profiles` returns each
@@ -160,12 +162,23 @@ profile's `entityKeyFields`, `entityKeyNames`, `status` and `statusLadder`
 with the rule that `tested` means fixture-tested only and never equals
 `verified`.
 
-Eleven tools in total (four core + five context-suite tools + `security_audit` + `t0_ledger`).
+Thirteen tools in total (four core + five context-suite tools + `security_audit` + `t0_ledger` + `variance_attribution` + `release_readiness`).
 `t0_ledger` accepts `workspace`, optional workspace-relative `events` / `settlements` /
 `balances` / `ledgers` / `explanations`, `locale` (`en`/`zh`), and booleans
 `redact`, `sample`, `strict`, `init_sample`, `no_audit`; it returns `verdict`,
 `pass` / `warn` / `fail`, `ledgers[6]`, `t0` (clear / settle / position / other)
 and the variance list; exit code `2` maps to `isError`.
+`variance_attribution` accepts `workspace`, optional workspace-relative
+`variance`, `t0`, `series`, plain `out` prefix, `horizon` (1–12, default 3),
+`locale`, and booleans `init_sample`, `sample`, `strict`; it returns `verdict`,
+`attribution` (counts, rates, aggregated `causes`, per-row evidence; residuals
+stay `attributed=false`), `forecast` (OLS trend with MAE/RMSE/MAPE, holdout
+error, 90% interval or `available=false`), `t0Context` and `sources`.
+`release_readiness` accepts `workspace` (output directory), plain `out` prefix,
+`locale`, workspace-relative `checksums` / `tests` files and boolean `zip`; it
+returns `verdict` (ready / conditional / blocked), 0–100 `score`, `grade`,
+nine `checks`, `toolCount`, `capabilityCount`, `missingEvidence`, `outputs`;
+missing checksum/test evidence is WARN, never PASS.
 `security_audit` accepts `workspace`, optional `locale`, `report` (bool) and
 `max_files` (50–1000, default 200); it returns masked findings only and the
 risk level, never raw sensitive values. `context_fold`
@@ -201,6 +214,8 @@ JSON-RPC 2.0, protocol revision `2025-06-18`; `initialize`, `notifications/initi
 | `catalog.py list\|search\|facets\|recommend\|info\|check\|export\|feed` (+ `--surface`, `--format md`, `--edition`) | true | only the named `--out` file if given | true | false |
 | `netsec_guard.py [workspace] [--json] [--report FILE] [--strict]` | true | optional workspace-relative Markdown report (validated, no escaping path) | true | false |
 | `t0_ledger.py <workspace>` (+ `--events` / `--settlements` / `--balances` / `--ledgers` / `--explanations`, `--locale`, `--redact`, `--sample`, `--strict`, `--no-audit`, `--json`, `--init-sample`, `--only-init`) | true | `T0清结_六本账.json` / `.md`, six `T0清结_*账.csv`, `T0清结_结算明细.csv`, `T0清结_凭证.jsonl`, `T0清结_其他账本差异.csv`, optional sample inputs, one chained audit event (unless `--no-audit`) | true | false |
+| `variance_attrib.py <workspace>` (+ `--variance FILE ...`, `--t0 FILE`, `--series FILE`, `--out PREFIX`, `--locale`, `--horizon`, `--init-sample`, `--sample`, `--strict`, `--json`) | true | `<out>.md`, `<out>.json`, optional sample variance/series inputs | true | false |
+| `release_readiness.py [ROOT]` (+ `--out-dir`, `--out PREFIX`, `--locale`, `--checksums FILE`, `--tests FILE`, `--zip`, `--json`) | true | `<out>.md`, `<out>.json`, optional deterministic `<out>.zip` in `--out-dir` | true | false |
 
 `netsec_guard.py` is offline: AST-parses bundled scripts (`modules/`, `mcp/`,
 `skills/`) for network imports / dynamic execution / subprocess allowlist
@@ -210,6 +225,25 @@ cards, phones, e-mails and sensitive filenames; hits are masked as
 `••••[length]` (raw values are never printed, written or stored). Exit 1 on
 high risk, 1 on medium with `--strict`, 2 on bad arguments. It is a hygiene
 checklist, not a penetration test, legal advice or a compliance certificate.
+
+`variance_attrib.py` (schema `allways-variance-attribution/1`) attributes every
+variance row to a deterministic cause (`duplicate_entry`, `missing_on_right`,
+`missing_on_left`, `timing_or_deadline`, `rounding`, `unit_scale`,
+`billing_classification`, `data_quality`, `rule_error`; `amount_mismatch` /
+`unclassified` remain explicitly unattributed) with confidence and evidence
+codes, aggregates by absolute variance, and forecasts the daily series by OLS
+linear trend (MAE, RMSE, MAPE, residual std, one-step holdout error, 90%
+prediction interval; fewer than 3 points yields no forecast). It is heuristic
+attribution and statistical extrapolation, not proof of fraud or a guarantee.
+
+`release_readiness.py` (schema `allways-release-readiness/1`) runs nine weighted
+local checks (manifest, dual editions, catalog, MCP contract via local module
+load, documentation & MIT license, offline source baseline, checksum
+verification, test evidence, package hygiene) and writes a Markdown/JSON
+evidence pack plus an optional deterministic ZIP with SHA-256 evidence index.
+Verdict is `ready` only when every check passes with supplied checksum + test
+evidence, `conditional` on WARN, `blocked` on FAIL; it is a self-assessment,
+not a certification, legal opinion or marketplace approval.
 
 `t0_ledger.py` implements the bank accounting doctrine 「日清月结六相符」 upgraded to
 T0: **T0清** (idempotent clearing keyed by `event_id`; identical replays are
@@ -264,7 +298,7 @@ workspace scans. `workbench.py` adds a fold panel, a copy-only command palette
 context snapshot panel. `catalog.py` can filter by `--surface cli|mcp`, compute
 `facets`, rank bundled capabilities with `recommend` (explicit match reasons,
 no popularity data), emit `allways-market-feed/2` via `feed --edition cn|global`
-(CN 7 entries / Global 9) and export `--format md`. Exit codes: `0` success,
+(CN 13 entries / Global 15) and export `--format md`. Exit codes: `0` success,
 `1` catalog integrity failure / unknown id, `2` bad path, empty input, invalid
 budget/merge file, unknown block or an output escaping the workspace, `3` fold
 integrity failure (tampered/missing original blob).

@@ -2,7 +2,7 @@
 
 **Offline, audit-grade six-way reconciliation for any industry — packaged as a Claude Code plugin, a Gemini CLI extension, a WorkBuddy / CodeBuddy plugin and a plain MCP stdio server.**
 
-[中文 README](README.md) · [Release v8.4.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.4.0) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
+[中文 README](README.md) · [Release v8.5.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.0) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
 
 > One local capability, zero network, zero credentials, zero telemetry. Everything runs on Python 3 standard library.
 
@@ -19,11 +19,25 @@ Reproduce locally on the bundled fixture (`examples/quickstart-finance/`):
 
 ```bash
 python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en
-# SIX-CHECK v8.4.0 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
+# SIX-CHECK v8.5.0 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
 python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html
 ```
 
 The fixture ships with its six-dimension evidence (realtime snapshot, entity index, synced assets with magic headers, layered inventory, full manifest, ownership document), a 2-event SHA-256 audit chain, both English boards and four fault-injection expectations — see [`examples/README.md`](examples/README.md).
+
+---
+
+## What v8.5.0 adds — variance attribution, bounded forecast & release-readiness evidence pack (eight pillars complete)
+
+| Upgrade | Detail |
+|---|---|
+| **Variance root-cause attribution** (`modules/variance_attrib.py`) | Reads declared tie-out variance CSVs and `T0清结_六本账.json` / `T0清结_其他账本差异.csv`, then classifies each row into one of nine structural causes: `duplicate_entry`, `missing_on_right`, `missing_on_left`, `timing_or_deadline`, `rounding`, `unit_scale`, `billing_classification`, `data_quality`, `rule_error`. Rows that no rule explains stay as explicit `amount_mismatch` / `unclassified` residuals — never silently attributed |
+| **Evidence per row** | Deterministic `VA-…` row id, absolute variance, confidence (`high` / `medium` / `low`) and evidence codes such as `type=amount_diff`, `ratio~1000`, `rule_context=billing_or_cache`; causes are aggregated by absolute amount with share and recommended action |
+| **T0 linkage** | Blocked duplicates, conflicts and other-ledger variances from T0 are carried into the report; T0-sourced rows remain open (`partial`) until they have an explicit T0 explanation, then flip to `t0Explained` with the given reason |
+| **Bounded forecast** | Ordinary-least-squares linear trend on the daily variance series: slope, intercept, MAE, RMSE, MAPE, residual std, one-step holdout backtest error, direction, confidence, and a 90% prediction interval for 1–12 days. Fewer than 3 points → `available: false` (`insufficient_points`), never a fabricated forecast |
+| **Release-readiness score** (`modules/release_readiness.py`) | Nine weighted checks summing to 100: manifest 15 · editions 10 · catalog 10 · MCP contract 15 (loads `mcp/server.py`, asserts 13 tools, annotations and handler parity) · documentation 10 · offline baseline 10 · integrity checksums 10 · tests evidence 10 · hygiene 10. PASS = full, WARN = half, FAIL = 0; grades A+ / A / B / C / D |
+| **Compliance evidence pack** | Verdict `ready` / `conditional` / `blocked`; optional deterministic ZIP with the report plus copies of 17 key artifacts (manifest, overlays, catalog, server, docs) and SHA-256 index. Self-assessment only — not a certification, legal opinion, penetration test or marketplace approval |
+| **Surfaces** | CLI, MCP tools `variance_attribution` and `release_readiness` (11 → 13 tools), catalog entries `variance-attrib` and `release-readiness` (13 → 15 capabilities); sample outputs: 10 variances → 90% count / 93.75% amount attributed, 8-day series slope +2.24/day with 3-day forecast; readiness with checksums + tests evidence = 100.0 / A+ |
 
 ---
 
@@ -41,7 +55,7 @@ The fixture ships with its six-dimension evidence (realtime snapshot, entity ind
 | **Groups in `t0_ledgers.json`** | pairs only → optional `groups` | Each group maps six slots to `pairs[].id`; per-group PASS/WARN/FAIL; missing slot → `other_group_incomplete` WARN; unknown group / slot / missing pair → FAIL; explanations downgrade group variances to WARN |
 | **Sample & board** | — | `--init-sample` adds 8 usage ↔ bill sample files; sample declares 4 groups × 6 slots + orders ↔ receipts (25 rules, all PASS); insight board shows four group cards with slot chips and a group summary row |
 
-**Roadmap — six foundations · eight reserves**: the six bundled function classes (① T0 clear / settle + six Token-named data-insight ledgers ② layered context ledger ③ reversible fold + context inspector ④ offline sidebar workbench ⑤ capability catalog + market feed ⑥ offline network-security audit) keep iterating in lock-step; two reserve classes are queued for v8.5+ — ⑦ variance root-cause attribution, ⑧ release-readiness & compliance evidence pack (not implemented yet, not claimed as available in this version).
+**Eight function pillars — all implemented as of v8.5.0**: ① T0 clear / settle + six Token-named data-insight ledgers ② layered context ledger ③ reversible fold + context inspector ④ offline sidebar workbench ⑤ capability catalog + market feed ⑥ offline network-security audit ⑦ variance root-cause attribution & bounded forecast ⑧ release-readiness & compliance evidence pack.
 
 ---
 
@@ -76,7 +90,7 @@ claude plugin marketplace add Songsong13667288759/six-way-reconcile
 claude plugin install allways-reconcile-board@allways-reconcile
 ```
 
-This registers one skill (`six-way-reconcile-dashboard`) and one MCP stdio server (`reconcile`, 11 tools).
+This registers one skill (`six-way-reconcile-dashboard`) and one MCP stdio server (`reconcile`, 13 tools).
 
 ### Gemini CLI extension
 
@@ -112,7 +126,7 @@ No API key, no account, no outbound connection is needed or used.
 
 ---
 
-## Eleven MCP tools
+## Thirteen MCP tools
 
 | Tool | What it does |
 |---|---|
@@ -126,7 +140,9 @@ No API key, no account, no outbound connection is needed or used.
 | `render_workbench` | Offline sidebar workbench HTML (7 tabs, dark mode, command palette, copy-only) |
 | `security_audit` | Offline source baseline + masked workspace scan for secrets and personal data |
 | `t0_ledger` | T0 clear / T0 settle, six Token-named data-insight ledgers, and four six-slot groups (token_mix / latency / invocation / cost) plus other ledger pairs (`--sample` runs a built-in synthetic fixture) |
-| `capability_catalog` | Search the bundled 13-capability catalog and market feed |
+| `variance_attribution` | Attribute declared rule variances and T0 other-ledger differences to root causes (duplicate, missing side, timing, rounding, unit scale, billing/cache classification, data quality, rule error) with explicit unattributed residuals and a bounded OLS trend forecast (90% interval, backtest error) |
+| `release_readiness` | Nine weighted release-readiness checks (manifest, editions, catalog, MCP contract, docs, offline baseline, checksums, tests evidence, hygiene) with a score/grade and an optional deterministic compliance evidence ZIP |
+| `capability_catalog` | Search the bundled 15-capability catalog and market feed |
 
 ---
 
@@ -140,6 +156,8 @@ No API key, no account, no outbound connection is needed or used.
 - **Audit chain**: every check appends a chained SHA-256 event; `verify_audit_chain` detects tampering, and the dashboard shows pass/warn/fail trend, activity heatmap and security posture.
 - **Security audit** (`modules/netsec_guard.py`): AST baseline of bundled scripts (0 network imports, 0 dynamic code execution, `subprocess` only in a disclosed allowlist), plus a bounded workspace scan for private keys, cloud/API tokens, JWTs, password assignments, resident IDs, bank cards, phones, e-mails and key files. Every hit is masked (`••••[length]`) — raw values never leave the file, never printed, never stored. Risk levels `high` / `medium` / `low`. It is a hygiene checklist — **not** a penetration test, legal advice or a compliance certificate.
 - **Shareable by default**: `--redact` hashes identifiers across Markdown / CSV / JSON / stdout; `--sample` marks demo output.
+- **Variance attribution & forecast (v8.5.0)**: `modules/variance_attrib.py` explains variances with deterministic structural causes, keeps residuals explicit, and projects the daily variance trend with an OLS fit, holdout backtest and 90% interval (statistical extrapolation only — not a trained ML model, not a guarantee).
+- **Release readiness (v8.5.0)**: `modules/release_readiness.py` scores nine weighted evidence checks, never fakes PASS for missing evidence (WARN / half weight), and can bundle a reproducible evidence ZIP (`--checksums`, `--tests`, `--zip`).
 - **T0 clear / settle ledgers (v8.4.0)**: `modules/t0_ledger.py` clears events idempotently, settles same-day with hash-chained vouchers and ties out six Token-named data-insight ledgers plus four six-ledger groups; `render_insight.py` renders the T0 section.
 - **Panoramic insight board (v8.2.0, "Aurora Glass")**: `render_insight.py` fuses summary, audit events, context history, T0 ledgers and catalog into one offline HTML — animated SVG health gauge with grade, six ring meters, verdict trend chart, 26-week activity heat-map, full check registry, security posture scale, footprint tiles and ranked advice; dark theme by default with a persistent light theme, zero external assets.
 
@@ -150,6 +168,8 @@ No API key, no account, no outbound connection is needed or used.
 ```bash
 python3 modules/catalog.py check
 python3 modules/t0_ledger.py <workspace> --init-sample --sample   # T0 clear + T0 settle + six Token-named ledgers + four six-ledger groups
+python3 modules/variance_attrib.py <workspace> --init-sample       # variance root-cause attribution + bounded forecast
+python3 modules/release_readiness.py <workspace> --zip            # 9-check release readiness + evidence pack (WARN when evidence not supplied)
 python3 modules/netsec_guard.py                                  # expect risk=low on source baseline
 python3 skills/six-way-reconcile-dashboard/scripts/six_check.py <workspace> --security-report
 python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py <workspace>
@@ -162,5 +182,5 @@ python3 mcp/server.py                                            # stdio JSON-RP
 
 - **Release status**: this repository is a public, directly installable plugin source (Claude Code, Gemini CLI, WorkBuddy / CodeBuddy, generic MCP). It is **not** listed in the Anthropic, OpenAI, Google or Amazon official marketplaces; per-vendor packages are built and marked `distribution-package-ready` with `submitted: false`, `listed: false`. No endorsement by any vendor is claimed.
 - **Not a hosted service**: nothing is uploaded, synced or persisted remotely; there is no telemetry and no analytics.
-- **Scope**: reconciliation control tooling, not an accounting opinion, legal advice or a compliance certification.
+- **Scope**: reconciliation control tooling, not an accounting opinion, legal advice or a compliance certification. Attribution uses deterministic heuristics (not proof of fraud or error); forecasts are planning hints, not guarantees; the release-readiness pack is a self-assessment, not an audit or marketplace approval.
 - **License**: MIT.

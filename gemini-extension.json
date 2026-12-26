@@ -1,7 +1,7 @@
 {
   "name": "allways-reconcile-board",
-  "version": "8.4.0",
-  "description": "AllWays Reconcile Board (T0 Data Insight) — local six-way reconciliation, dashboards, audit chain, context suite and offline network/data-security audit. Bundles one skill and a zero-auth, zero-network MCP stdio server (10 tools).",
+  "version": "8.5.0",
+  "description": "AllWays Reconcile Board (T0 Data Insight) — local six-way reconciliation, dashboards, audit chain, context suite, variance root-cause attribution with bounded forecast, release-readiness evidence pack and offline network/data-security audit. Bundles one skill and a zero-auth, zero-network MCP stdio server (13 tools).",
   "contextFileName": "GEMINI.md",
   "mcpServers": {
     "reconcile": {

@@ -1,19 +1,23 @@
-# Capability Modules — v8.4.0 Suite
+# Capability Modules — v8.5.0 Suite
 
-Nine modules are bundled as independent, Python standard-library
+Eleven modules are bundled as independent, Python standard-library
 implementations: five context-suite capability classes (below), two
 reconciliation helpers added in v7.0.0 — `xlsx_lite.py` (first-worksheet XLSX
 reader, cached values only, no formula or date-serial evaluation) and
 `reconcile_rules.py` (declarative amount / date-limit tie-out, schema
 `allways-reconcile-rules/1` → `allways-reconcile-result/1`, CSV/XLSX inputs,
-variance rows written to `六相符_金额勾稽差异.csv`) — and one security guard
+variance rows written to `六相符_金额勾稽差异.csv`) — one security guard
 added in v8.0.0: `netsec_guard.py` (offline source baseline, bounded masked
 workspace scan for secrets and personal data, risk level and
-compliance-oriented recommendations; `allways-netsec/1`). `catalog.py` also gains
-`new-industry <key>` to scaffold a profile from `profiles/_template.json` and
-`check` now validates profile key-field consistency. Each one is local-only, deterministic where it
-produces artifacts, read-only on source files, and writes only the outputs named
-on the command line.
+compliance-oriented recommendations; `allways-netsec/1`), the v8.3/v8.4 T0
+clearing/settlement engine `t0_ledger.py`, and the two v8.5 function pillars:
+`variance_attrib.py` (variance root-cause attribution + bounded linear-trend
+forecast, `allways-variance-attribution/1`) and `release_readiness.py` (local
+release-readiness audit + compliance evidence pack, `allways-release-readiness/1`).
+`catalog.py` also gains `new-industry <key>` to scaffold a profile from
+`profiles/_template.json` and `check` validates profile key-field consistency.
+Each one is local-only, deterministic where it produces artifacts, read-only on
+source files, and writes only the outputs named on the command line.
 
 > **No affiliation, no copied code.** The `parityOf` fields in
 > `catalog/catalog.json` name the DSH (DeepSeek Harness) ecosystem plugin whose
@@ -230,11 +234,79 @@ python3 modules/t0_ledger.py <workspace> [--init-sample] [--locale zh|en] [--red
   invented event stream; the voucher chain is tamper-evident, not a legal
   invoice. Exit codes: 0 ok, 1 FAIL (or WARN under `--strict`), 2 bad arguments.
 
+## 7. `variance_attrib.py` — variance root-cause attribution & bounded forecast
+
+Seventh function pillar (v8.5). Turns raw variances into deterministic root
+causes and a reproducible linear-trend forecast of the daily variance series.
+Pure standard library, offline, deterministic (no timestamps, no trained ML).
+
+```bash
+python3 modules/variance_attrib.py <workspace> [--variance FILE ...] [--t0 FILE]
+    [--series FILE] [--out 六相符_差异归因与预测] [--locale zh|en] [--horizon 3]
+    [--init-sample] [--sample] [--strict] [--json]
+```
+
+- **Inputs** (auto-discovered when flags omitted): `六相符_金额勾稽差异.csv` /
+  `T0清结_其他账本差异.csv` variance CSVs, `T0清结_六本账.json` (blocked
+  duplicate context and `t0_explanations` notes), and a daily series CSV with
+  `date,variance` columns. `--init-sample` writes deterministic sample inputs
+  (`差异归因_样例差异.csv`, `差异归因_样例序列.csv`) if missing.
+- **Taxonomy** (`allways-variance-attribution/1`): `duplicate_entry` (重复入账 /
+  重复扣费), `missing_on_right`, `missing_on_left`, `timing_or_deadline`,
+  `rounding`, `unit_scale`, `billing_classification` (计费口径 / 缓存归类),
+  `data_quality`, `rule_error`, and explicitly **unattributed** residuals
+  `amount_mismatch` / `unclassified`. Each row carries `cause`, `attributed`,
+  `confidence` (`high`/`medium`/`low`), `absVariance` and machine-readable
+  evidence codes; causes are aggregated by absolute variance with confidence
+  and a recommended action. Attribution rate is reported by absolute amount and
+  by row count; residual rows are never counted as explained.
+- **Forecast**: ordinary least squares on `(day index, variance)` when at least
+  3 points exist; reports slope/day, intercept, in-sample MAE / RMSE / MAPE,
+  residual standard deviation, one-step holdout error and a 90% prediction
+  interval (normal approximation, t=1.645). Fewer than 3 points yields
+  `forecast.available=false` with a reason, never a fabricated value.
+- **Outputs**: `<out>.md` and `<out>.json` inside the workspace. Exit codes:
+  0 ok; 1 unattributed residuals remain under `--strict`; 2 bad arguments or no
+  data source.
+- Boundary: heuristics explain structure, they do not prove fraud or error;
+  low-confidence and unattributed residuals need human review. The forecast is
+  planning extrapolation on local observations, not a commitment or guarantee.
+
+## 8. `release_readiness.py` — release-readiness & compliance evidence pack
+
+Eighth function pillar (v8.5). Deterministic local audit of a plugin package
+producing a Markdown + JSON (+ optional deterministic ZIP) evidence pack.
+
+```bash
+python3 modules/release_readiness.py [ROOT] [--out-dir DIR] [--out PREFIX]
+    [--locale zh|en] [--checksums FILE] [--tests FILE] [--zip] [--json]
+```
+
+- **Nine weighted checks** (`allways-release-readiness/1`):
+  `manifest` (15) · `editions` (10) · `catalog` (10) · `mcp_contract` (15) ·
+  `documentation` (10) · `offline_baseline` (10) · `integrity_checksums` (10) ·
+  `tests_evidence` (10) · `hygiene` (10).
+- **MCP contract** is verified by loading `mcp/server.py` locally (no
+  subprocess): tool count, unique names, required fields, `HANDLERS` parity,
+  `openWorldHint=false`, `destructiveHint=false`, manifest version match.
+- **Evidence discipline**: `--checksums` verifies a sha256sum-style file
+  relative to ROOT; `--tests` accepts JSON (`total` / `passed` / `failed` /
+  `errors`) or unittest output (`Ran N tests` + `OK`). When either is omitted
+  the check is **WARN**, never PASS; the verdict becomes `conditional` unless
+  all checks pass (`ready`) or any check fails (`blocked`).
+- **Score**: PASS = full weight, WARN = half weight, FAIL = 0 → 0-100 with
+  grade A+/A/B/C/D. Output includes an evidence index (path, role, bytes,
+  SHA-256) and explicit boundary text. `--zip` packs the report plus copies of
+  indexed evidence files with fixed timestamps (deterministic).
+- Exit codes: 0 ready/conditional; 1 blocked; 2 bad arguments/unreadable root.
+- Boundary: self-assessment only — not a certification, legal opinion,
+  penetration test or marketplace approval; no network.
+
 ## Exit codes (all modules)
 
 | Code | Meaning |
 |---|---|
 | 0 | Success |
-| 1 | Catalog integrity failure (missing entry / unknown id) |
+| 1 | Catalog integrity failure (missing entry / unknown id); strict residual in variance attribution; blocked release readiness |
 | 2 | Bad path, no readable input, output escaping the workspace, invalid budget, unknown block |
 | 3 | Fold integrity failure (tampered or missing original blob) |
