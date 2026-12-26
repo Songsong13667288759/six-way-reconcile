@@ -1,5 +1,7 @@
 # AllWays Reconcile Board · T0 Data Insight
 
+> **Launch positioning** — AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
+
 **Offline, audit-grade six-way reconciliation for any industry — packaged as a Claude Code plugin, a Gemini CLI extension, a WorkBuddy / CodeBuddy plugin and a plain MCP stdio server.**
 
 [中文 README](README.md) · [Release v8.5.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.0) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)

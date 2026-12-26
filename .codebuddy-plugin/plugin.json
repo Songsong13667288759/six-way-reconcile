@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "six-way-reconcile",
   "version": "8.5.0",
-  "description": "跨行业六相符对账引擎 v8：账号连接、实体索引、资产实物、清单报表、口径分层、内容权属六维互证；复合主键、证据门控（缺证据只 WARN 不伪装 PASS）、索引反向幽灵核对、XLSX 原生读取、声明式勾稽规则（金额/数量×单价/日期时限）、多层同键与重复表头检测、--redact 脱敏与 --sample 样例标识、打分制行业识别与歧义提示，9 行业配置深化至 tested；v8 新增离线网络与数据安全体检（源码零网络/零动态执行/子进程白名单基线，工作区私钥·令牌·口令·身份证·银行卡·手机号·邮箱掩码扫描，风险分级与网络安全法/数据安全法/个人信息保护法对照建议，--security-report 与 MCP security_audit）；附 16 家全球大模型厂家应用市场发行级适配包（Claude 插件 / Gemini CLI 扩展 / OpenAI 兼容工具 / Bedrock toolConfig / 通用 MCP，国内版与海外版）；保留基线漂移对比、只读 MCP 服务与上下文套件（分层压缩/可逆折叠/构成透视与趋势/离线侧栏工作台/能力目录与市场 feed）；v8.3 底层逻辑源自银行等金融机构账本基础理论「日清月结六相符」，提质升级为 T0清（按事件号幂等清分、重复扣费拦截、当日冲正、确定性清分批次 T0C）、T0结（当日结算勾稽、跨日结算标记、哈希链凭证 T0V）、T0 六本数据洞察账本（v8.4 改用大模型 / Token 统计命名：Token 消耗账 token_consumption / Token 清分账 token_breakdown / 费用结算账 cost_settlement / 配额头寸账 quota_position / 调用凭证账 call_voucher / 未归属差异账 unattributed_variance，旧键保留别名）；其他数据六本账相符：四组六本账各六槽位（Token 构成 token_mix、耗时 latency、调用 invocation、费用 cost，命名参照主流大模型 Token 统计与 Billion Context / DSH context / Better Sidebar / DSH market 统计面板）加任意账本对（按主键+金额/数量/日期勾稽），本地离线、不移动资金；v8.5 补齐八大功能：差异根因归因与预测（variance_attrib.py / MCP variance_attribution，确定性根因分类 + 最小二乘线性趋势与 90% 预测区间，残差显式保留）与发行就绪度与合规证据包（release_readiness.py / MCP release_readiness，九项本地审计、0-100 评分、Markdown/JSON/可选确定性 ZIP 证据包，缺失证据只记 WARN），MCP 十三工具、能力目录 15 条，仍为全本地离线运行。",
+  "description": "AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。 跨行业六相符对账引擎 v8：账号连接、实体索引、资产实物、清单报表、口径分层、内容权属六维互证；复合主键、证据门控（缺证据只 WARN 不伪装 PASS）、索引反向幽灵核对、XLSX 原生读取、声明式勾稽规则（金额/数量×单价/日期时限）、多层同键与重复表头检测、--redact 脱敏与 --sample 样例标识、打分制行业识别与歧义提示，9 行业配置深化至 tested；v8 新增离线网络与数据安全体检（源码零网络/零动态执行/子进程白名单基线，工作区私钥·令牌·口令·身份证·银行卡·手机号·邮箱掩码扫描，风险分级与网络安全法/数据安全法/个人信息保护法对照建议，--security-report 与 MCP security_audit）；附 16 家全球大模型厂家应用市场发行级适配包（Claude 插件 / Gemini CLI 扩展 / OpenAI 兼容工具 / Bedrock toolConfig / 通用 MCP，国内版与海外版）；保留基线漂移对比、只读 MCP 服务与上下文套件（分层压缩/可逆折叠/构成透视与趋势/离线侧栏工作台/能力目录与市场 feed）；v8.3 底层逻辑源自银行等金融机构账本基础理论「日清月结六相符」，提质升级为 T0清（按事件号幂等清分、重复扣费拦截、当日冲正、确定性清分批次 T0C）、T0结（当日结算勾稽、跨日结算标记、哈希链凭证 T0V）、T0 六本数据洞察账本（v8.4 改用大模型 / Token 统计命名：Token 消耗账 token_consumption / Token 清分账 token_breakdown / 费用结算账 cost_settlement / 配额头寸账 quota_position / 调用凭证账 call_voucher / 未归属差异账 unattributed_variance，旧键保留别名）；其他数据六本账相符：四组六本账各六槽位（Token 构成 token_mix、耗时 latency、调用 invocation、费用 cost，命名参照主流大模型 Token 统计与 Billion Context / DSH context / Better Sidebar / DSH market 统计面板）加任意账本对（按主键+金额/数量/日期勾稽），本地离线、不移动资金；v8.5 补齐八大功能：差异根因归因与预测（variance_attrib.py / MCP variance_attribution，确定性根因分类 + 最小二乘线性趋势与 90% 预测区间，残差显式保留）与发行就绪度与合规证据包（release_readiness.py / MCP release_readiness，九项本地审计、0-100 评分、Markdown/JSON/可选确定性 ZIP 证据包，缺失证据只记 WARN），MCP 十三工具、能力目录 15 条，仍为全本地离线运行。",
   "license": "MIT",
   "author": {
     "name": "A你很陋室铭·私迎"
@@ -111,7 +111,11 @@
     "根因预测",
     "发行就绪度",
     "合规证据包",
-    "八大功能"
+    "八大功能",
+    "T0洞察",
+    "T0 Insight",
+    "其他功能数据T0洞察",
+    "T0 ledger"
   ],
   "extensions": {
     "ai.workbuddy": {
@@ -122,8 +126,8 @@
           "en": "T0 Data Insight"
         },
         "description": {
-          "zh": "跨行业六相符对账 + T0清/T0结（幂等清分、当日结算、凭证链）+ T0六本数据洞察账本（Token 消耗账/清分账/费用结算账/配额头寸账/调用凭证账/未归属差异账，大模型 / Token 统计命名） + 其他数据四组六本账（Token 构成/耗时/调用/费用，各六槽位） + 上下文账本 + 离线网络安全体检的一体化数据洞察工作台，全景洞察看板；全本地运行，零网络、零凭据、零遥测，新增差异根因归因与预测、发行就绪度与合规证据包；八大功能全本地离线运行，零网络、零凭据、零遥测。",
-          "en": "Unified data-insight workbench: cross-industry six-way reconciliation, T0 Clear / T0 Settle (idempotent clearing, same-day settlement, hash-chained vouchers), six Token-named T0 data-insight ledgers (Token Consumption, Token Breakdown, Cost Settlement, Quota Position, Call Voucher, Unattributed Variance), four six-slot other-ledger groups (token_mix, latency, invocation, cost), the context ledger, an offline network-security audit and a panoramic insight dashboard. Fully local: zero network, zero credentials, zero telemetry, plus v8.5 variance root-cause attribution with bounded trend forecast and a release-readiness & compliance evidence pack. Fully local: zero network, zero credentials, zero telemetry."
+          "zh": "AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。 跨行业六相符对账 + T0清/T0结（幂等清分、当日结算、凭证链）+ T0六本数据洞察账本（Token 消耗账/清分账/费用结算账/配额头寸账/调用凭证账/未归属差异账，大模型 / Token 统计命名） + 其他数据四组六本账（Token 构成/耗时/调用/费用，各六槽位） + 上下文账本 + 离线网络安全体检的一体化数据洞察工作台，全景洞察看板；全本地运行，零网络、零凭据、零遥测，新增差异根因归因与预测、发行就绪度与合规证据包；八大功能全本地离线运行，零网络、零凭据、零遥测。",
+          "en": "AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data. Unified data-insight workbench: cross-industry six-way reconciliation, T0 Clear / T0 Settle (idempotent clearing, same-day settlement, hash-chained vouchers), six Token-named T0 data-insight ledgers (Token Consumption, Token Breakdown, Cost Settlement, Quota Position, Call Voucher, Unattributed Variance), four six-slot other-ledger groups (token_mix, latency, invocation, cost), the context ledger, an offline network-security audit and a panoramic insight dashboard. Fully local: zero network, zero credentials, zero telemetry, plus v8.5 variance root-cause attribution with bounded trend forecast and a release-readiness & compliance evidence pack. Fully local: zero network, zero credentials, zero telemetry."
         }
       },
       "connectors": [

@@ -5,6 +5,8 @@ description: Use when the user needs cross-industry reconciliation of local data
 
 # AllWays Reconcile Board — Cross-Industry Six-Way Reconciliation Skill (v8.5.0)
 
+**Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
+
 Follow the financial control model of **four ledgers** (Entitlement / Entity /
 Asset / Compliance) × **four layers** (Real-Time Clear → Reconcile → Real-Time
 Settle → Evidence). The six dimensions are industry-agnostic; industry profiles

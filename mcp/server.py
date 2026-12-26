@@ -1119,7 +1119,7 @@ def handle(message):
             "serverInfo": {"name": SERVER_NAME, "title": "AllWays Reconcile Board",
                            "version": SERVER_VERSION},
             "instructions": (
-                "Local reconciliation, T0 clearing/settlement, context-suite, security-audit, variance-attribution and release-readiness server: thirteen tools. Start with "
+                "AllWays Reconcile Board V8 (T0 Data Insight), built on bank/financial-institution ledger foundation theory and upgraded to T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data. Local reconciliation, T0 clearing/settlement, context-suite, security-audit, variance-attribution and release-readiness server: thirteen tools. Start with "
                 "six_way_reconcile on an absolute workspace path, then render_dashboard. "
                 "Context tools: context_ledger (layered compression), context_fold "
                 "(reversible fold/refold/unfold/search/status), inspect_context "

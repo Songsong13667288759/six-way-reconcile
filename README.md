@@ -2,6 +2,10 @@
 
 **Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.0** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
+> **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
+>
+> **上线产品定位**：AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。
+
 A local, financial-grade reconciliation and dashboard plugin for multi-platform
 data synchronization — **any industry plugs in via configuration; music & audio is
 the first verified category, not a prerequisite.** 中文说明见下半部分。
@@ -268,6 +272,8 @@ unverified sync or industry claims, no data leaving the machine.
 音乐或任何单一行业，**音乐/音频只是首个已实测类别**。按四账（权益账 / 业务对象账 /
 资产账 / 合规账）× 四层（实时清 → 对账 → 实时结 → 凭证）对任意行业工作区做六维交叉
 互证，输出 Markdown/CSV/JSON/HTML 看板与防篡改 SHA-256 链式审计日志。
+
+**上线产品定位**：AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。
 
 **v8.5.0 新增（补齐第八大功能：差异根因归因与预测 + 发行就绪度与合规证据包，八项功能全部落地）**：
 ① 第 7 项功能 `modules/variance_attrib.py`（MCP 第 12 个工具 `variance_attribution`，能力目录 `variance-attrib`）：读取声明式勾稽差异与 T0 其他账本差异 CSV、T0 摘要（拦截重复扣费与已说明差异）及按日差异序列，按确定性规则归因为重复入账/重复扣费、右表漏记、左表漏记、时间性/时限、舍入尾差、数量级/单位错配、计费口径/缓存归类、数据质量、规则配置错误；`amount_mismatch` 与 `unclassified` 明确保留为**未归因残差**，不冒充已解释；每行带置信度、绝对差额与证据码，根因按绝对金额汇总占比/置信度/建议动作，归因率分金额口径与笔数口径。

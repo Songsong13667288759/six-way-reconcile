@@ -1,5 +1,7 @@
 # Capability Modules — v8.5.0 Suite
 
+> **Launch positioning** — AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
+
 Eleven modules are bundled as independent, Python standard-library
 implementations: five context-suite capability classes (below), two
 reconciliation helpers added in v7.0.0 — `xlsx_lite.py` (first-worksheet XLSX
@@ -177,7 +179,7 @@ per-edition availability and a tag facet.
 ## 6. `t0_ledger.py` — T0 clearing, settlement & six Token-named data-insight ledgers
 
 Upgrades the bank accounting doctrine 「日清月结六相符」 (daily clearing, monthly
-settlement, six-way tie-out) to T0. Pure standard library, offline, read-only on
+settlement, six-way tie-out) to T0. Every ledger here is either a T0 data-insight ledger (T0数据洞察) or a T0 ledger for other function data, i.e. other-function T0 insight. Pure standard library, offline, read-only on
 inputs; amounts use `Decimal` to the cent.
 
 ```bash

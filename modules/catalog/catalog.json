@@ -3,7 +3,7 @@
   "pluginIdentifier": "six-way-reconcile",
   "pluginVersion": "8.5.0",
   "updated": "2026-12-26",
-  "note": "Local capability catalog. 'parityOf' names the DSH ecosystem plugin whose capability CLASS is independently re-implemented here in Python standard library; no third-party code is bundled and no affiliation is claimed. v8.4 ledger display names follow mainstream LLM / Token statistics vocabulary and the stats panels of the same DSH ecosystem (Billion Context, DSH context, Better Sidebar, DSH market). v8.5 completes the eight function pillars with variance root-cause attribution + bounded forecast and the release-readiness & compliance evidence pack.",
+  "note": "Local capability catalog. 'parityOf' names the DSH ecosystem plugin whose capability CLASS is independently re-implemented here in Python standard library; no third-party code is bundled and no affiliation is claimed. v8.4 ledger display names follow mainstream LLM / Token statistics vocabulary and the stats panels of the same DSH ecosystem (Billion Context, DSH context, Better Sidebar, DSH market). v8.5 completes the eight function pillars with variance root-cause attribution + bounded forecast and the release-readiness & compliance evidence pack. Positioning (v8 launch): AllWays Reconcile Board V8 (T0 Data Insight) — bank/financial-institution ledger foundation theory upgraded to T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.",
   "entries": [
     {
       "id": "six-check",
@@ -299,7 +299,7 @@
         "大模型用量口径"
       ],
       "summary": "Upgrades the bank doctrine of daily clearing, monthly settlement and six-way tie-out to T0, named after mainstream LLM / Token statistics (DeepSeek, OpenAI, Anthropic, Gemini usage fields; Billion Context / DSH context / Better Sidebar / DSH market stats panels): idempotent event clearing keyed by event_id, same-day settlement tie-out with chained vouchers, six Token-named data-insight ledgers (Token Consumption, Token Breakdown, Cost Settlement, Quota Position, Call Voucher, Unattributed Variance; legacy keys kept as aliases) and other data ledgers tied out through four six-slot groups (token_mix, latency, invocation, cost) or arbitrary pairs.",
-      "summaryZh": "将银行「日清月结六相符」升级为 T0，并采用大模型厂家主流数据与 Token 统计名称（Token 消耗账 token_consumption、Token 清分账 token_breakdown、费用结算账 cost_settlement、配额头寸账 quota_position、调用凭证账 call_voucher、未归属差异账 unattributed_variance，旧键保留别名）；按事件号幂等清分（重复扣费拦截、当日冲正、确定性清分批次）、当日结算勾稽与哈希凭证链；其他数据账本可按四组六本账（Token 构成、耗时、调用、费用，各六槽位，对应 Token 统计 / 耗时统计 / 调用统计 / 费用统计面板）或任意账本对按声明式规则勾稽，缺槽位只记 WARN。"
+      "summaryZh": "将银行「日清月结六相符」升级为 T0，并采用大模型厂家主流数据与 Token 统计名称（Token 消耗账 token_consumption、Token 清分账 token_breakdown、费用结算账 cost_settlement、配额头寸账 quota_position、调用凭证账 call_voucher、未归属差异账 unattributed_variance，旧键保留别名）；按事件号幂等清分（重复扣费拦截、当日冲正、确定性清分批次）、当日结算勾稽与哈希凭证链；其他数据账本可按四组六本账（Token 构成、耗时、调用、费用，各六槽位，对应 Token 统计 / 耗时统计 / 调用统计 / 费用统计面板）或任意账本对按声明式规则勾稽，缺槽位只记 WARN；其他功能数据亦可登记为 T0 账本，形成其他功能数据 T0 洞察。"
     },
     {
       "id": "variance-attrib",
