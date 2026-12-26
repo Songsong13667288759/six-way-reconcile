@@ -1,0 +1,7 @@
+# AllWays Reconcile Board V8 bundle layer for DeepSeek Harness (dsh).
+# package.json declares dsh.bundle.patch -> this file.
+# `name` is the npm package name of this package, resolved by the loader from
+# the profile's node_modules (or the install fallback).
+- insert:
+    - id: allways-reconcile-board
+      name: dsh-allways-reconcile-board

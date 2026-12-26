@@ -17,6 +17,8 @@ immutable.
 - **MCP / 能力目录 / 文档**：MCP 工具 11 → **13**（新增 `variance_attribution`、`release_readiness`）；能力目录 13 → **15** 条（国内导出 13 条，仍省略 2 个 MCP 条目）；`mcp/README.md`、`SKILL.md`、`modules/README.md`、`references/tool-contract.md`、README 中英、插件清单与双版本 `plugin.ext.json` / listing 同步；版本 8.5.0（`+cn` / `+global`）。
 - **验证**：`tests/test_plugin.py` 60/60（新增 v8.5 模块/预测/门控/T0 上下文/MCP 用例）、`tests/test_industry_trials.py` 5/5、`catalog check` 15 capabilities / 0 problems、官方校验器 valid；详见发行回执。
 
+- **DeepSeek Harness（dsh）分发适配**：仓库根新增 DSH 插件清单 `package.json`（`dsh.bundle.patch` + `dsh.catalog` 分类/双语摘要/能力 + `dsh-plugin`、`deepseek-harness` 关键词）、`cordis.patch.yml`、Cordis 入口 `dsh/index.mjs`（`inject: ['tools']`，注册全部 13 个工具）与仅标准库的桥 `dsh/bridge.py`（`--list` 读取 `mcp/server.py` 的 `TOOLS`，调用转发 `HANDLERS`，单一事实来源）；`dsh/README.md` 写明安装（`dsh plugin add github:Songsong13667288759/six-way-reconcile`）、结构与边界；`npm pack` 验证 99 文件 / 550 KB（运行时需 Node.js ≥ 20 与 Python 3.9+）。
+
 ## 8.4.0 — 2026-12-25 (账本命名升级：大模型 / Token 统计口径 + 四组其他数据六本账)
 
 - **六本 T0 数据洞察账本改用主流大模型 / Token 统计命名**（旧键保留为别名，输出文件名不变，`ledgers[]` 增 `alias` / `aliases`）：

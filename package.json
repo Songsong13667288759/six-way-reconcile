@@ -1,0 +1,79 @@
+{
+  "name": "dsh-allways-reconcile-board",
+  "version": "8.5.0",
+  "description": "AllWays Reconcile Board V8 (T0 Data Insight) for DeepSeek Harness (dsh): 13 offline tools for six-way reconciliation, T0 Clear / T0 Settle six-ledger insight, variance root-cause attribution with bounded forecast, and release-readiness evidence packs. Built on bank/financial-institution ledger foundation theory; Python stdlib only, zero network, zero credentials.",
+  "license": "MIT",
+  "type": "module",
+  "main": "./dsh/index.mjs",
+  "exports": {
+    ".": "./dsh/index.mjs",
+    "./package.json": "./package.json"
+  },
+  "icon": "ai.workbuddy/assets/icon.png",
+  "files": [
+    "dsh",
+    "mcp",
+    "modules",
+    "skills",
+    "profiles",
+    "references",
+    "docs",
+    "examples",
+    "ai.workbuddy",
+    ".codebuddy-plugin",
+    "cordis.patch.yml",
+    "README.md",
+    "README_EN.md",
+    "LICENSE",
+    "SECURITY.md",
+    "PRIVACY.md",
+    "CHANGELOG.md",
+    "mcp.json"
+  ],
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "deepseek",
+    "dsh",
+    "mcp",
+    "mcp-server",
+    "reconciliation",
+    "six-way-reconcile",
+    "t0",
+    "t0-data-insight",
+    "audit",
+    "finance",
+    "variance-attribution",
+    "release-readiness",
+    "offline",
+    "python"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Songsong13667288759/six-way-reconcile.git"
+  },
+  "homepage": "https://songsong13667288759.github.io/six-way-reconcile/",
+  "bugs": {
+    "url": "https://github.com/Songsong13667288759/six-way-reconcile/issues"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "catalog": {
+      "category": "tool",
+      "summary": {
+        "en": "Local six-way reconciliation, T0 Clear/Settle six-ledger insight, variance attribution with bounded forecast and release-readiness evidence packs. 13 offline tools, Python stdlib only.",
+        "zh": "本地六相符对账、T0清/T0结六本账洞察、差异根因归因与有界预测、发行就绪度合规证据包；13 个离线工具，仅依赖 Python 标准库。"
+      },
+      "capabilities": [
+        "tools",
+        "process",
+        "fs"
+      ]
+    }
+  }
+}

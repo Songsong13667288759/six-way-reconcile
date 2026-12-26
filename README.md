@@ -6,6 +6,17 @@
 >
 > **上线产品定位**：AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。
 
+## DeepSeek Harness（dsh）安装
+
+仓库根已内置 DSH 插件包：`package.json`（`dsh.bundle` + `dsh.catalog`）、`cordis.patch.yml`、`dsh/index.mjs`（Cordis 入口，注册 13 个工具）与 `dsh/bridge.py`（仅标准库桥接 `mcp/server.py`）。
+
+```bash
+npx -y @deepseek-ai/dsh plugin --profile web add github:Songsong13667288759/six-way-reconcile
+# 固定版本：github:Songsong13667288759/six-way-reconcile#<commit>
+```
+
+要求 Node.js ≥ 20 与 Python 3.9+（仅标准库）；详见 [`dsh/README.md`](dsh/README.md)。
+
 A local, financial-grade reconciliation and dashboard plugin for multi-platform
 data synchronization — **any industry plugs in via configuration; music & audio is
 the first verified category, not a prerequisite.** 中文说明见下半部分。
