@@ -24,6 +24,23 @@ npx -y @deepseek-ai/dsh plugin --profile web add github:Songsong13667288759/six-
 
 Requires Node.js ≥ 20 and Python 3.9+ (standard library only). See [`dsh/README.md`](dsh/README.md).
 
+## Overseas vendor packages (8 global editions, direct download)
+
+All 8 global vendor packages are now published as public **v8.5.0 Release assets** (≈386–456 KB each, bundling the 13 read-only MCP tools, `CHECKSUMS.sha256`, `VENDOR.json`, `INSTALL.md`). You can also rebuild and verify locally with `python3 tools/build_vendors.py --out <dir>`.
+
+| Vendor | Adapter | Direct download (Release v8.5.0) | Install entry |
+|---|---|---|---|
+| Anthropic (Claude) | Claude Code plugin (`.claude-plugin/plugin.json` + `marketplace.json` + Skill) | [anthropic_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_anthropic_global.zip) | `/plugin marketplace add Songsong13667288759/six-way-reconcile` → `/plugin install allways-reconcile-board@allways-reconcile` |
+| OpenAI (GPT / ChatGPT) | OpenAI-compatible tool schemas (Chat Completions + Responses) | [openai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_openai_global.zip) | Unzip and follow `INSTALL.md` (`tools.openai-*.json` + MCP stdio config) |
+| Google DeepMind (Gemini) | Gemini CLI extension (`gemini-extension.json` + `GEMINI.md`) | [google_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_google_global.zip) | `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile` |
+| xAI (Grok) | OpenAI-compatible tool schemas | [xai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_xai_global.zip) | Follow `INSTALL.md` |
+| Meta (Llama / Muse) | OpenAI-compatible tool schemas | [meta_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_meta_global.zip) | Same as above |
+| Mistral AI | OpenAI-compatible tool schemas | [mistral_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_mistral_global.zip) | Same as above |
+| NVIDIA (Nemotron) | OpenAI-compatible tool schemas | [nvidia_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_nvidia_global.zip) | Same as above |
+| Amazon (Nova) | Amazon Bedrock Converse `toolConfig` | [amazon_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_amazon_global.zip) | Unzip and follow `INSTALL.md` (`tools.bedrock.json`) |
+
+Note: the 8 packages are publicly downloadable Release assets. This does **not** mean they have been approved or listed by the Anthropic / OpenAI / Google / Amazon official marketplaces; see "Release status" below for official directory submission state.
+
 [中文 README](README.md) · [Release v8.5.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.0) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
 
 > One local capability, zero network, zero credentials, zero telemetry. Everything runs on Python 3 standard library.

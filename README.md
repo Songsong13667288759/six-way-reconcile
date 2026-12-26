@@ -26,6 +26,23 @@ npx -y @deepseek-ai/dsh plugin --profile web add github:Songsong13667288759/six-
 
 要求 Node.js ≥ 20 与 Python 3.9+（仅标准库）；详见 [`dsh/README.md`](dsh/README.md)。
 
+## 海外厂商分发包（8 个全球版，可直接下载）
+
+8 个海外厂商适配包已作为 v8.5.0 Release 资产公开发布（每个约 386–456 KB，含 13 个只读 MCP 工具、`CHECKSUMS.sha256`、`VENDOR.json`、`INSTALL.md`）；亦可用 `python3 tools/build_vendors.py --out <dir>` 本地重建复核。
+
+| 厂商 | 适配形态 | 直接下载（GitHub Release v8.5.0） | 安装入口 |
+|---|---|---|---|
+| Anthropic（Claude） | Claude Code 插件（`.claude-plugin/plugin.json` + `marketplace.json` + Skill） | [anthropic_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_anthropic_global.zip) | `/plugin marketplace add Songsong13667288759/six-way-reconcile` → `/plugin install allways-reconcile-board@allways-reconcile` |
+| OpenAI（GPT / ChatGPT） | OpenAI 兼容工具清单（Chat Completions + Responses） | [openai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_openai_global.zip) | 解压后按 `INSTALL.md` 载入 `tools.openai-*.json` 与 MCP stdio 配置 |
+| Google DeepMind（Gemini） | Gemini CLI 扩展（`gemini-extension.json` + `GEMINI.md`） | [google_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_google_global.zip) | `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile` |
+| xAI（Grok） | OpenAI 兼容工具清单 | [xai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_xai_global.zip) | 按 `INSTALL.md` 载入工具清单与 MCP stdio 配置 |
+| Meta（Llama / Muse） | OpenAI 兼容工具清单 | [meta_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_meta_global.zip) | 同上 |
+| Mistral AI | OpenAI 兼容工具清单 | [mistral_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_mistral_global.zip) | 同上 |
+| NVIDIA（Nemotron） | OpenAI 兼容工具清单 | [nvidia_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_nvidia_global.zip) | 同上 |
+| Amazon（Nova） | Amazon Bedrock Converse `toolConfig` | [amazon_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_amazon_global.zip) | 解压后按 `INSTALL.md` 载入 `tools.bedrock.json` |
+
+说明：上述 8 包均已公开发布、可直接下载（`submitted` 仅表示分发包已作为 Release 资产上线可获取），**不代表**已获 Anthropic / OpenAI / Google / Amazon 等官方市场审核通过或收录；官方目录提交状态见下文「Release status」。
+
 A local, financial-grade reconciliation and dashboard plugin for multi-platform
 data synchronization — **any industry plugs in via configuration; music & audio is
 the first verified category, not a prerequisite.** 中文说明见下半部分。
