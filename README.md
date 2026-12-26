@@ -6,6 +6,12 @@
 >
 > **上线产品定位**：AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。
 
+[![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
+
+## Glama MCP Server 收录页
+
+本仓库的 MCP 服务已收录于 Glama：[AllWays Reconcile Board — Glama](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)。在该页可浏览 13 个只读工具的 Schema、查看质量评分，并在 MCP Inspector 中在线测试（该页由 Glama 提供并维护，非本项目运营，也不属于本项目「零网络」的本地运行形态）。
+
 ## DeepSeek Harness（dsh）安装
 
 仓库根已内置 DSH 插件包：`package.json`（`dsh.bundle` + `dsh.catalog`）、`cordis.patch.yml`、`dsh/index.mjs`（Cordis 入口，注册 13 个工具）与 `dsh/bridge.py`（仅标准库桥接 `mcp/server.py`）。
