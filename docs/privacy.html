@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang='zh-CN'>
+<head>
+<meta charset='utf-8'>
+<meta name='viewport' content='width=device-width,initial-scale=1'>
+<title>隐私政策 · AllWays Reconcile Board</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#161a20;--muted:#5b6472;--line:#e3e7ee;--accent:#0b6b53;--accent-soft:#e8f4ef;--warn:#8a4b00;--warn-bg:#fff6e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif}
+a{color:var(--accent)}
+.wrap{max-width:980px;margin:0 auto;padding:0 20px 56px}
+header.top{background:#0e1512;color:#eaf3ee;padding:14px 0}
+header.top .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-bottom:0}
+.brand{font-weight:700;letter-spacing:.2px}
+nav a{color:#cfe3d8;text-decoration:none;margin-left:16px;font-size:14px}
+nav a:hover{color:#fff;text-decoration:underline}
+.hero{padding:44px 0 24px}
+.hero h1{font-size:34px;line-height:1.25;margin:0 0 8px}
+.hero .sub{color:var(--muted);font-size:18px;margin:0}
+.meta{margin-top:14px;color:var(--muted);font-size:14px}
+.chip{display:inline-block;background:var(--accent-soft);color:var(--accent);border-radius:999px;padding:2px 10px;font-size:13px;margin-right:6px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:16px 0}
+h2{font-size:21px;margin:30px 0 10px}
+h3{font-size:17px;margin:18px 0 6px}
+ul{margin:8px 0;padding-left:22px}
+li{margin:4px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin:14px 0}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.tile b{display:block;margin-bottom:4px}
+small,.muted{color:var(--muted)}
+code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13.5px}
+pre{background:#0e1512;color:#dbeee4;padding:12px 14px;border-radius:10px;overflow:auto}
+code{background:#eef1f5;padding:1px 5px;border-radius:5px}
+pre code{background:transparent;padding:0}
+.boundary{background:var(--warn-bg);border:1px solid #f0d9b3;color:var(--warn);border-radius:12px;padding:14px 18px;margin:16px 0}
+.boundary b{display:block;margin-bottom:4px}
+table{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:8px 6px;vertical-align:top}
+th{color:var(--muted);font-weight:600}
+footer{margin-top:30px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+.en{border-top:1px dashed var(--line);margin-top:30px;padding-top:6px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap"><div class="brand">AllWays Reconcile Board</div><nav><a href='index.html'>首页</a><a href='support.html'>支持</a><a href='privacy.html'>隐私</a><a href='terms.html'>条款</a><a href='source.html'>源码</a></nav></div></header>
+<main class='wrap'>
+
+<section class="hero"><h1>隐私政策</h1>
+<p class="sub">生效日期：2026-12-25 · 适用产品：AllWays Reconcile Board（six-way-reconcile）8.0.0</p></section>
+
+<h2>一、我们不收集任何个人数据</h2>
+<div class="card">
+<p>插件完全在您的本地机器上运行，<b>不收集个人数据</b>、<b>不发送遥测</b>、<b>不发起网络请求</b>。插件：</p>
+<ul>
+  <li>不收集或记录与任务无关的会话上下文；</li>
+  <li>不访问所选工作区之外的聊天记录、记忆、会话摘要或上传文件；</li>
+  <li>不建立用户画像；</li>
+  <li>不需要账号、登录或 API 密钥。</li>
+</ul>
+</div>
+
+<h2>二、处理哪些数据</h2>
+<div class="card">
+<p>仅处理您在所选工作区内显式交给它对账的文件：索引/报表 JSON、CSV 与 XLSX 账本快照、文件头与大小、可选的声明式规则文件，以及深度模式下的 SHA-256 摘要。本地审计链（<code>六相符_审计日志.jsonl</code>）只保存哈希后的事件元数据与实测摘要，不保存会话文本与凭据。使用脱敏开关时，生成报告、差异 CSV 与终端输出中的主键会替换为哈希前缀令牌，源文件不会被修改。</p>
+<p>可选的网络安全与数据泄露体检（<code>modules/netsec_guard.py</code>）会在所选工作区内有界读取文本文件（默认最多 400 个文件、每个 200 KB；<code>six_check.py</code> 内最多 120 个文件、每个 128 KB），查找私钥、云/API 令牌、JWT、口令赋值、身份证号、银行卡号、手机号、邮箱与敏感文件名。命中结果只保留类型、文件、行号与掩码长度占位（<code>••••[长度]</code>）；原始匹配值不会打印、不会写盘，也不会写入摘要、审计日志或报告。报告文件仅在显式请求时写出到所选工作区。</p>
+</div>
+
+<h2>三、可选的本地 MCP 服务</h2>
+<div class="card"><p>随包的 <code>mcp/server.py</code> 是由客户端启动的本地 stdio 进程，只读取客户端发来的 JSON-RPC 帧并调用随包脚本；不打开网络套接字，不需要授权，不收集任何内容，处理的工作区文件与上文相同。</p></div>
+
+<h2>四、存储与保留</h2>
+<div class="card"><p>所有输出写入所选工作区并始终由您控制；插件不向任何远端服务删除或保留数据。您可以随时删除生成的看板、CSV/JSON 报告、安全体检报告、审计日志、基线文件、<code>.allways_ctx/</code> 下的折叠存储与历史以及工作台 HTML。折叠存储只在本地保存可还原的片段副本，不会离开工作区。</p></div>
+
+<h2>五、数据共享与子处理者</h2>
+<div class="card"><p>无。无子处理者、无第三方分析、无广告、无追踪。</p></div>
+
+<h2>六、联系方式</h2>
+<div class="card"><p>支持与隐私相关询问通过本产品在插件市场登记的发布主体联系渠道，或参见 <a href="support.html">支持页</a>。</p></div>
+
+<h2>English</h2>
+<div class="card"><p>The plugin runs entirely on your machine: no personal data is collected, no telemetry, no network requests, no account or API key. It processes only files inside the workspace you explicitly select. The optional security audit reads bounded text files and retains only the match type, location and a masked length placeholder; matched raw values are never printed, written to disk, or stored in summaries, audit logs or reports. There are no sub-processors and no data sharing.</p></div>
+
+</main>
+<footer class='wrap'>发布主体：A你很陋室铭·私迎 · 许可：MIT · 更新：2026-12-25 · 插件标识 <code>six-way-reconcile</code> · <a href='index.html'>首页</a></footer>
+</body>
+</html>
