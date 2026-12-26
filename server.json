@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Songsong13667288759/six-way-reconcile",
+  "title": "AllWays Reconcile Board",
+  "description": "Offline, audit-grade six-way reconciliation with T0 clear, T0 settle and T0 data insight.",
+  "version": "8.5.0",
+  "websiteUrl": "https://songsong13667288759.github.io/six-way-reconcile/",
+  "repository": {
+    "url": "https://github.com/Songsong13667288759/six-way-reconcile",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://allways-reconcile-mcp.app.workbuddy.host/mcp?sharecode=4QG3UUP4PC"
+    }
+  ]
+}

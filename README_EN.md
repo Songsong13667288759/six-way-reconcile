@@ -5,6 +5,9 @@
 **Offline, audit-grade six-way reconciliation for any industry — packaged as a Claude Code plugin, a Gemini CLI extension, a WorkBuddy / CodeBuddy plugin, a DeepSeek Harness (dsh) plugin and a plain MCP stdio server.**
 
 [![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
+
+> **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.5.0 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
 
 ## Glama MCP Server listing
 

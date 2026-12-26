@@ -7,6 +7,9 @@
 > **上线产品定位**：AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。
 
 [![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
+
+> **Official MCP Registry**（官方注册表）：`io.github.Songsong13667288759/six-way-reconcile` v8.5.0（status: active，支持该注册表的 MCP 客户端可直接检索；远程端点 Streamable HTTP）。
 
 ## Glama MCP Server 收录页
 
