@@ -4,6 +4,12 @@
 
 **Offline, audit-grade six-way reconciliation for any industry — packaged as a Claude Code plugin, a Gemini CLI extension, a WorkBuddy / CodeBuddy plugin, a DeepSeek Harness (dsh) plugin and a plain MCP stdio server.**
 
+[![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
+
+## Glama MCP Server listing
+
+The MCP server in this repository is indexed on Glama: [AllWays Reconcile Board — Glama](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile). The page lets you browse the schemas of all 13 read-only tools, check the quality score and try the server in MCP Inspector (the page is operated by Glama, not this project, and is outside this project's offline local runtime).
+
 ## DeepSeek Harness (dsh) install
 
 The repository root is a DSH plugin package: `package.json` (`dsh.bundle` + `dsh.catalog`), `cordis.patch.yml`, `dsh/index.mjs` (Cordis entry registering 13 tools) and `dsh/bridge.py` (stdlib-only bridge to `mcp/server.py`).
