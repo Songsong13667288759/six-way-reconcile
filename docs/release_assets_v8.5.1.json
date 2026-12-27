@@ -1,9 +1,9 @@
 {
   "schema": "allways-vendor-release-assets/1",
   "version": "8.5.1",
-  "publishedAt": "2026-12-27T01:01:54Z",
+  "publishedAt": "2026-12-27T01:06:59Z",
   "releaseUrl": "https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.1",
-  "verifiedVia": "pending upload verification",
+  "verifiedVia": "GitHub Releases API: 13 assets total, 8 vendor assets state=uploaded (release id 499038100)",
   "packages": [
     {
       "vendorId": "anthropic",
