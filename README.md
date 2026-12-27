@@ -62,6 +62,11 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 
 **Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.3** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
+[![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
+
+> **目录收录**：Glama（13 个只读 MCP 工具 schema、TDQS 质量评分与在线 MCP Inspector 试用）见 [Glama MCP Server listing](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)（页面由 Glama 运营，不在本地离线运行范围内）；MCP 官方注册表 `io.github.Songsong13667288759/six-way-reconcile` v8.5.3（active）；TensorBlock MCP Index 见 [条目页](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)。
+
 > **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 >
 > **上线产品定位**：AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。
