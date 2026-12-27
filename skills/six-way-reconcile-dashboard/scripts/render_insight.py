@@ -17,6 +17,29 @@ Design v2 (render_insight.py 8.2.0):
   - Still 100% self-contained: no network, no external assets, no telemetry,
     no fonts/CDNs, works from file:// and in air-gapped environments.
 
+Design v3 (allways-insight/3) — report-grade controls on top of v2:
+  - Report fingerprint (12-hex report ID) + meta description / Open Graph tags.
+  - Shareable redacted summary (copy button + dialog fallback): report ID,
+    generated time, version, locale, score/grade, pass-warn-fail counts,
+    evidence coverage, risk level, audit-chain status — no entity names,
+    amounts, file paths or check details.
+  - Check registry: all rows listed (no silent truncation), status filter chips
+    (all / issues only / pass / warn / fail, ARIA pressed + live count).
+  - Trend chart full-suite reference line; methodology & scoring disclosure.
+  - Print / save-as-PDF button (auto-opens details, resets filter while printing),
+    skip link, focus-visible rings, scrollable mobile section nav, toast status.
+
+Design v3.1 (allways-insight/3.1) — art refinement only, zero DOM/JS contract
+change, measured against the TOP10 visual benchmark:
+  - Typography floor raised: 11px micro labels (was 8.5-9.5px), 12px small,
+    13px secondary, 14px body; tighter tracking on tiny uppercase labels;
+    fluid clamp() on the gauge numeral, KPI values and page title; text-wrap
+    balance/pretty on display copy.
+  - Light theme WCAG AA contrast: faint #5a6c85 (4.81:1 on bg), ok #047857,
+    warn #a34a08, bad #c81e1e; --on-accent token fixes skip-link text.
+  - Motion (all disabled under prefers-reduced-motion): page-head rise,
+    card fade-in, dialog pop, button press feedback, anchor scroll-margin.
+
 Usage:
     python3 render_insight.py <workspace> [--out T0数据洞察_全景洞察.html] [--locale zh|en]
 Exit codes: 0 ok; 2 workspace/summary missing or output outside workspace.
@@ -253,6 +276,8 @@ ICONS = {
     "check": '<circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/>',
     "sun": '<circle cx="12" cy="12" r="4"/><path d="M12 2v2.5M12 19.5V22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M2 12h2.5M19.5 12H22M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/>',
     "moon": '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
+    "copy": '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15V6a2.5 2.5 0 0 1 2.5-2.5h9"/>',
+    "print": '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14.5h10V20.5H7z"/>',
 }
 
 LOGO_SVG = (
@@ -297,13 +322,18 @@ def nice_ceiling(v):
     return max(4, int(math.ceil(v / 4.0)) * 4)
 
 
-def trend_svg(trend, L):
-    """SVG multi-series trend chart (pass / warn / fail per run)."""
+def trend_svg(trend, L, total_checks=None):
+    """SVG multi-series trend chart (pass / warn / fail per run).
+
+    ``total_checks`` draws a dashed full-suite reference line (current suite
+    size) so each run can be read against "all checks present" at a glance.
+    """
     W, H = 760, 252
     Lp, Rp, Tp, Bp = 44, 14, 16, 34
     n = len(trend)
     totals = [t["pass"] + t["warn"] + t["fail"] for t in trend]
-    ymax = nice_ceiling(max(totals + [1]))
+    ref_n = int(total_checks or 0)
+    ymax = nice_ceiling(max(totals + [1, ref_n]))
     pw, ph = W - Lp - Rp, H - Tp - Bp
 
     def X(i):
@@ -326,6 +356,13 @@ def trend_svg(trend, L):
     idx = sorted(set([0, n - 1] + ([n // 2] if n >= 5 else [])))
     for i in idx:
         parts.append(f'<text x="{X(i):.1f}" y="{H - 9}" text-anchor="middle" class="ax">#{esc(trend[i]["seq"])}</text>')
+
+    if ref_n > 0 and Tp <= Y(ref_n) <= Tp + ph + 0.5:
+        yr = Y(ref_n)
+        parts.append(f'<line class="ref" x1="{Lp}" y1="{yr:.1f}" x2="{W - Rp}" y2="{yr:.1f}" '
+                     'stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="2 5" opacity=".85"/>')
+        parts.append(f'<text x="{W - Rp}" y="{yr - 5:.1f}" text-anchor="end" class="ax ref-lab">'
+                     f'{esc(L["trend_ref"].format(n=ref_n))}</text>')
 
     if n == 1:
         t0 = trend[0]
@@ -421,7 +458,7 @@ CSS = r"""
   --accent-cyan:#22d3ee;--accent-violet:#a78bfa;--accent-blue:#60a5fa;
 }
 :root[data-theme="dark"]{
-  color-scheme:dark;
+  color-scheme:dark;--on-accent:#04121c;
   --bg:#05070e;--bg-dot:#0a1020;
   --card:rgba(15,23,42,.66);--card-2:rgba(15,23,42,.5);
   --border:rgba(148,178,255,.13);--border-strong:rgba(148,178,255,.28);
@@ -439,13 +476,13 @@ CSS = r"""
   --bg:#eef3fa;--bg-dot:#ffffff;
   --card:rgba(255,255,255,.9);--card-2:#ffffff;
   --border:#dde6f2;--border-strong:#bccde3;
-  --ink:#0c1a2e;--ink-2:#33465f;--muted:#516478;--faint:#6f8098;
+  --ink:#0c1a2e;--ink-2:#33465f;--muted:#516478;--faint:#5a6c85;
   --track:#e4ecf7;--grid:#e4ebf5;
   --chip-bg:#f2f6fc;--chip-border:#dbe5f2;
   --topbar:rgba(255,255,255,.78);
   --glow-1:rgba(14,165,233,.13);--glow-2:rgba(139,92,246,.10);--glow-3:rgba(16,185,129,.08);
   --shadow:0 24px 60px -44px rgba(15,40,80,.3);
-  --accent:#0369a1;--ok:#059669;--warn:#b45309;--bad:#dc2626;
+  --accent:#0369a1;--ok:#047857;--warn:#a34a08;--bad:#c81e1e;--on-accent:#ffffff;
   --h0:#e9eff7;--h1:#c7efe3;--h2:#8fe0cd;--h3:#3dc7a7;--h4:#0f9f82;
 }
 *,*::before,*::after{box-sizing:border-box}
@@ -473,14 +510,14 @@ button{font-family:inherit}
 .brand-mark svg{width:100%;height:100%;display:block}
 .brand-txt{display:flex;flex-direction:column;line-height:1.15}
 .brand-txt strong{font-size:14.5px;font-weight:720;letter-spacing:.01em}
-.brand-txt span{font-size:9px;letter-spacing:.18em;color:var(--faint);font-weight:650;margin-top:2px}
+.brand-txt span{font-size:11px;letter-spacing:.1em;color:var(--faint);font-weight:650;margin-top:2px}
 .nav{display:flex;gap:2px;margin-left:8px}
-.nav a{font-size:12px;color:var(--muted);padding:6px 11px;border-radius:99px;transition:color .2s,background .2s}
+.nav a{font-size:13px;color:var(--muted);padding:6px 11px;border-radius:99px;transition:color .2s,background .2s}
 .nav a:hover{color:var(--ink);background:var(--chip-bg)}
 .top-right{margin-left:auto;display:flex;align-items:center;gap:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:99px;background:var(--chip-bg);
-  border:1px solid var(--chip-border);font-size:11px;color:var(--ink-2);white-space:nowrap}
-.chip.mono{font-family:var(--mono);font-size:10.5px}
+  border:1px solid var(--chip-border);font-size:12.5px;color:var(--ink-2);white-space:nowrap}
+.chip.mono{font-family:var(--mono);font-size:12px}
 .chip .k{color:var(--faint)}
 .live{color:var(--ok)}
 .live i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px rgba(52,211,153,.22);animation:pulse 2.4s ease-in-out infinite}
@@ -488,6 +525,7 @@ button{font-family:inherit}
 .icon-btn{width:34px;height:34px;border-radius:10px;border:1px solid var(--border);background:var(--chip-bg);
   color:var(--ink-2);display:grid;place-items:center;cursor:pointer;transition:all .2s}
 .icon-btn:hover{border-color:var(--border-strong);color:var(--ink)}
+.icon-btn:active,.btn:active,.fbtn:active{transform:scale(.97)}
 .icon-btn svg{width:17px;height:17px}
 :root[data-theme="dark"] .ico-sun{display:block}
 :root[data-theme="dark"] .ico-moon{display:none}
@@ -496,16 +534,19 @@ button{font-family:inherit}
 
 /* ---------- layout ---------- */
 .wrap{position:relative;z-index:1;max-width:1560px;margin:0 auto;padding:30px 28px 20px}
-.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap}
-.eyebrow{font-size:9.5px;font-weight:750;letter-spacing:.2em;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
-.page-head h1{margin:0;font-size:clamp(26px,3vw,38px);line-height:1.12;letter-spacing:-.025em;font-weight:760;
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:22px;flex-wrap:wrap;animation:rise .5s cubic-bezier(.22,1,.36,1) both}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:.14em;color:var(--accent);text-transform:uppercase;margin-bottom:6px}
+.page-head h1{margin:0;font-size:clamp(26px,3vw,38px);line-height:1.12;letter-spacing:-.025em;font-weight:760;text-wrap:balance;
   background:linear-gradient(100deg,var(--ink) 25%,var(--accent-cyan) 78%,var(--accent-violet));
   -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent}
-.lede{margin:8px 0 0;color:var(--muted);font-size:13px;max-width:780px}
+.lede{margin:8px 0 0;color:var(--muted);font-size:13.5px;max-width:780px;text-wrap:pretty}
 .page-meta{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 section{margin-bottom:16px}
 .card{position:relative;background:var(--card);border:1px solid var(--border);border-radius:var(--radius);
-  padding:20px 22px;box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden}
+  padding:20px 22px;box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);overflow:hidden;animation:fadeIn .45s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes pop{from{opacity:0;transform:translateY(6px) scale(.985)}to{opacity:1;transform:none}}
 .card::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;pointer-events:none;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.18),transparent)}
 :root[data-theme="light"] .card::before{opacity:0}
@@ -522,8 +563,8 @@ section{margin-bottom:16px}
 .gauge::after{content:"";position:absolute;inset:20px;border-radius:50%;pointer-events:none;
   background:radial-gradient(circle at 50% 32%,var(--g-glow,rgba(34,211,238,.16)),transparent 70%)}
 .gauge-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;z-index:1}
-.gauge-center b{font-size:52px;line-height:1;font-weight:770;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
-.gauge-center span{font-size:9.5px;color:var(--faint);letter-spacing:.14em;text-transform:uppercase}
+.gauge-center b{font-size:clamp(40px,3.6vw,52px);line-height:1;font-weight:770;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.gauge-center span{font-size:11px;color:var(--faint);letter-spacing:.08em;text-transform:uppercase}
 .hero-info{flex:1;min-width:0}
 .grade-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .grade{display:inline-grid;place-items:center;min-width:44px;height:30px;padding:0 12px;border-radius:9px;
@@ -533,13 +574,13 @@ section{margin-bottom:16px}
 .grade.c{background:linear-gradient(135deg,#fdba74,#fb923c)}
 .grade.d{background:linear-gradient(135deg,#fda4af,#fb7185)}
 .hero-verdict{font-size:16px;font-weight:650;letter-spacing:-.01em;line-height:1.3}
-.hero-sub{margin-top:6px;font-size:12px;color:var(--muted)}
+.hero-sub{margin-top:6px;font-size:13px;color:var(--muted)}
 .stack-bar{display:flex;height:8px;border-radius:99px;overflow:hidden;background:var(--track);margin-top:16px;gap:2px}
 .stack-bar i{display:block;height:100%;border-radius:99px}
 .stack-bar .ok{background:linear-gradient(90deg,#22d3ee,#34d399)}
 .stack-bar .warn{background:var(--warn)}
 .stack-bar .bad{background:var(--bad)}
-.stack-legend{display:flex;gap:14px;margin-top:8px;font-size:11px;color:var(--muted);flex-wrap:wrap}
+.stack-legend{display:flex;gap:14px;margin-top:8px;font-size:12.5px;color:var(--muted);flex-wrap:wrap}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:5px;vertical-align:middle}
 .dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.bad{background:var(--bad)}
 
@@ -557,10 +598,10 @@ section{margin-bottom:16px}
 .kpi-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--k-accent);
   background:color-mix(in srgb,var(--k-accent) 15%,transparent)}
 .kpi-ico svg{width:14px;height:14px}
-.kpi-lab{font-size:11px;color:var(--muted);font-weight:650;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.kpi-val{font-size:30px;line-height:1;font-weight:750;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
-.kpi-val small{font-size:12px;font-weight:500;color:var(--faint);margin-left:2px;letter-spacing:0}
-.kpi-sub{font-size:10.5px;color:var(--faint);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-lab{font-size:12.5px;color:var(--muted);font-weight:650;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-val{font-size:clamp(26px,2.1vw,30px);line-height:1;font-weight:750;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.kpi-val small{font-size:13px;font-weight:500;color:var(--faint);margin-left:2px;letter-spacing:0}
+.kpi-sub{font-size:12px;color:var(--faint);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .kpi-meter{height:4px;border-radius:99px;background:var(--track);margin-top:10px;overflow:hidden}
 .kpi-meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--k-accent),color-mix(in srgb,var(--k-accent) 55%,#fff));animation:grow 1s .15s cubic-bezier(.22,1,.36,1) both}
 @keyframes grow{from{width:0}}
@@ -579,21 +620,21 @@ section{margin-bottom:16px}
 .dim-ring .ring{width:100%;height:100%}
 .dim-ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:16px;font-weight:740;
   font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.dim-name{font-size:11.5px;font-weight:620;color:var(--ink-2);min-height:30px;display:flex;align-items:center;justify-content:center;line-height:1.3}
-.dim-counts{display:flex;justify-content:center;gap:8px;font-size:10px;margin-top:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.dim-name{font-size:13px;font-weight:620;color:var(--ink-2);min-height:30px;display:flex;align-items:center;justify-content:center;line-height:1.3}
+.dim-counts{display:flex;justify-content:center;gap:8px;font-size:12px;margin-top:6px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
 .dim-counts .c-ok{color:var(--ok)}.dim-counts .c-warn{color:var(--warn)}.dim-counts .c-bad{color:var(--bad)}
 
 /* ---------- trend + heat ---------- */
 .duo{display:grid;grid-template-columns:minmax(0,1.48fr) minmax(0,1fr);gap:16px}
 .chart-wrap{margin-top:2px}
 .trend-svg{display:block;width:100%;height:auto;overflow:visible}
-.trend-svg .ax{font-size:10px;fill:var(--faint);font-family:var(--mono)}
-.legend{display:flex;gap:12px;font-size:11px;color:var(--muted);align-items:center;flex-wrap:wrap;padding-top:2px}
+.trend-svg .ax{font-size:12px;fill:var(--faint);font-family:var(--mono)}
+.legend{display:flex;gap:12px;font-size:12.5px;color:var(--muted);align-items:center;flex-wrap:wrap;padding-top:2px}
 .heat{display:flex;gap:8px}
 .heat-days{display:grid;grid-template-rows:repeat(7,1fr);gap:4px;width:30px;padding-top:22px;flex:0 0 auto}
-.heat-days span{display:flex;align-items:center;justify-content:flex-end;font-size:9px;color:var(--faint);line-height:1}
+.heat-days span{display:flex;align-items:center;justify-content:flex-end;font-size:11px;color:var(--faint);line-height:1}
 .heat-body{flex:1;min-width:0}
-.heat-months{display:grid;gap:4px;height:16px;margin-bottom:6px;font-size:9.5px;color:var(--faint);letter-spacing:.02em}
+.heat-months{display:grid;gap:4px;height:16px;margin-bottom:6px;font-size:11px;color:var(--faint);letter-spacing:.02em}
 .heat-months span{white-space:nowrap;overflow:visible}
 .heat-cols{display:grid;gap:4px}
 .heat-col{display:flex;flex-direction:column;gap:4px;min-width:0}
@@ -601,14 +642,14 @@ section{margin-bottom:16px}
 .heat-col .hc:hover{transform:scale(1.22)}
 .lv0{background:var(--h0)}.lv1{background:var(--h1)}.lv2{background:var(--h2)}.lv3{background:var(--h3)}
 .lv4{background:var(--h4);box-shadow:0 0 10px -1px var(--h4)}
-.heat-foot{display:flex;align-items:center;gap:4px;margin-top:12px;font-size:10px;color:var(--faint)}
+.heat-foot{display:flex;align-items:center;gap:4px;margin-top:12px;font-size:12px;color:var(--faint)}
 .heat-foot .hc{width:11px;height:11px;aspect-ratio:auto;flex:0 0 auto}
 .heat-total{margin-left:auto;font-variant-numeric:tabular-nums}
 
 /* ---------- checks table ---------- */
 .table-wrap{overflow-x:auto;margin:0 -4px;padding:0 4px}
-table{width:100%;border-collapse:collapse;font-size:12px}
-thead th{text-align:left;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--faint);
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{text-align:left;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);
   font-weight:720;padding:0 12px 10px;border-bottom:1px solid var(--border);white-space:nowrap}
 tbody td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
 tbody tr:last-child td{border-bottom:0}
@@ -618,9 +659,9 @@ tbody tr.is-warn{background:color-mix(in srgb,var(--warn) 5%,transparent)}
 tbody tr.is-fail{background:color-mix(in srgb,var(--bad) 6%,transparent)}
 td.dim{color:var(--ink-2);font-weight:640;white-space:nowrap}
 td.item{color:var(--ink-2);min-width:180px}
-td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-word;line-height:1.55}
-.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:10px;font-weight:750;
-  letter-spacing:.05em;white-space:nowrap}
+td.measured{font-family:var(--mono);font-size:12.5px;color:var(--muted);word-break:break-word;line-height:1.55}
+.pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:750;
+  letter-spacing:.02em;white-space:nowrap}
 .pill.pass,.pill.low,.pill.ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
 .pill.warn,.pill.medium,.pill.mid{background:color-mix(in srgb,var(--warn) 16%,transparent);color:var(--warn)}
 .pill.fail,.pill.high,.pill.bad{background:color-mix(in srgb,var(--bad) 17%,transparent);color:var(--bad)}
@@ -628,7 +669,7 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
 /* ---------- security / context ---------- */
 .tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:14px 0 4px}
 .tile{padding:12px 13px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);min-width:0}
-.tile span{display:block;font-size:9.5px;color:var(--faint);letter-spacing:.04em;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tile span{display:block;font-size:11px;color:var(--faint);letter-spacing:.04em;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tile b{font-size:19px;font-weight:740;letter-spacing:-.02em;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ok-txt{color:var(--ok)}.mid-txt{color:var(--warn)}.bad-txt{color:var(--bad)}
 .risk-scale{margin:0 0 12px}
@@ -636,21 +677,21 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
 .risk-track i{flex:1;border-radius:99px;opacity:.16;transition:opacity .3s}
 .risk-track i.low{background:var(--ok);color:var(--ok)}.risk-track i.mid{background:var(--warn);color:var(--warn)}.risk-track i.bad{background:var(--bad);color:var(--bad)}
 .risk-track i.on{opacity:1;box-shadow:0 0 18px -3px currentColor}
-.risk-labels{display:flex;justify-content:space-between;font-size:9px;color:var(--faint);margin-top:6px;letter-spacing:.08em;text-transform:uppercase}
+.risk-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--faint);margin-top:6px;letter-spacing:.05em;text-transform:uppercase}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
-.chip .v{font-family:var(--mono);font-size:10.5px;color:var(--ink-2)}
+.chip .v{font-family:var(--mono);font-size:12px;color:var(--ink-2)}
 .flist{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:6px}
-.flist li{display:flex;gap:8px;align-items:baseline;font-size:11.5px;padding:8px 10px;border-radius:10px;background:var(--card-2);border:1px solid var(--border);flex-wrap:wrap}
-.flist .mono{font-family:var(--mono);font-size:10.5px;color:var(--muted);word-break:break-all}
+.flist li{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:8px 10px;border-radius:10px;background:var(--card-2);border:1px solid var(--border);flex-wrap:wrap}
+.flist .mono{font-family:var(--mono);font-size:12px;color:var(--muted);word-break:break-all}
 .empty{display:flex;align-items:center;gap:12px;padding:13px 15px;border-radius:12px;border:1px dashed var(--border-strong);
-  color:var(--muted);font-size:12px;margin-top:12px;background:var(--card-2)}
+  color:var(--muted);font-size:13px;margin-top:12px;background:var(--card-2)}
 .empty .ico{width:22px;height:22px;color:var(--ok);flex:0 0 auto}
-.empty b{display:block;color:var(--ink-2);font-size:12.5px;font-weight:650}
-.empty small{display:block;font-size:11px;color:var(--faint);margin-top:2px}
+.empty b{display:block;color:var(--ink-2);font-size:13px;font-weight:650}
+.empty small{display:block;font-size:12.5px;color:var(--faint);margin-top:2px}
 .tool{display:inline-block;padding:5px 10px;border-radius:9px;background:var(--chip-bg);border:1px solid var(--chip-border);
-  font-family:var(--mono);font-size:10.5px;color:var(--ink-2)}
+  font-family:var(--mono);font-size:12px;color:var(--ink-2)}
 .tool::before{content:"›";color:var(--accent);margin-right:5px;font-weight:750}
-.subhead{font-size:11px;font-weight:680;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:16px 0 0}
+.subhead{font-size:12.5px;font-weight:680;letter-spacing:.06em;text-transform:uppercase;color:var(--faint);margin:16px 0 0}
 
 /* ---------- advice ---------- */
 .advice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -658,8 +699,8 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
 .advice{display:flex;gap:12px;padding:14px 16px;border-radius:13px;background:var(--card-2);border:1px solid var(--border);
   position:relative;overflow:hidden}
 .advice::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:linear-gradient(180deg,var(--accent-cyan),var(--accent-violet))}
-.adv-n{font-family:var(--mono);font-size:11px;font-weight:750;color:var(--accent);padding-top:1px;flex:0 0 auto}
-.advice p{margin:0;font-size:12.5px;color:var(--ink-2);line-height:1.55}
+.adv-n{font-family:var(--mono);font-size:12.5px;font-weight:750;color:var(--accent);padding-top:1px;flex:0 0 auto}
+.advice p{margin:0;font-size:13px;color:var(--ink-2);line-height:1.55}
 
 /* ---------- T0 clearing & settlement ---------- */
 .t0-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
@@ -669,41 +710,82 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
 .t0-led::before{content:"";position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--t-accent,var(--accent-cyan));opacity:.9}
 .t0-led.pass{--t-accent:var(--ok)}.t0-led.warn{--t-accent:var(--warn)}.t0-led.fail{--t-accent:var(--bad)}
 .t0-led-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.t0-led-name{font-size:12.5px;font-weight:680;color:var(--ink);letter-spacing:-.005em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.t0-led-bank{font-size:9.5px;color:var(--faint);letter-spacing:.05em;text-transform:uppercase;line-height:1.35}
-.t0-led-tie{font-size:11px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
-.t0-led-foot{display:flex;align-items:center;gap:8px;margin-top:1px;font-size:10px;color:var(--faint);font-family:var(--mono);min-width:0;overflow-wrap:anywhere}
-.t0-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;font-size:11px;color:var(--muted);min-width:0}
-.t0-flow b{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);font-weight:640;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.t0-led-name{font-size:13px;font-weight:680;color:var(--ink);letter-spacing:-.005em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t0-led-bank{font-size:11px;color:var(--faint);letter-spacing:.05em;text-transform:uppercase;line-height:1.35}
+.t0-led-tie{font-size:12.5px;color:var(--muted);line-height:1.45;overflow-wrap:anywhere}
+.t0-led-foot{display:flex;align-items:center;gap:8px;margin-top:1px;font-size:12px;color:var(--faint);font-family:var(--mono);min-width:0;overflow-wrap:anywhere}
+.t0-flow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:2px;font-size:12.5px;color:var(--muted);min-width:0}
+.t0-flow b{font-family:var(--mono);font-size:13px;color:var(--ink-2);font-weight:640;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
 .t0-arrow{color:var(--accent);font-family:var(--mono);opacity:.8}
 .t0-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:12px}
 .t0-panel{padding:12px 14px;border-radius:12px;background:var(--card-2);border:1px solid var(--border);min-width:0}
-.t0-panel h4{margin:0 0 7px;font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:720}
-.t0-kv{display:flex;justify-content:space-between;gap:10px;font-size:11.5px;color:var(--muted);padding:2.5px 0;min-width:0}
+.t0-panel h4{margin:0 0 7px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:720}
+.t0-kv{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--muted);padding:2.5px 0;min-width:0}
 .t0-kv span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.t0-kv b{font-family:var(--mono);font-size:11.5px;color:var(--ink-2);font-weight:640;font-variant-numeric:tabular-nums;white-space:nowrap}
-.t0-note{margin-top:10px;font-size:11px;color:var(--faint);line-height:1.5}
+.t0-kv b{font-family:var(--mono);font-size:13px;color:var(--ink-2);font-weight:640;font-variant-numeric:tabular-nums;white-space:nowrap}
+.t0-note{margin-top:10px;font-size:12.5px;color:var(--faint);line-height:1.5}
 .t0-groups{display:grid;gap:7px}
 .t0-grp{padding:8px 9px;border-radius:9px;background:var(--card);border:1px solid var(--border);min-width:0}
 .t0-grp-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-width:0}
-.t0-grp-name{font-size:11.5px;font-weight:680;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.t0-grp-stat{font-size:9.5px;font-weight:520;color:var(--faint);letter-spacing:.03em;margin-left:6px}
+.t0-grp-name{font-size:13px;font-weight:680;color:var(--ink);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t0-grp-stat{font-size:11px;font-weight:520;color:var(--faint);letter-spacing:.03em;margin-left:6px}
 .t0-slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-.t0-slot{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:9.5px;color:var(--muted);
+.t0-slot{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:11px;color:var(--muted);
   padding:3px 6px;border-radius:6px;background:var(--card-2);border:1px solid var(--border);min-width:0}
 .t0-slot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.t0-slot b{font-family:var(--mono);font-size:8.5px;letter-spacing:.03em;flex:0 0 auto}
+.t0-slot b{font-family:var(--mono);font-size:11px;letter-spacing:.03em;flex:0 0 auto}
 .t0-slot.pass b{color:var(--ok)}.t0-slot.warn b{color:var(--warn)}.t0-slot.fail b{color:var(--bad)}
-.t0-sub{margin:9px 0 3px;font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:680}
+.t0-sub{margin:9px 0 3px;font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--faint);font-weight:680}
 @media (max-width:1020px){.t0-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:720px){.t0-grid,.t0-split{grid-template-columns:1fr}.t0-slots{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+/* ---------- report controls (v3) ---------- */
+.skip{position:absolute;left:12px;top:-56px;z-index:99;padding:8px 14px;border-radius:10px;background:var(--accent);color:var(--on-accent);font-size:13px;font-weight:650;transition:top .2s}
+.skip:focus{top:10px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.filters{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:-2px 0 12px}
+.fbtn{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:99px;border:1px solid var(--chip-border);
+  background:var(--chip-bg);color:var(--muted);font-size:13px;font-weight:620;cursor:pointer;transition:color .2s,background .2s,border-color .2s,transform .15s}
+.fbtn:hover{color:var(--ink);border-color:var(--border-strong)}
+.fbtn[aria-pressed="true"]{color:var(--ink);background:color-mix(in srgb,var(--accent) 16%,transparent);border-color:color-mix(in srgb,var(--accent) 48%,transparent)}
+.fbtn b{font-family:var(--mono);font-size:12px;font-weight:650;opacity:.85;font-variant-numeric:tabular-nums}
+.filter-info{margin-left:auto;font-size:12px;color:var(--faint);font-family:var(--mono);font-variant-numeric:tabular-nums}
+.trend-svg .ref-lab{fill:var(--accent);opacity:.95}
+.method{margin-top:16px;padding-top:12px;border-top:1px solid var(--border)}
+.method summary{cursor:pointer;list-style:none;display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:650;color:var(--muted)}
+.method summary::-webkit-details-marker{display:none}
+.method summary::before{content:"\25B8";color:var(--accent);display:inline-block;transition:transform .2s}
+.method[open] summary::before{transform:rotate(90deg)}
+.method ul{margin:10px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.method li{font-size:13px;color:var(--muted);line-height:1.55}
+.toast{position:fixed;left:50%;bottom:26px;z-index:80;transform:translate(-50%,14px);max-width:min(92vw,540px);padding:9px 16px;border-radius:99px;
+  background:var(--ink);color:var(--bg);font-size:13px;text-align:center;opacity:0;pointer-events:none;
+  transition:opacity .25s,transform .25s;box-shadow:0 12px 40px -12px rgba(0,0,0,.55)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+section[id],main[id]{scroll-margin-top:92px}
+.dlg{border:1px solid var(--border-strong);border-radius:16px;padding:18px 20px;background:var(--bg);color:var(--ink);
+  width:min(560px,92vw);box-shadow:0 40px 90px -30px rgba(0,0,0,.7);animation:pop .22s cubic-bezier(.22,1,.36,1) both}
+.dlg::backdrop{background:rgba(2,6,14,.62)}
+.dlg h3{margin:0 0 4px;font-size:14.5px;font-weight:700}
+.dlg p{margin:0 0 10px;font-size:13px;color:var(--muted);line-height:1.55}
+.dlg textarea{width:100%;min-height:216px;resize:vertical;font-family:var(--mono);font-size:13px;line-height:1.65;
+  color:var(--ink);background:var(--card-2);border:1px solid var(--border);border-radius:10px;padding:10px 12px}
+.dlg-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.btn{padding:7px 14px;border-radius:10px;border:1px solid var(--border-strong);background:var(--chip-bg);color:var(--ink-2);
+  font-size:13px;font-weight:620;cursor:pointer;transition:border-color .2s,color .2s,transform .15s}
+.btn:hover{color:var(--ink);border-color:var(--accent)}
+
 /* ---------- footer ---------- */
-.foot{position:relative;z-index:1;text-align:center;padding:22px 20px 40px;color:var(--faint);font-size:10.5px;letter-spacing:.03em}
+.foot{position:relative;z-index:1;text-align:center;padding:22px 20px 40px;color:var(--faint);font-size:12px;letter-spacing:.03em}
 .foot .sep{margin:0 8px;opacity:.5}
 
 /* ---------- responsive ---------- */
-@media (max-width:1280px){.nav{display:none}}
+@media (max-width:1280px){
+  .topbar-in{flex-wrap:wrap;row-gap:2px}
+  .nav{order:5;flex:1 0 100%;margin:0;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:1px}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a{flex:0 0 auto}
+}
 @media (max-width:1180px){.dim-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (max-width:1020px){
   .hero-grid,.duo{grid-template-columns:1fr}
@@ -720,9 +802,20 @@ td.measured{font-family:var(--mono);font-size:11px;color:var(--muted);word-break
   .gauge-center b{font-size:44px}
   .live span{display:none}
   .page-head{align-items:flex-start}
+  .filter-info{flex-basis:100%;margin-left:0}
+  .brand-txt span{display:none}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media print{body::before,body::after{display:none}.topbar{position:static}.card,.kpi{box-shadow:none}}
+@media print{
+  body{background:#fff}
+  body::before,body::after{display:none}
+  .skip,.toast,.dlg,.filters,.filter-info,.top-right .icon-btn{display:none!important}
+  .topbar{position:static;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .card,.kpi{box-shadow:none;break-inside:avoid;backdrop-filter:none;-webkit-backdrop-filter:none}
+  .card-head{break-after:avoid}
+  .method{border-top-color:#c9d2de}
+  .method summary::before{display:none}
+}
 """
 
 THEME_BOOT_JS = (
@@ -750,6 +843,100 @@ THEME_JS = r"""
 })();
 """
 
+REPORT_JS = r"""
+(function(){
+  var main=document.getElementById('main');
+  var bodyRows=[].slice.call(document.querySelectorAll('#checksBody tr[data-st]'));
+  var bar=document.getElementById('filterBar');
+  var info=document.getElementById('checksCount');
+  var emptyRow=document.getElementById('checksEmpty');
+  var btns=bar?[].slice.call(bar.querySelectorAll('button[data-filter]')):[];
+  var curFilter='all', savedFilter=null;
+
+  function apply(f){
+    curFilter=f;
+    var shown=0;
+    bodyRows.forEach(function(r){
+      var st=r.getAttribute('data-st');
+      var ok=(f==='all') || (f==='issue' ? (st==='warn'||st==='fail') : st===f);
+      if(ok){ r.removeAttribute('hidden'); shown++; } else { r.setAttribute('hidden',''); }
+    });
+    btns.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-filter')===f ? 'true':'false');
+    });
+    if(emptyRow) emptyRow.hidden = shown!==0;
+    if(info && info.getAttribute('data-tpl')){
+      info.textContent = info.getAttribute('data-tpl')
+        .replace('{shown}', String(shown)).replace('{total}', String(bodyRows.length));
+    }
+  }
+  if(bar && bodyRows.length){
+    bar.addEventListener('click', function(e){
+      var t=e.target && e.target.closest ? e.target.closest('button[data-filter]') : null;
+      if(t) apply(t.getAttribute('data-filter'));
+    });
+  }
+
+  var toast=document.getElementById('toast'), toastTimer=null;
+  function showToast(msg){
+    if(!toast) return;
+    toast.textContent=msg; toast.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ toast.classList.remove('show'); }, 2800);
+  }
+
+  var copyBtn=document.getElementById('copyBtn');
+  var dlg=document.getElementById('summaryDialog');
+  var ta=document.getElementById('summaryText');
+  var srcEl=document.getElementById('reportSummary');
+  var summary='';
+  try{ summary=srcEl ? JSON.parse(srcEl.textContent) : ''; }catch(e){ summary=''; }
+  function openDlg(){
+    if(!dlg || !ta) return;
+    ta.value=summary;
+    if(dlg.showModal){ try{ dlg.showModal(); }catch(e){} }
+    try{ ta.focus(); ta.select(); }catch(e){}
+  }
+  if(copyBtn && summary){
+    copyBtn.addEventListener('click', function(){
+      var ok=function(){ showToast(copyBtn.getAttribute('data-ok')||''); };
+      var fail=function(){ showToast(copyBtn.getAttribute('data-manual')||''); openDlg(); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(summary).then(ok, fail);
+      }else{
+        try{
+          var tmp=document.createElement('textarea');
+          tmp.value=summary; tmp.setAttribute('readonly','');
+          tmp.style.position='fixed'; tmp.style.top='-1000px'; tmp.style.opacity='0';
+          document.body.appendChild(tmp); tmp.select();
+          var done=document.execCommand('copy');
+          document.body.removeChild(tmp);
+          if(done){ ok(); }else{ fail(); }
+        }catch(e){ fail(); }
+      }
+    });
+  }
+
+  var printBtn=document.getElementById('printBtn');
+  if(printBtn){ printBtn.addEventListener('click', function(){ window.print(); }); }
+
+  window.addEventListener('beforeprint', function(){
+    savedFilter=curFilter;
+    [].slice.call(document.querySelectorAll('details')).forEach(function(d){
+      if(!d.open){ d.setAttribute('data-was-closed','1'); d.open=true; }
+    });
+    if(bar && bodyRows.length && curFilter!=='all'){ apply('all'); }
+  });
+  window.addEventListener('afterprint', function(){
+    [].slice.call(document.querySelectorAll('details[data-was-closed]')).forEach(function(d){
+      d.open=false; d.removeAttribute('data-was-closed');
+    });
+    if(savedFilter && savedFilter!=='all'){ apply(savedFilter); }
+    savedFilter=null;
+  });
+})();
+"""
+
 
 def render(d, locale):
     zh = locale != "en"
@@ -765,6 +952,26 @@ def render(d, locale):
         "offline": "离线运行 · 零遥测" if zh else "Offline · zero telemetry",
         "theme_to_light": "切换到浅色主题" if zh else "Switch to light theme",
         "theme_to_dark": "切换到深色主题" if zh else "Switch to dark theme",
+        "skip": "跳到主内容" if zh else "Skip to main content",
+        "report_id": "报告 ID" if zh else "Report ID",
+        "copy_summary": "复制脱敏摘要" if zh else "Copy redacted summary",
+        "print_btn": "打印 / 导出 PDF" if zh else "Print / save as PDF",
+        "copy_ok": "已复制脱敏摘要（不含实体、金额、路径）" if zh else "Redacted summary copied (no entities, amounts or paths)",
+        "copy_manual": "无法自动复制：已打开摘要框，请全选复制" if zh else "Auto-copy unavailable — summary opened, please select and copy",
+        "dlg_title": "脱敏摘要（可分享）" if zh else "Redacted summary (shareable)",
+        "dlg_hint": ("只含汇总指标，不含实体名称、金额、文件路径或检查项明细。" if zh else
+                     "Aggregate metrics only — no entity names, amounts, file paths or check details."),
+        "dlg_close": "关闭" if zh else "Close",
+        "filters_lab": "按状态筛选检查项" if zh else "Filter checks by status",
+        "f_all": "全部" if zh else "All",
+        "f_issue": "仅异常" if zh else "Issues only",
+        "f_pass": "通过" if zh else "Pass",
+        "f_warn": "提示" if zh else "Warn",
+        "f_fail": "不符" if zh else "Fail",
+        "f_empty": "当前筛选下没有记录" if zh else "No rows match the current filter",
+        "f_info": "显示 {shown} / {total} 项" if zh else "Showing {shown} / {total} rows",
+        "trend_ref": "满配 {n}" if zh else "Full suite {n}",
+        "method": "口径与评分说明" if zh else "Methodology & scoring",
         "title": "全景洞察 · 一屏看懂六相符" if zh else "Panoramic insight, one screen",
         "lede": ("六维互证 × 证据门控 × 哈希链审计 × 安全体检，全部离线融合为一张洞察看板。"
                  if zh else
@@ -883,6 +1090,63 @@ def render(d, locale):
     else:
         hero_cols, hero_glow = ("#fb7185", "#f43f5e"), "rgba(251,113,133,.18)"
 
+    # ---------- report identity & shareable redacted summary ----------
+    raw_ver = str(s.get("plugin_version") or "-")
+    raw_checked = str(s.get("checked_at") or "-")
+    fp_src = json.dumps({"v": raw_ver, "t": raw_checked, "score": d["score"], "grade": grade,
+                         "p": d["pass"], "w": d["warn"], "f": d["fail"],
+                         "ev": [d["ev_ok"], d["ev_total"]], "risk": d["risk"],
+                         "chain": [d["chain_ok"], d["chain_total"]], "rows": len(d["rows"])},
+                        sort_keys=True, ensure_ascii=False)
+    report_id = hashlib.sha256(fp_src.encode("utf-8")).hexdigest()[:12]
+    chain_state_zh = "校验通过" if d["chain_good"] else ("暂无记录" if not d["chain_total"] else "校验异常")
+    chain_state_en = "verified" if d["chain_good"] else ("no events" if not d["chain_total"] else "broken")
+    if zh:
+        summary_lines = [
+            "T0数据洞察 · 脱敏摘要",
+            "报告 ID：" + report_id,
+            "生成时间：" + raw_checked,
+            "引擎版本：v" + raw_ver + " · 语言：zh",
+            "综合健康分：%d / 100（%s）" % (d["score"], grade),
+            "检查结果：%d 通过 / %d 提示 / %d 不符" % (d["pass"], d["warn"], d["fail"]),
+            "证据覆盖：%d / %d" % (d["ev_ok"], d["ev_total"]),
+            "安全风险：" + d["risk"].upper(),
+            "审计链：%d / %d（%s）" % (d["chain_ok"], d["chain_total"], chain_state_zh),
+            "边界：仅汇总指标，不含实体名称、金额、文件路径或检查项明细；本地离线生成，非合规鉴证。",
+        ]
+    else:
+        summary_lines = [
+            "T0 Data Insight · redacted summary",
+            "Report ID: " + report_id,
+            "Generated: " + raw_checked,
+            "Engine: v" + raw_ver + " · locale: en",
+            "Health score: %d / 100 (%s)" % (d["score"], grade),
+            "Checks: %d pass / %d warn / %d fail" % (d["pass"], d["warn"], d["fail"]),
+            "Evidence coverage: %d / %d" % (d["ev_ok"], d["ev_total"]),
+            "Security risk: " + d["risk"].upper(),
+            "Audit chain: %d / %d (%s)" % (d["chain_ok"], d["chain_total"], chain_state_en),
+            "Boundary: aggregate metrics only — no entity names, amounts, file paths or check details; generated offline, not a compliance attestation.",
+        ]
+    summary_text = "\n".join(summary_lines)
+    summary_json = json.dumps(summary_text, ensure_ascii=False).replace("</", "<\\/")
+    meta_title = f"{prof.get('key') or 'workspace'} · {L['title']}"
+    meta_desc = f"{meta_title} · {d['score']}/100 {grade} · {d['pass']} {L['pass']} / {d['warn']} {L['warn']} / {d['fail']} {L['fail']}"
+    method_items = ([
+        "综合健康分 = 通过占比 45% + 审计链 15% + 安全风险 20% + 证据覆盖 20%（满分 100）。",
+        "等级：A+ ≥ 95 · A ≥ 85 · B ≥ 70 · C ≥ 55 · 其余 D。",
+        "趋势图取最近 30 次审计运行，虚线为当前满配检查项数；热力图为最近 26 周审计事件。",
+        "逐项核对按 不符 → 提示 → 通过 排序并全部列出，可用状态筛选聚焦异常项。",
+        "脱敏摘要只含：报告 ID、生成时间、版本、语言、评分等级、三项计数、证据覆盖、风险等级与审计链状态；不含实体、金额、路径或检查项内容。",
+        "口径边界：本地离线静态与文本扫描，非渗透测试、不构成合规或审计鉴证；缺证据只记提示，不判通过。",
+    ] if zh else [
+        "Health score = pass share 45% + audit chain 15% + security risk 20% + evidence coverage 20% (max 100).",
+        "Grades: A+ ≥ 95 · A ≥ 85 · B ≥ 70 · C ≥ 55 · otherwise D.",
+        "Trend covers the last 30 audit runs; the dashed line marks the current full check count. Heat-map covers the last 26 weeks of audit events.",
+        "Checks are ordered fail → warn → pass with every row listed; status filters focus on issues.",
+        "The redacted summary contains only: report ID, generated time, version, locale, score, grade, the three counts, evidence coverage, risk level and audit-chain status — no entities, amounts, paths or check details.",
+        "Scope: local offline static and text scan — not a penetration test, compliance or audit attestation; missing evidence is only a warning and never a pass.",
+    ])
+
     # ---------- page head ----------
     page_head = f"""
     <div class="page-head">
@@ -895,6 +1159,7 @@ def render(d, locale):
         <span class="chip">{esc(prof_label)} · {esc(prof_status)}</span>
         <span class="chip mono">{esc(L['generated'])} {checked_at}</span>
         <span class="chip mono">{elapsed}s</span>
+        <span class="chip mono">{esc(L['report_id'])} {report_id}</span>
       </div>
     </div>"""
 
@@ -970,7 +1235,7 @@ def render(d, locale):
 
     # ---------- trend + heat ----------
     if d["trend"]:
-        trend_body = trend_svg(d["trend"], L)
+        trend_body = trend_svg(d["trend"], L, total_checks)
         trend_extra = ""
     else:
         trend_body = empty_state(L["trend_empty"], L["trend_empty_sub"])
@@ -999,31 +1264,56 @@ def render(d, locale):
 
     # ---------- check registry ----------
     order = {"fail": 0, "warn": 1, "pass": 2}
-    sorted_rows = sorted(d["rows"], key=lambda r: order.get(str(r.get("status") or "").strip().lower(), 3))[:24]
+
+    def _st(r):
+        v = str(r.get("status") or "").strip().lower()
+        return v if v in ("pass", "warn", "fail") else "warn"
+
+    sorted_rows = sorted(d["rows"], key=lambda r: order.get(str(r.get("status") or "").strip().lower(), 3))
     rows_html = ""
+    cnt = {"pass": 0, "warn": 0, "fail": 0}
     for r in sorted_rows:
-        st = str(r.get("status") or "").strip().lower()
-        st_cls = st if st in ("pass", "warn", "fail") else "warn"
-        tr_cls = " is-warn" if st == "warn" else (" is-fail" if st == "fail" else "")
+        stx = _st(r)
+        cnt[stx] += 1
+        tr_cls = " is-warn" if stx == "warn" else (" is-fail" if stx == "fail" else "")
         rows_html += (
-            f'<tr class="{tr_cls.strip()}">'
-            f'<td><span class="pill {st_cls}">{esc(str(r.get("status") or "-").upper())}</span></td>'
+            f'<tr class="{tr_cls.strip()}" data-st="{stx}">'
+            f'<td><span class="pill {stx}">{esc(str(r.get("status") or "-").upper())}</span></td>'
             f'<td class="dim">{esc(r.get("dimension") or "")}</td>'
             f'<td class="item">{esc(r.get("item") or r.get("name") or "")}</td>'
             f'<td class="measured">{esc(r.get("measured") or r.get("detail") or "")}</td></tr>'
         )
-    if not rows_html:
+    total_rows = len(sorted_rows)
+    if total_rows:
+        issue_n = cnt["warn"] + cnt["fail"]
+        filter_btns = "".join(
+            f'<button class="fbtn" type="button" data-filter="{key}" aria-pressed="{"true" if key == "all" else "false"}">'
+            f'{esc(lab)}<b>{n}</b></button>'
+            for key, lab, n in (("all", L["f_all"], total_rows), ("issue", L["f_issue"], issue_n),
+                                ("pass", L["f_pass"], cnt["pass"]), ("warn", L["f_warn"], cnt["warn"]),
+                                ("fail", L["f_fail"], cnt["fail"]))
+        )
+        filters_html = (
+            f'<div class="filters" id="filterBar" role="group" aria-label="{esc(L["filters_lab"])}">{filter_btns}'
+            f'<span class="filter-info" id="checksCount" aria-live="polite" data-tpl="{esc(L["f_info"])}">'
+            f'{esc(L["f_info"].format(shown=total_rows, total=total_rows))}</span></div>'
+        )
+        empty_row = f'<tr id="checksEmpty" hidden><td colspan="4" class="measured">{esc(L["f_empty"])}</td></tr>'
+    else:
         rows_html = f'<tr><td colspan="4" class="measured">{esc(L["none"])}</td></tr>'
+        filters_html = ""
+        empty_row = ""
     checks_section = f"""
     <section class="card" id="checks">
       <div class="card-head">
         <div><div class="eyebrow">05 · Checks</div><h2>{esc(L['checks'])}</h2></div>
         <span class="chip">{esc(L['checks_badge'].format(f=d['fail'], w=d['warn']))}</span>
       </div>
+      {filters_html}
       <div class="table-wrap">
         <table>
           <thead><tr><th>{esc(L['th_status'])}</th><th>{esc(L['th_dim'])}</th><th>{esc(L['th_item'])}</th><th>{esc(L['th_measured'])}</th></tr></thead>
-          <tbody>{rows_html}</tbody>
+          <tbody id="checksBody">{rows_html}{empty_row}</tbody>
         </table>
       </div>
     </section>"""
@@ -1100,7 +1390,7 @@ def render(d, locale):
       </article>
       <article class="card">
         <div class="card-head">
-          <div><div class="eyebrow">06 · Context</div><h2>{esc(L['ctx'])}</h2></div>
+          <div><div class="eyebrow">07 · Context</div><h2>{esc(L['ctx'])}</h2></div>
         </div>
         {ctx_tiles_html}
         <div class="subhead">{esc(L['tools'])}</div>
@@ -1196,7 +1486,7 @@ def render(d, locale):
         t0_section = f"""
     <section class="card" id="t0">
       <div class="card-head">
-        <div><div class="eyebrow">07 · T0 Clear · T0 Settle</div><h2>{esc(L['t0_title'])}</h2></div>
+        <div><div class="eyebrow">08 · T0 Clear · T0 Settle</div><h2>{esc(L['t0_title'])}</h2></div>
         <span class="pill {tv_cls}">{esc(tv)} · {esc(t0.get('pass', 0))} / {esc(t0.get('warn', 0))} / {esc(t0.get('fail', 0))}</span>
       </div>
       <div class="t0-flow">
@@ -1221,13 +1511,18 @@ def render(d, locale):
             f'<div class="advice"><span class="adv-n">{i:02d}</span>'
             f'<p>{esc(a["zh"] if zh else a["en"])}</p></div>'
         )
+    method_li = "".join(f"<li>{esc(x)}</li>" for x in method_items)
     actions_section = f"""
     <section class="card" id="actions">
       <div class="card-head">
-        <div><div class="eyebrow">08 · Actions</div><h2>{esc(L['advice'])}</h2></div>
+        <div><div class="eyebrow">09 · Actions</div><h2>{esc(L['advice'])}</h2></div>
         <span class="chip">{esc(L['advice_badge'])}</span>
       </div>
       <div class="advice-grid{adv_cls}">{adv_cards}</div>
+      <details class="method" id="methodology">
+        <summary>{esc(L['method'])}</summary>
+        <ul>{method_li}</ul>
+      </details>
     </section>"""
 
     t0_nav = (f'<a href="#t0">{esc(L["nav_t0"])}</a>' if t0_section else "")
@@ -1249,6 +1544,9 @@ def render(d, locale):
         <div class="top-right">
           <span class="chip live"><i></i><span>{esc(L['offline'])}</span></span>
           <span class="chip mono">v{ver}</span>
+          <button id="copyBtn" class="icon-btn" type="button" title="{esc(L['copy_summary'])}" aria-label="{esc(L['copy_summary'])}"
+            data-ok="{esc(L['copy_ok'])}" data-manual="{esc(L['copy_manual'])}">{icon('copy')}</button>
+          <button id="printBtn" class="icon-btn" type="button" title="{esc(L['print_btn'])}" aria-label="{esc(L['print_btn'])}">{icon('print')}</button>
           <button id="themeBtn" class="icon-btn" type="button" aria-pressed="false"
             data-title-dark="{esc(L['theme_to_light'])}" data-title-light="{esc(L['theme_to_dark'])}" title="{esc(L['theme_to_light'])}">
             {icon('sun', 'ico ico-sun')}{icon('moon', 'ico ico-moon')}
@@ -1258,7 +1556,26 @@ def render(d, locale):
     </header>"""
 
     footer = f"""
-    <footer class="foot">{esc(L['footer'])}<span class="sep">·</span>v{ver}<span class="sep">·</span>{esc(L['generated'])} {checked_at}</footer>"""
+    <footer class="foot">{esc(L['footer'])}<span class="sep">·</span>v{ver}<span class="sep">·</span>{esc(L['report_id'])} {report_id}<span class="sep">·</span>{esc(L['generated'])} {checked_at}</footer>"""
+
+    main_attrs = (
+        f'id="main" data-report-id="{report_id}" data-score="{d["score"]}" data-grade="{esc(grade)}" '
+        f'data-pass="{d["pass"]}" data-warn="{d["warn"]}" data-fail="{d["fail"]}" '
+        f'data-ev="{d["ev_ok"]}/{d["ev_total"]}" data-risk="{esc(d["risk"].upper())}" '
+        f'data-chain="{d["chain_ok"]}/{d["chain_total"]}" data-chain-good="{"1" if d["chain_good"] else "0"}" '
+        f'data-version="{esc(raw_ver)}" data-locale="{"zh" if zh else "en"}" data-generated="{esc(raw_checked)}"'
+    )
+    share_dialog = f"""
+<a class="skip" href="#main">{esc(L['skip'])}</a>
+<dialog id="summaryDialog" class="dlg" aria-labelledby="summaryTitle">
+  <form method="dialog">
+    <h3 id="summaryTitle">{esc(L['dlg_title'])}</h3>
+    <p>{esc(L['dlg_hint'])}</p>
+    <textarea id="summaryText" readonly rows="12" aria-label="{esc(L['dlg_title'])}"></textarea>
+    <div class="dlg-foot"><button class="btn" type="submit">{esc(L['dlg_close'])}</button></div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status" aria-live="polite"></div>"""
 
     return f"""<!DOCTYPE html>
 <html lang="{'zh-CN' if zh else 'en'}" data-theme="dark">
@@ -1266,14 +1583,18 @@ def render(d, locale):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="generator" content="render_insight.py / allways-insight/2">
+<meta name="generator" content="render_insight.py / allways-insight/3.1">
+<meta name="description" content="{esc(meta_desc)}">
+<meta property="og:title" content="{esc(meta_title)}">
+<meta property="og:description" content="{esc(meta_desc)}">
 <title>{esc(prof.get('key') or 'workspace')} · {esc(L['title'])}</title>
 <script>{THEME_BOOT_JS}</script>
 <style>{CSS}</style>
 </head>
 <body>
+{share_dialog}
 {topbar}
-<main class="wrap">
+<main class="wrap" {main_attrs}>
 {page_head}
 {hero}
 {dims_section}
@@ -1284,7 +1605,9 @@ def render(d, locale):
 {actions_section}
 </main>
 {footer}
+<script type="application/json" id="reportSummary">{summary_json}</script>
 <script>{THEME_JS}</script>
+<script>{REPORT_JS}</script>
 </body>
 </html>
 """

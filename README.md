@@ -7,9 +7,9 @@
 <p align="center"><b>T0 Data Insight · <code>six-way-reconcile</code> · 本地离线、可审计的跨行业六相符对账引擎</b></p>
 
 <p align="center">
-  <img alt="version 8.5.3" src="https://img.shields.io/badge/version-8.5.3-22d3ee?style=flat-square">
+  <img alt="version 8.5.5" src="https://img.shields.io/badge/version-8.5.5-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
-  <img alt="tests 71/71 OK" src="https://img.shields.io/badge/tests-71%2F71%20OK-34d399?style=flat-square">
+  <img alt="tests 72/72 OK" src="https://img.shields.io/badge/tests-72%2F72%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
   <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
@@ -42,7 +42,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin
   "mcpServers": {
     "six-way-reconcile": {
       "command": "npx",
-      "args": ["-y", "allways-six-way-reconcile-mcp@8.5.3"]
+      "args": ["-y", "allways-six-way-reconcile-mcp@8.5.5"]
     }
   }
 }
@@ -52,7 +52,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin
 # 2) 作为插件 / 技能安装（各宿主任选其一）
 claude plugin marketplace add Songsong13667288759/six-way-reconcile
 gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile
-dsh plugin --profile web add dsh-allways-reconcile-board@8.5.3
+dsh plugin --profile web add dsh-allways-reconcile-board@8.5.5
 ```
 
 ```bash
@@ -63,7 +63,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 
 <sub>看板截图：<a href="docs/assets/shot-insight-zh.webp">T0 数据洞察全景洞察看板（随包样例真实输出）</a> · 接入任意 MCP 客户端的 JSON 配置见上方 <code>mcpServers</code> 片段（stdio，无需密钥）</sub>
 
-**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.3** (Cross-Industry · Dual Edition: Domestic CN + Global)
+**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.5** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
 [![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
@@ -83,6 +83,7 @@ the first verified category, not a prerequisite.** 中文说明见下半部分�
 <summary><b>目录</b></summary>
 
 - [What it does](#what-it-does)
+- [What v8.5.5 adds — report-grade insight board (allways-insight/3.1) & renderer-artifact fix](#what-v855-adds--report-grade-insight-board-allways-insight31--renderer-artifact-fix)
 - [What v8.5.3 adds — version-drift guard & preset counts in feature gate](#what-v853-adds--version-drift-guard--preset-counts-in-feature-gate)
 - [What v8.5.2 adds — feature gate & metadata consistency](#what-v852-adds-feature-gate--metadata-consistency)
 - [What v8.5.1 fixes — standalone skill package self-checks & edge cases (patch)](#what-v851-fixes-standalone-skill-package-self-checks-edge-cases-patch)
@@ -115,6 +116,17 @@ tamper-evident chained SHA-256 audit log.
 </p>
 <p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
+## What v8.5.5 adds — report-grade insight board (allways-insight/3.1) & renderer-artifact fix
+
+v8.5.5 upgrades the panoramic insight board (`render_insight.py`) and fixes a false "index gap" after re-rendering. Reconciliation results, the audit chain, the 13 MCP tools and every output file name are unchanged. (v8.5.4 was a SkillHub-only presentation patch — brand icon + display version; its kernel is identical to v8.5.3.)
+
+| Upgrade | Detail |
+|---|---|
+| **Report-grade controls (allways-insight/3)** | Report fingerprint (`report_id`, first 12 hex of the SHA-256 over the report inputs), copyable redacted summary (10-line zh/en block; clipboard with legacy `execCommand` fallback and a `<dialog>` hand-off), full check table with a five-state filter (all / issue / pass / warn / fail), reference line on the trend chart, methodology notes, `prefers-reduced-motion` support, print stylesheet, skip link, focus rings, ARIA labels and mobile navigation reflow — still 100% self-contained (0 external links, 0 scripts from CDNs). |
+| **Art refinement (allways-insight/3.1)** | CSS-only pass with zero DOM/JS change: minimum font size raised from 8.5px to 11px (p10 9.5 → 11px), light-theme text tokens re-tuned so every text pair reaches WCAG AA (lowest 4.81:1; previously 126 failing pairs), fluid `clamp()` type scale, six keyframe animations (switched off under `prefers-reduced-motion`), `text-wrap: balance/pretty`, `scroll-margin-top` for anchors and press feedback. File grows +0.8% (76.4 → 77.0 KB); 64 viewport × theme combinations show 0 overflow. |
+| **Renderer-artifact exemption** (`six_check.py`) | D4 used to report freshly rendered boards (`insight-*.html`, `insight_board_*.html`, `six_way_dashboard_*.html`, `T0数据洞察*.html`) as unregistered files whenever they were not listed in `全量落盘总索引.csv`. They are derived views, so they are now exempt like `六相符_看板.html`; any other unregistered file still fails D4. The bundled `examples/quickstart-finance` index also registers its three board HTMLs. |
+| **Tests** | New `test_v855_renderer_artifacts_are_self_not_gaps` (render artifacts exempt, stray unregistered file still flagged); source suite **72/72** incl. the 9-industry fixture. |
+
 ## What v8.5.3 adds — version-drift guard & preset counts in feature gate
 
 v8.5.3 is a consistency patch: it adds the drift guards that were still missing after the v8.5.2 feature model shipped. Reconciliation results, the audit chain, the tool contract and every output file name are unchanged.
@@ -128,7 +140,7 @@ v8.5.3 is a consistency patch: it adds the drift guards that were still missing 
 
 ```bash
 python3 modules/feature_gate.py check
-# feature gate check: PASS … version: manifest 8.5.3 / plugin.json 8.5.3 (in sync)
+# feature gate check: PASS … version: manifest 8.5.5 / plugin.json 8.5.5 (in sync)
 # presets resolved (features/tools/catalog): minimal 11/4/5 · standard 15/7/9 · full 21/13/16 · publisher 15/7/9
 ```
 
@@ -375,7 +387,7 @@ python3 modules/variance_attrib.py <workspace> --series 差异归因_序列.csv 
 python3 modules/release_readiness.py <plugin-root> --out-dir dist --checksums CHECKSUMS.sha256 --tests tests.json --zip
 python3 modules/feature_gate.py presets && python3 modules/feature_gate.py resolve --preset standard
 python3 modules/feature_gate.py resolve --preset minimal --enable context-suite --save .allways_features.json
-python3 tools/build_vendors.py --out dist/v8.5.3   # 16 vendor packages
+python3 tools/build_vendors.py --out dist/v8.5.5   # 16 vendor packages
 ```
 
 Boundaries stated up front: compression and folding are extractive (not
@@ -501,9 +513,9 @@ unverified sync or industry claims, no data leaving the machine.
 | 形态 | 技能 + 本地脚本，零本地进程连接器 | 技能 + 本地脚本 + 零授权只读 MCP 服务 |
 | 上架元数据 | `listing.json`（CN） | `listing.json`（EN） |
 | 合规文档 | `references/境内合规与上架说明.md` | `TERMS.md` + `SECURITY.md` + `PRIVACY.md` |
-| 内核 | v8.5.3 | v8.5.3 |
+| 内核 | v8.5.5 | v8.5.5 |
 
-**已注册**：本地 `workbuddy-plugins-local` 市场 v8.5.3；国内公开市场与海外公开市场
+**已注册**：本地 `workbuddy-plugins-local` 市场 v8.5.5；国内公开市场与海外公开市场
 均需发布主体完成开发者身份验证、提供真实 HTTPS 链接并通过门户提审，**不声称已公开上架**。
 
 **迭代**：修改后必须提升 `version` 并重新校验、注册；`name` 与目录名不可修改。

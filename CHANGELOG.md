@@ -4,6 +4,23 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.5.5 — 2026-12-28 (全景洞察看板 allways-insight/3.1 报告级与美工升级；渲染产物不再误报漏登)
+
+不改变对账结果、审计链、13 个 MCP 工具与任何输出文件名：
+
+- **全景洞察看板 v3（报告级控件）**：`render_insight.py` 生成报告指纹 `report_id`（报告输入 SHA-256 前 12 位，页眉与页脚展示）；可复制的脱敏摘要（中英 10 行，写入内嵌 JSON，`navigator.clipboard` → `execCommand` → `<dialog>` 手动复制三级回退）；全量检查表去掉 24 行截断并加五态筛选（全部 / 有问题 / 通过 / 警告 / 失败）与空态提示；趋势图绘制满配参考线；新增方法说明 `<details>`、打印样式（展开折叠 + 临时全彩）、跳过导航链接、键盘焦点环、`<dialog>` 与 toast、移动端导航次行横向滚动。
+- **全景洞察看板 v3.1（美工提质，仅 CSS 层，DOM/JS 零变更）**：最小字号 8.5px → 11px（p10 9.5 → 11px，<12px 文本元素 278 → 95）；浅色主题文字令牌调校（`--ok #047857` / `--warn #a34a08` / `--bad #c81e1e` / `--faint #5a6c85`），全部文字对比度达 WCAG AA（最低 4.81:1，此前 126 处 <4.5:1）；`clamp()` 流式字号、6 组关键帧动效与 `prefers-reduced-motion` 关闭、`text-wrap: balance/pretty`、锚点 `scroll-margin-top`、按压反馈；文件 +0.8%（76.4 → 77.0 KB），64 组视口 × 主题 0 溢出，DOM/JS 变更 0%。
+- **核查器修复**：`six_check.py` 将看板渲染产物（`insight-*.html`、`insight_board_*.html`、`six_way_dashboard_*.html`、`T0数据洞察*.html`、`六相符_看板*.html`）按文件名模式视为派生产物（`SELF_PATTERNS` / `_is_self()`），重渲染看板不再被 D4 记为索引漏登 / 幽灵；其他未登记文件仍照常 FAIL。`examples/quickstart-finance` 全量索引补登 3 个看板 HTML。
+- **测试**：新增 `test_v855_renderer_artifacts_are_self_not_gaps`（渲染产物豁免、其他未登记文件仍被检出）；`tests/test_plugin.py` 67/67 + 九行业固件 5/5 = 72/72。
+- **发行**：版本 8.5.5（`+cn` / `+global`），构建日期与 ZIP 时间戳 2026-12-28。
+
+## 8.5.4 — 2026-12-27（SkillHub 展示补丁：品牌图标 + 展示版本号；内核与 v8.5.3 一致）
+
+仅用于 SkillHub 平台的展示补丁，不随 GitHub / npm / 双版本包发布，内核代码与 v8.5.3 完全一致：
+
+- **展示补丁**：SkillHub 已有 8.5.3 版本不接受带图标的重复提交（HTTP 409 VERSION_EXISTS），故以独立展示版本 8.5.4 上传：`SKILL.md` frontmatter `version: 8.5.4` 与 `version.json` 8.5.4，并随包绑定品牌图标。
+- **说明**：8.5.4 不含内核变更；正式内核版本随后直接升级至 **8.5.5**（全景洞察看板 allways-insight/3.1 + 渲染产物豁免），SkillHub 下一次上传即与内核 8.5.5 对齐。
+
 ## 8.5.3 — 2026-12-27 (一致性守护：门禁版本同步 + 预设计数核对 + 就绪度漂移检测)
 
 不改变对账结果、审计链、工具契约与输出格式；补齐 v8.5.2 功能模型落地后仍缺失的漂移守护：

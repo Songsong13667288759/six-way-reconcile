@@ -79,6 +79,17 @@ SELF = {"六相符_逐项核对.csv", "六相符_同步看板.md", "六相符_�
         "_six_check_summary.json", "六相符_审计日志.jsonl",
         "_six_check_baseline.json", "六相符_金额勾稽差异.csv",
         "六相符_网络安全体检.md"}
+# Renderer artifacts: HTML reports written by render_dashboard.py / render_insight.py.
+# They are derived views over registered assets, never source ledger files, so
+# re-rendering a board must not count as an unregistered "missing" file (nor as a
+# ghost entry once the board is deleted). Matched on the basename only.
+SELF_PATTERNS = ("insight_board_*.html", "insight-*.html", "six_way_dashboard_*.html",
+                 "T0数据洞察*.html", "六相符_看板*.html")
+
+
+def _is_self(rel):
+    name = os.path.basename(str(rel).replace("\\", "/"))
+    return name in SELF or any(fnmatch.fnmatchcase(name, pat) for pat in SELF_PATTERNS)
 BASELINE_FILE = "_six_check_baseline.json"
 IGNORE_DIRS = {".workbuddy", "__pycache__", ".codebuddy-plugin", ".git", ".allways_ctx"}
 PROFILE_FILE = os.path.join(ROOT, "profiles", "industries.json")
@@ -838,8 +849,8 @@ if all_p:
         dirs[:] = [d for d in dirs if d not in IGNORE_DIRS]
         for n in names:
             actual.add(os.path.relpath(os.path.join(root, n), man_root).replace(os.sep, "/"))
-    miss = sorted(actual - idx_paths - SELF)
-    ghost = sorted(p for p in (idx_paths - actual) if p not in SELF)
+    miss = sorted(p for p in (actual - idx_paths) if not _is_self(p))
+    ghost = sorted(p for p in (idx_paths - actual) if not _is_self(p))
 
 # ---- declarative reconciliation rules (amount/quantity + date limits)
 rules_p = None
