@@ -64,8 +64,11 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 
 [![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)
 
 > **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.5.3 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
+>
+> **mcpservers.org**: listed — [AllWays Reconcile Board — mcpservers.org](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile) (third-party directory operated by mcpservers.org, outside this project's offline local runtime).
 
 <details>
 <summary><b>Contents</b></summary>

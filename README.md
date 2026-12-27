@@ -66,8 +66,9 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 
 [![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)
 
-> **目录收录**：Glama（13 个只读 MCP 工具 schema、TDQS 质量评分与在线 MCP Inspector 试用）见 [Glama MCP Server listing](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)（页面由 Glama 运营，不在本地离线运行范围内）；MCP 官方注册表 `io.github.Songsong13667288759/six-way-reconcile` v8.5.3（active）；TensorBlock MCP Index 见 [条目页](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)。
+> **目录收录**：Glama（13 个只读 MCP 工具 schema、TDQS 质量评分与在线 MCP Inspector 试用）见 [Glama MCP Server listing](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)（页面由 Glama 运营，不在本地离线运行范围内）；MCP 官方注册表 `io.github.Songsong13667288759/six-way-reconcile` v8.5.3（active）；TensorBlock MCP Index 见 [条目页](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)；mcpservers.org 见 [AllWays Reconcile Board — mcpservers.org](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)（第三方目录，页面由 mcpservers.org 运营，不在本地离线运行范围内）。
 
 > **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 >
