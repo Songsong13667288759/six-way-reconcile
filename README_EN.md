@@ -1,4 +1,24 @@
-# AllWays Reconcile Board · T0 Data Insight
+<p align="center">
+  <img src="docs/assets/icon.svg" width="88" height="88" alt="AllWays Reconcile Board">
+</p>
+
+<h1 align="center">AllWays Reconcile Board · T0 Data Insight</h1>
+
+<p align="center"><b>Offline, audit-grade six-way reconciliation for AI agents · <code>six-way-reconcile</code></b></p>
+
+<p align="center">
+  <img alt="version 8.5.1" src="https://img.shields.io/badge/version-8.5.1-22d3ee?style=flat-square">
+  <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
+  <img alt="tests 66/66 OK" src="https://img.shields.io/badge/tests-66%2F66%20OK-34d399?style=flat-square">
+  <img alt="capabilities 15 (13 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-15%20%C2%B7%2013%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
+  <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
+  <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/assets/shot-insight-en.png" width="880" alt="T0 Data Insight panoramic board: health score 100/100, six ring meters at 100%, SHA-256 audit chain verified 2/2, security risk LOW">
+</p>
+<p align="center"><sub>Real run on the bundled <code>examples/quickstart-finance</code> fixture · 0.02 s · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
 
 > **Launch positioning** — AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 
@@ -7,7 +27,7 @@
 [![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
 
-> **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.5.0 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
+> **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.5.1 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
 
 ## Glama MCP Server listing
 
@@ -53,6 +73,11 @@ Published sample outputs (synthetic finance fixture, no real data):
 
 - **Panoramic insight board** → <https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html>
 - **Six-way dashboard** → <https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html>
+
+<p align="center">
+  <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html"><img src="docs/assets/shot-insight-zh.png" width="440" alt="T0 数据洞察全景洞察看板（中文）"></a>
+  <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html"><img src="docs/assets/shot-dashboard-en.png" width="440" alt="Six-way reconciliation dashboard"></a>
+</p>
 
 Reproduce locally on the bundled fixture (`examples/quickstart-finance/`):
 

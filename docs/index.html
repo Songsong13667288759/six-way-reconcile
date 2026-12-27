@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AllWays Reconcile Board — T0 Data Insight · Offline six-way reconciliation for Claude Code, Gemini CLI and MCP</title>
 <meta name="description" content="Offline, audit-grade six-way reconciliation, dashboards, SHA-256 audit chain, reversible context folding and a masked network/data-security audit. Claude Code plugin, Gemini CLI extension, WorkBuddy plugin and plain MCP stdio server. Zero network, zero credentials, zero telemetry.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="AllWays Reconcile Board — T0 Data Insight · Offline six-way reconciliation">
+<meta property="og:description" content="Offline, audit-grade six-way reconciliation, panoramic T0 insight dashboard, SHA-256 audit chain and a masked security audit. v8.5.1 · 15 capabilities · 13 MCP tools · zero network.">
+<meta property="og:image" content="https://songsong13667288759.github.io/six-way-reconcile/assets/og-card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
 <style>
   :root{
     --bg:#070b14; --panel:#0d1424; --panel-2:#111a2e; --line:#1e2b45;
@@ -46,6 +52,7 @@
   .sub{color:var(--muted);max-width:720px;margin:0 0 30px}
 
   .grid{display:grid;gap:16px}
+  .grid>*,.g5>*{min-width:0}
   .g4{grid-template-columns:repeat(4,1fr)}
   .g3{grid-template-columns:repeat(3,1fr)}
   .g2{grid-template-columns:repeat(2,1fr)}
@@ -68,11 +75,12 @@
   .tool{display:flex;flex-direction:column;gap:6px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
   .tool code.t{color:var(--accent-2);font-size:13px;font-weight:600;word-break:break-all}
   .tool p{margin:0;font-size:13.5px;color:var(--muted)}
+  .g5{display:grid;gap:12px;grid-template-columns:repeat(5,1fr)}
   @media(max-width:900px){.g5{grid-template-columns:repeat(2,1fr)}}
   @media(max-width:560px){.g5{grid-template-columns:1fr}}
-  .g5{display:grid;gap:12px;grid-template-columns:repeat(5,1fr)}
 
   table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
+  @media(max-width:620px){table{display:block;overflow-x:auto}}
   th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
   th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700;background:var(--panel-2)}
   tr:last-child td{border-bottom:0}
@@ -92,6 +100,18 @@
   .foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
   ul.clean{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
   ul.clean li{margin:4px 0}
+
+  .brand img{width:28px;height:28px;flex:none;border-radius:7px}
+  .hero-shot{margin:34px 0 0;border:1px solid rgba(148,178,255,.24);border-radius:16px;overflow:hidden;background:#070d1a;box-shadow:0 34px 80px rgba(2,6,18,.62),0 0 70px rgba(56,214,176,.08)}
+  .hero-shot .bar{display:flex;align-items:center;gap:6px;padding:0 12px;height:32px;background:rgba(10,17,32,.95);border-bottom:1px solid var(--line)}
+  .hero-shot .bar i{width:8px;height:8px;border-radius:50%;background:#2b3b5c;display:block}
+  .hero-shot .bar i:nth-child(1){background:#fb7185}.hero-shot .bar i:nth-child(2){background:#fbbf24}.hero-shot .bar i:nth-child(3){background:#34d399}
+  .hero-shot .bar em{margin-left:8px;font-style:normal;font-size:12px;color:var(--dim);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .hero-shot .bar a{margin-left:auto;font-size:12.5px;white-space:nowrap}
+  .hero-shot img{display:block;width:100%;height:auto}
+  .shot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 22px}
+  .shot-grid .hero-shot{margin:0}
+  @media(max-width:820px){.shot-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -99,7 +119,7 @@
 <header class="nav">
   <div class="wrap nav-in">
     <a class="brand" href="#top">
-      <svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#12203a"/><path d="M8 11h10M8 16h16M8 21h13" stroke="#5b8cff" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="11" r="2.6" fill="#38d6b0"/><circle cx="21" cy="21" r="2.6" fill="#ffb454"/></svg>
+      <img src="assets/icon.svg" alt="" width="28" height="28">
       <span>AllWays Reconcile Board</span>
     </a>
     <nav class="nav-links">
@@ -136,6 +156,10 @@
         <span class="badge"><b>0</b> dynamic code calls</span>
         <span class="badge"><b>0</b> hard-coded secrets</span>
       </div>
+      <figure class="hero-shot">
+        <div class="bar"><i></i><i></i><i></i><em>demo-insight-en.html · real run on the bundled finance fixture · 0.02 s</em><a href="demo-insight-en.html">Open live demo →</a></div>
+        <img src="assets/shot-insight-en.png" alt="T0 Data Insight panoramic board: health score 100/100, six ring meters at 100%, SHA-256 audit chain verified 2/2, security risk LOW" width="1440" height="900">
+      </figure>
     </div>
   </div>
 
@@ -208,6 +232,16 @@
       <div class="kicker">Live demo</div>
       <h2>See a real run before installing</h2>
       <p class="sub">Synthetic finance fixture built by the plugin's own test builder — no real ledger, account or personal data. One command, 0.02 s, PASS 6 / WARN 0 / FAIL 0.</p>
+      <div class="shot-grid">
+        <figure class="hero-shot">
+          <div class="bar"><i></i><i></i><i></i><em>demo-insight-zh.html · 中文界面</em><a href="demo-insight-zh.html">打开 →</a></div>
+          <img src="assets/shot-insight-zh.png" alt="T0 数据洞察全景洞察看板（中文）：健康分 100、六维环形仪表 100%、审计链 2/2、安全风险 LOW" width="1440" height="900" loading="lazy">
+        </figure>
+        <figure class="hero-shot">
+          <div class="bar"><i></i><i></i><i></i><em>demo-dashboard-en.html · classic board</em><a href="demo-dashboard-en.html">打开 →</a></div>
+          <img src="assets/shot-dashboard-en.png" alt="Six-way reconciliation dashboard: verdict banner, six dimensions, ledgers and layers" width="1440" height="900" loading="lazy">
+        </figure>
+      </div>
       <div class="grid g3">
         <div class="card">
           <h3><a href="demo-insight-en.html">Panoramic insight board →</a></h3>

@@ -1,4 +1,24 @@
-# AllWays Reconcile Board
+<p align="center">
+  <img src="docs/assets/icon.svg" width="88" height="88" alt="AllWays Reconcile Board">
+</p>
+
+<h1 align="center">AllWays Reconcile Board</h1>
+
+<p align="center"><b>T0 Data Insight · <code>six-way-reconcile</code> · 本地离线、可审计的跨行业六相符对账引擎</b></p>
+
+<p align="center">
+  <img alt="version 8.5.1" src="https://img.shields.io/badge/version-8.5.1-22d3ee?style=flat-square">
+  <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
+  <img alt="tests 66/66 OK" src="https://img.shields.io/badge/tests-66%2F66%20OK-34d399?style=flat-square">
+  <img alt="capabilities 15 (13 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-15%20%C2%B7%2013%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
+  <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
+  <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
+</p>
+
+<p align="center">
+  <img src="docs/assets/shot-insight-zh.png" width="880" alt="T0 数据洞察全景洞察看板：健康分 100、六维环形仪表 100%、审计链 2/2、安全风险 LOW">
+</p>
+<p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
 **Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.1** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
