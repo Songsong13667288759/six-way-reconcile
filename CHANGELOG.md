@@ -4,6 +4,17 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.5.3 — 2026-12-27 (一致性守护：门禁版本同步 + 预设计数核对 + 就绪度漂移检测)
+
+不改变对账结果、审计链、工具契约与输出格式；补齐 v8.5.2 功能模型落地后仍缺失的漂移守护：
+
+- **`modules/feature_gate.py`**：`check` 新增版本同步校验（`features.json` 的 `pluginIdentifier` / `pluginVersion` 对照 `.codebuddy-plugin/plugin.json`，不一致即 FAIL / 退出码 1）；校验 `recommendedPreset` 存在于预设表；拒绝同一功能项内重复的 `mcpTools` / `catalogEntries`；`files` 模式匹配不到任何随包文件时报错。
+- **预设计数核对**：`check` 解析全部预设并把真实暴露面写入输出——文本新增 `version:` 与 `presets resolved (features/tools/catalog): minimal 11/4/5 · standard 15/7/9 · full 21/13/16 · publisher 15/7/9`，`--json` 增 `version`（manifest / plugin / inSync）与 `presets` 字段。
+- **`modules/release_readiness.py`**：`manifest` 检查增 `modules/features.json` 存在性、schema / identifier / version / 预设名一致性（`manifest` 明细附 `feature gate 21 (11 fixed + 10 optional)`）；`editions` 检查增 `editions/cn/listing.json`、`editions/global/listing.json`、`marketplace/listing.json` 的 `pluginVersion` 与内核版本比对，漂移即 FAIL。
+- **措辞**：`features.json` 全量预设改称「全量版（与 8.5.1 全功能等价）」（原「当前 8.5.1」易误读为当前版本）。
+- **测试**：新增 `test_v853_feature_gate_version_sync_and_presets`、`test_v853_readiness_metadata_drift_guards` 两用例（`tests/test_plugin.py` 66/66 + 九行业固件 5/5 = 71/71）。
+- **发行**：版本 8.5.3（`+cn` / `+global`），构建日期与 ZIP 时间戳 2026-12-27。
+
 ## 8.5.2 — 2026-12-27 (功能门禁：固定底座 + 用户自选；数据一致性修复；全景洞察看板入目录)
 
 不改变对账结果、审计链与既有输出文件名；把「固定运营必备 + 用户自由加减」做成声明式门禁，并修复全量盘点发现的元数据漂移：

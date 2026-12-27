@@ -321,6 +321,10 @@ def check_package(manifest, root):
         for path in f.get("files", []):
             if "*" not in path and not os.path.exists(os.path.join(root, path)):
                 problems.append("%s: mapped file missing: %s" % (fid, path))
+        for key in ("mcpTools", "catalogEntries"):
+            vals = f.get(key, [])
+            if len(vals) != len(set(vals)):
+                problems.append("%s: duplicate entries in %s" % (fid, key))
     # dependency cycles
     seen, stack = set(), set()
 
@@ -403,10 +407,44 @@ def check_package(manifest, root):
         if cid not in pkg_catalog:
             problems.append("catalog entry mapped but not in package: %s" % cid)
 
-    # -- presets resolve cleanly -------------------------------------------
+    # -- every declared file pattern must still match a shipped file -------
+    for f in feats:
+        for pat in f.get("files", []):
+            if not any(rel == pat or fnmatch.fnmatch(rel, pat) for rel in shipped):
+                problems.append("%s: file pattern matches no shipped file: %s" % (f["id"], pat))
+
+    # -- version / identity sync with the plugin manifest (v8.5.3) ----------
+    pkg_meta = None
+    pkg_json = os.path.join(root, ".codebuddy-plugin", "plugin.json")
+    if os.path.isfile(pkg_json):
+        try:
+            with open(pkg_json, encoding="utf-8") as fh:
+                pkg_meta = json.load(fh)
+        except ValueError as exc:
+            problems.append("plugin.json is not valid JSON: %s" % exc)
+        if isinstance(pkg_meta, dict):
+            if manifest.get("pluginIdentifier") != pkg_meta.get("name"):
+                problems.append("pluginIdentifier %s != plugin.json name %s" % (
+                    manifest.get("pluginIdentifier"), pkg_meta.get("name")))
+            pkg_base = str(pkg_meta.get("version", "")).split("+")[0]
+            man_base = str(manifest.get("pluginVersion", "")).split("+")[0]
+            if not pkg_base or man_base != pkg_base:
+                # build metadata suffixes (+cn / +global) are allowed on the package version
+                problems.append("pluginVersion %s != plugin.json version %s" % (
+                    manifest.get("pluginVersion"), pkg_meta.get("version")))
+    if "recommendedPreset" in manifest and manifest["recommendedPreset"] not in manifest.get("presets", {}):
+        problems.append("recommendedPreset %s missing from presets" % manifest.get("recommendedPreset"))
+
+    # -- presets resolve cleanly + per-preset surface counts ---------------
+    preset_counts = {}
     for pname in manifest.get("presets", {}):
         try:
-            resolve(manifest, preset=pname)
+            resolved = resolve(manifest, preset=pname)
+            preset_counts[pname] = {
+                "features": len(resolved["enabled"]),
+                "mcpTools": len(resolved["mcpTools"]),
+                "catalogEntries": len(resolved["catalogEntries"]),
+            }
         except GateError as exc:
             problems.append("preset %s does not resolve: %s" % (pname, exc))
 
@@ -418,6 +456,14 @@ def check_package(manifest, root):
         "problems": problems,
         "features": {"total": len(feats), "fixed": sum(1 for f in feats if f["tier"] == "fixed"),
                      "optional": len(optional_ids)},
+        "version": {
+            "manifest": manifest.get("pluginVersion"),
+            "plugin": pkg_meta.get("version") if isinstance(pkg_meta, dict) else None,
+            "inSync": bool(isinstance(pkg_meta, dict) and pkg_meta.get("version")
+                           and str(manifest.get("pluginVersion", "")).split("+")[0]
+                           == str(pkg_meta.get("version", "")).split("+")[0]),
+        },
+        "presets": preset_counts,
         "shippedFiles": len(shipped),
         "mappedFiles": len(shipped) - len(unmapped),
         "mcpTools": {"package": len(pkg_tools), "mapped": len(set(mapped_tools)), "unmapped": missing_tools},
@@ -555,6 +601,14 @@ def cmd_check(manifest, args):
         print("  root: %s" % summary["root"])
         print("  features: %d (fixed %d / optional %d)" % (
             summary["features"]["total"], summary["features"]["fixed"], summary["features"]["optional"]))
+        ver = summary["version"]
+        print("  version: manifest %s / plugin.json %s (%s)" % (
+            ver["manifest"], ver["plugin"],
+            "in sync" if ver["inSync"] else "MISMATCH"))
+        parts = ["%s %d/%d/%d" % (name, c["features"], c["mcpTools"], c["catalogEntries"])
+                 for name, c in summary["presets"].items()]
+        if parts:
+            print("  presets resolved (features/tools/catalog): " + " · ".join(parts))
         print("  shipped files mapped: %d/%d" % (summary["mappedFiles"], summary["shippedFiles"]))
         print("  MCP tools mapped: %d/%d" % (summary["mcpTools"]["mapped"], summary["mcpTools"]["package"]))
         print("  catalog entries mapped: %d/%d" % (

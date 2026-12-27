@@ -13,7 +13,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickst
 Expected console line:
 
 ```text
-SIX-CHECK v8.5.2 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
+SIX-CHECK v8.5.3 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
 ```
 
 Then run the T0 clear / settle ledger demo (synthetic events, settlements, balances, an orders ↔ receipts pair and four usage ↔ bill six-ledger groups) and render the two boards:
@@ -40,7 +40,7 @@ Online copies of these two outputs are published with the site:
 | `_sync/` + `流水同步报表.csv` + `流水校验.csv` + `资产清单.csv` | Synced assets with real magic headers, byte sizes, SHA-256 (dimension 3) |
 | `银行流水.csv`, `凭证总清单.csv`, `全量落盘总索引.csv` | Trigger ledger, layered inventory, full manifest with bidirectional checks (dimension 4) |
 | `清算合规定稿.md` | Ownership / compliance evidence with required cues (dimension 6) |
-| `_six_check_summary.json` | Machine-readable verdict: `pass: 6, warn: 0, fail: 0, industry: "finance", plugin_version: "8.5.2"` |
+| `_six_check_summary.json` | Machine-readable verdict: `pass: 6, warn: 0, fail: 0, industry: "finance", plugin_version: "8.5.3"` |
 | `六相符_同步看板.md`, `六相符_逐项核对.csv` | Markdown board and item-by-item CSV |
 | `六相符_审计日志.jsonl` | SHA-256 chained audit log (2 events → chain verified 2/2) |
 | `t0_events.csv`, `t0_settlements.csv`, `t0_balance.csv`, `t0_orders.csv`, `t0_receipts.csv`, `t0_ledgers.json` | T0 synthetic inputs (9 events incl. 1 duplicate replay and 1 reversal pair, 3 settlements, 2 balances, 3 orders ↔ 3 receipts, plus 4 groups × 6 slot pairs declared in `groups`) |

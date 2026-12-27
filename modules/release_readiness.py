@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Release-readiness & compliance evidence pack (v8.5.2).
+"""Release-readiness & compliance evidence pack (v8.5.3).
 
 Eighth function pillar: audit a plugin package locally and emit a reproducible,
 self-contained evidence pack (Markdown + JSON, optional deterministic ZIP).
@@ -205,9 +205,39 @@ def check_manifest(root, state, layout="plugin"):
             issues.append("displayName missing")
         if manifest.get("author") is None:
             issues.append("author missing")
+    # v8.5.3: feature manifest / plugin manifest drift guard
+    feat = None
+    if isinstance(manifest, dict):
+        fpath = _abs(root, "modules/features.json")
+        if not os.path.isfile(fpath):
+            issues.append("feature manifest missing: modules/features.json")
+        else:
+            try:
+                feat = load_json(fpath)
+            except (OSError, ValueError) as exc:
+                issues.append("feature manifest unreadable: " + type(exc).__name__)
+        if isinstance(feat, dict):
+            base_ver = str(manifest.get("version", "")).split("+")[0]
+            pkg_name = str(manifest.get("name", ""))
+            if feat.get("schemaVersion") != "allways-features/1":
+                issues.append("features.json schemaVersion must be allways-features/1")
+            if feat.get("pluginIdentifier") != pkg_name:
+                issues.append("features.json pluginIdentifier %s != %s" % (feat.get("pluginIdentifier"), pkg_name))
+            if str(feat.get("pluginVersion")) != base_ver:
+                issues.append("features.json pluginVersion %s != %s" % (feat.get("pluginVersion"), base_ver))
+            presets = feat.get("presets") or {}
+            for key in ("defaultPreset", "recommendedPreset"):
+                if key in feat and feat[key] not in presets:
+                    issues.append("features.json %s %s not in presets" % (key, feat[key]))
     status = "FAIL" if issues else "PASS"
     detail = ("manifest v%s · license MIT · %d keywords" % (state.get("version", "?"),
                                                            len(manifest.get("keywords", [])) if isinstance(manifest, dict) else 0))
+    if not issues and isinstance(feat, dict):
+        feats = feat.get("features") or []
+        detail += " · feature gate %d (%d fixed + %d optional)" % (
+            len(feats),
+            sum(1 for f in feats if f.get("tier") == "fixed"),
+            sum(1 for f in feats if f.get("tier") == "optional"))
     if issues:
         detail = "; ".join(issues)
     return {
@@ -385,7 +415,24 @@ def check_editions(root, state):
             excl = ov.get("exclude") or []
             if "mcp.json" not in excl:
                 issues.append("cn overlay must exclude mcp.json (skill-only edition)")
+        lp = _abs(root, "editions/%s/listing.json" % edition)
+        if os.path.isfile(lp):
+            try:
+                listing = load_json(lp)
+                if str(listing.get("pluginVersion")) != base:
+                    issues.append("%s listing pluginVersion %s != %s" % (
+                        edition, listing.get("pluginVersion"), base))
+            except (OSError, ValueError) as exc:
+                issues.append("%s listing unreadable (%s)" % (edition, type(exc).__name__))
         details.append("%s=%s" % (edition, ov.get("version", "?")))
+    mp = _abs(root, "marketplace/listing.json")
+    if os.path.isfile(mp):
+        try:
+            ml = load_json(mp)
+            if str(ml.get("pluginVersion")) != base:
+                issues.append("marketplace listing pluginVersion %s != %s" % (ml.get("pluginVersion"), base))
+        except (OSError, ValueError) as exc:
+            issues.append("marketplace listing unreadable (%s)" % type(exc).__name__)
     try:
         mcp = load_json(_abs(root, "mcp.json"))
         srv = ((mcp.get("mcpServers") or {}).get("reconcile") or {})

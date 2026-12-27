@@ -7,9 +7,9 @@
 <p align="center"><b>T0 Data Insight · <code>six-way-reconcile</code> · 本地离线、可审计的跨行业六相符对账引擎</b></p>
 
 <p align="center">
-  <img alt="version 8.5.2" src="https://img.shields.io/badge/version-8.5.2-22d3ee?style=flat-square">
+  <img alt="version 8.5.3" src="https://img.shields.io/badge/version-8.5.3-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
-  <img alt="tests 69/69 OK" src="https://img.shields.io/badge/tests-69%2F69%20OK-34d399?style=flat-square">
+  <img alt="tests 71/71 OK" src="https://img.shields.io/badge/tests-71%2F71%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
   <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
@@ -20,7 +20,7 @@
 </p>
 <p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
-**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.2** (Cross-Industry · Dual Edition: Domestic CN + Global)
+**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.3** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
 > **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 >
@@ -34,6 +34,7 @@ the first verified category, not a prerequisite.** 中文说明见下半部分�
 <summary><b>目录</b></summary>
 
 - [What it does](#what-it-does)
+- [What v8.5.3 adds — version-drift guard & preset counts in feature gate](#what-v853-adds--version-drift-guard--preset-counts-in-feature-gate)
 - [What v8.5.2 adds — feature gate & metadata consistency](#what-v852-adds-feature-gate--metadata-consistency)
 - [What v8.5.1 fixes — standalone skill package self-checks & edge cases (patch)](#what-v851-fixes-standalone-skill-package-self-checks-edge-cases-patch)
 - [What v8.5.0 adds — variance attribution & forecast + release-readiness evidence pack (eight pillars complete)](#what-v850-adds-variance-attribution-forecast-release-readiness-evidence-pack-eight-pillars-complete)
@@ -59,6 +60,23 @@ asset integrity, manifests and reports, scope layers, and ownership & compliance
 layers** (Real-Time Clear → Reconcile → Real-Time Settle → Evidence). Produces
 reproducible Markdown, CSV, JSON and self-contained HTML dashboards, plus a
 tamper-evident chained SHA-256 audit log.
+
+## What v8.5.3 adds — version-drift guard & preset counts in feature gate
+
+v8.5.3 is a consistency patch: it adds the drift guards that were still missing after the v8.5.2 feature model shipped. Reconciliation results, the audit chain, the tool contract and every output file name are unchanged.
+
+| Guard | Detail |
+|---|---|
+| **Gate version sync** (`modules/feature_gate.py check`) | Compares `features.json` `pluginIdentifier` / `pluginVersion` with `.codebuddy-plugin/plugin.json`; a mismatch fails the check (exit 1) instead of shipping silently. Also validates `recommendedPreset` exists, rejects duplicate `mcpTools` / `catalogEntries` inside one feature, and fails when a declared `files` pattern matches no shipped file. |
+| **Preset surface counts** | `check` now resolves every preset and reports its real surface — `minimal 11/4/5 · standard 15/7/9 · full 21/13/16 · publisher 15/7/9` (features / MCP tools / catalog entries) — in text (`presets resolved …`) and `--json` (`version`, `presets`). |
+| **Readiness drift guards** (`modules/release_readiness.py`) | The `manifest` check validates `modules/features.json` (schema, identifier, version, preset names) and appends `feature gate 21 (11 fixed + 10 optional)` to its detail; the `editions` check now also verifies `editions/{cn,global}/listing.json` and `marketplace/listing.json` `pluginVersion` against the core version (catalog already checked its own). |
+| **Tests** | Two new acceptance cases: clean `check --json` (version in sync + preset counts), manifest-drift rejection via `--manifest`, and readiness FAIL on `features.json` / `listing.json` drift (source suite **71/71** incl. 9-industry fixture). |
+
+```bash
+python3 modules/feature_gate.py check
+# feature gate check: PASS … version: manifest 8.5.3 / plugin.json 8.5.3 (in sync)
+# presets resolved (features/tools/catalog): minimal 11/4/5 · standard 15/7/9 · full 21/13/16 · publisher 15/7/9
+```
 
 ## What v8.5.2 adds — feature gate & metadata consistency
 
@@ -303,7 +321,7 @@ python3 modules/variance_attrib.py <workspace> --series 差异归因_序列.csv 
 python3 modules/release_readiness.py <plugin-root> --out-dir dist --checksums CHECKSUMS.sha256 --tests tests.json --zip
 python3 modules/feature_gate.py presets && python3 modules/feature_gate.py resolve --preset standard
 python3 modules/feature_gate.py resolve --preset minimal --enable context-suite --save .allways_features.json
-python3 tools/build_vendors.py --out dist/v8.5.2   # 16 vendor packages
+python3 tools/build_vendors.py --out dist/v8.5.3   # 16 vendor packages
 ```
 
 Boundaries stated up front: compression and folding are extractive (not
@@ -429,9 +447,9 @@ unverified sync or industry claims, no data leaving the machine.
 | 形态 | 技能 + 本地脚本，零本地进程连接器 | 技能 + 本地脚本 + 零授权只读 MCP 服务 |
 | 上架元数据 | `listing.json`（CN） | `listing.json`（EN） |
 | 合规文档 | `references/境内合规与上架说明.md` | `TERMS.md` + `SECURITY.md` + `PRIVACY.md` |
-| 内核 | v8.5.2 | v8.5.2 |
+| 内核 | v8.5.3 | v8.5.3 |
 
-**已注册**：本地 `workbuddy-plugins-local` 市场 v8.5.2；国内公开市场与海外公开市场
+**已注册**：本地 `workbuddy-plugins-local` 市场 v8.5.3；国内公开市场与海外公开市场
 均需发布主体完成开发者身份验证、提供真实 HTTPS 链接并通过门户提审，**不声称已公开上架**。
 
 **迭代**：修改后必须提升 `version` 并重新校验、注册；`name` 与目录名不可修改。

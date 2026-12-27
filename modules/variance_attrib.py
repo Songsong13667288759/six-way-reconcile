@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Variance root-cause attribution & deterministic trend forecast (v8.5.2).
+"""Variance root-cause attribution & deterministic trend forecast (v8.5.3).
 
 Seventh function pillar: turn raw reconciliation variances (declarative
 amount/date rules, T0 other-ledger tie-out) into attributed root causes and a

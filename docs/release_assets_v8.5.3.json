@@ -1,0 +1,113 @@
+{
+  "schema": "allways-vendor-release-assets/1",
+  "version": "8.5.3",
+  "publishedAt": "2026-12-27T05:20:00Z",
+  "releaseUrl": "https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.3",
+  "verifiedVia": "GitHub Release API (v8.5.3, 13 assets uploaded)",
+  "packages": [
+    {
+      "vendorId": "anthropic",
+      "vendor": "Anthropic (Claude)",
+      "adapter": "claude-plugin",
+      "packageName": "allways-reconcile-board",
+      "zip": "AllWays_Reconcile_Board_v8.5.3_anthropic_global.zip",
+      "bytes": 533064,
+      "sha256": "a8e2c2da2340095e11a79d84774050b3644a40a7e70cc6e3fc95c0fc8cd4e32e",
+      "downloadUrl": "https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.3/AllWays_Reconcile_Board_v8.5.3_anthropic_global.zip",
+      "submitted": true,
+      "listed": false,
+      "note": "Publicly downloadable Release asset; not listed/approved by the vendor marketplace."
+    },
+    {
+      "vendorId": "openai",
+      "vendor": "OpenAI (GPT / ChatGPT)",
+      "adapter": "openai-compatible",
+      "packageName": "allways-reconcile-board-openai",
+      "zip": "AllWays_Reconcile_Board_v8.5.3_openai_global.zip",
+      "bytes": 462528,
+      "sha256": "0386e0055db0abd59dcb95c6b371a445cdceb768058de93000d516c388e9c0e9",
+      "downloadUrl": "https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.3/AllWays_Reconcile_Board_v8.5.3_openai_global.zip",
+      "submitted": true,
+      "listed": false,
+      "note": "Publicly downloadable Release asset; not listed/approved by the vendor marketplace."
+    },
+    {
+      "vendorId": "google",
+      "vendor": "Google DeepMind (Gemini)",
+      "adapter": "gemini-extension",
+      "packageName": "allways-reconcile-board",
+      "zip": "AllWays_Reconcile_Board_v8.5.3_google_global.zip",
+      "bytes": 461390,
+      "sha256": "bef9de1c4e24dcdbc131eccd76e2b9db95246ed5716e4cea02ee33d122dcefb0",
+      "downloadUrl": "https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.3/AllWays_Reconcile_Board_v8.5.3_google_global.zip",
+      "submitted": true,
+      "listed": false,
+      "note": "Publicly downloadable Release asset; not listed/approved by the vendor marketplace."
+    },
+    {
+      "vendorId": "xai",
+      "vendor": "xAI (Grok)",
+      "adapter": "openai-compatible",
+      "packageName": "allways-reconcile-board-xai",
+      "zip": "AllWays_Reconcile_Board_v8.5.3_xai_global.zip",
+      "bytes": 462081,
+      "sha256": "5d7a808e3c272321a868c169847e5ba03abe516874fc72d580d1458bf1f11dc9",
+      "downloadUrl": "https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.3/AllWays_Reconcile_Board_v8.5.3_xai_global.zip",
+      "submitted": true,
+      "listed": false,
+      "note": "Publicly downloadable Release asset; not listed/approved by the vendor marketplace."
+    },
+    {
+      "vendorId": "meta",
+      "vendor": "Meta (Llama / Muse)",
+      "adapter": "openai-compatible",
+      "packageName": "allways-reconcile-board-meta",
+      "zip": "AllWays_Reconcile_Board_v8.5.3_meta_global.zip",
+      "bytes": 462219,
+      "sha256": "25675022d5d76c7efa9e4044a89d645d81cd028921fae2f230657c66121970ba",
+      "downloadUrl": "https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.3/AllWays_Reconcile_Board_v8.5.3_meta_global.zip",
+      "submitted": true,
+      "listed": false,
+      "note": "Publicly downloadable Release asset; not listed/approved by the vendor marketplace."
+    },
+    {
+      "vendorId": "mistral",
+      "vendor": "Mistral AI",
+      "adapter": "openai-compatible",
+      "packageName": "allways-reconcile-board-mistral",
+      "zip": "AllWays_Reconcile_Board_v8.5.3_mistral_global.zip",
+      "bytes": 462548,
+      "sha256": "45206c70ecf7a67617e86cd1e4c64416ebf27b33e32d455b2417c253a4762d3c",
+      "downloadUrl": "https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.3/AllWays_Reconcile_Board_v8.5.3_mistral_global.zip",
+      "submitted": true,
+      "listed": false,
+      "note": "Publicly downloadable Release asset; not listed/approved by the vendor marketplace."
+    },
+    {
+      "vendorId": "nvidia",
+      "vendor": "NVIDIA (Nemotron)",
+      "adapter": "openai-compatible",
+      "packageName": "allways-reconcile-board-nemotron",
+      "zip": "AllWays_Reconcile_Board_v8.5.3_nvidia_global.zip",
+      "bytes": 462714,
+      "sha256": "27e47b7398a274d16c95c9874236805242e90537bb1487b877607c0b5b523479",
+      "downloadUrl": "https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.3/AllWays_Reconcile_Board_v8.5.3_nvidia_global.zip",
+      "submitted": true,
+      "listed": false,
+      "note": "Publicly downloadable Release asset; not listed/approved by the vendor marketplace."
+    },
+    {
+      "vendorId": "amazon",
+      "vendor": "Amazon (Nova)",
+      "adapter": "bedrock",
+      "packageName": "allways-reconcile-board-nova",
+      "zip": "AllWays_Reconcile_Board_v8.5.3_amazon_global.zip",
+      "bytes": 461693,
+      "sha256": "00c7a9e8ad10bf5a79d0636d9f94205dc8f9d6208aea5ef19dd03f507fdf9d43",
+      "downloadUrl": "https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.3/AllWays_Reconcile_Board_v8.5.3_amazon_global.zip",
+      "submitted": true,
+      "listed": false,
+      "note": "Publicly downloadable Release asset; not listed/approved by the vendor marketplace."
+    }
+  ]
+}

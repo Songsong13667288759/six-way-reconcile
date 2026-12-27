@@ -21,7 +21,7 @@ Tools (all local, all bounded to the workspace the caller passes):
   - variance_attribution  : variance root-cause attribution + bounded linear trend forecast on daily series
   - release_readiness     : local release-readiness audit and compliance evidence pack (Markdown/JSON/optional ZIP)
 
-Feature profile (v8.5.2): tools/list and tools/call follow modules/feature_gate.py
+Feature profile (v8.5.3): tools/list and tools/call follow modules/feature_gate.py
 (manifest modules/features.json; default preset full = all thirteen tools).
 ALLWAYS_FEATURES_PROFILE selects a preset or profile file; a workspace
 .allways_features.json overrides per call; disabled tools are omitted / rejected.

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "allways-features/1",
   "pluginIdentifier": "six-way-reconcile",
-  "pluginVersion": "8.5.2",
+  "pluginVersion": "8.5.3",
   "updated": "2026-12-27",
   "policy": {
     "fixedMeaning": "产品运行与运营的必备底座：随包固定启用，用户不可关闭、不可裁剪；关闭任一固定项即视为非完整安装。",
@@ -33,7 +33,7 @@
     },
     "full": {
       "name": "Full",
-      "nameZh": "全量版（当前 8.5.1 全功能等价）",
+      "nameZh": "全量版（与 8.5.1 全功能等价）",
       "optional": [
         "ctx-ledger",
         "ctx-fold",
