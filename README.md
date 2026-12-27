@@ -19,7 +19,7 @@
 <p align="center">
   <img src="docs/assets/skins-tour.gif" width="880" alt="六套皮肤自动切换：水墨鎏金、青花瓷韵、朱砂宣纸、极光玻璃、霓虹赛博、液态白金">
 </p>
-<p align="center"><sub>六套可切换皮肤（3 套中国风：水墨鎏金 / 青花瓷韵 / 朱砂宣纸 · 3 套现代：极光玻璃 / 霓虹赛博 / 液态白金）+ 4K 动态背景 · <a href="https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK">官网在线体验</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文看板演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
+<p align="center"><sub>六套可切换皮肤（3 套中国风：水墨鎏金 / 青花瓷韵 / 朱砂宣纸 · 3 套现代：极光玻璃 / 霓虹赛博 / 液态白金）+ 4K 动态背景 · <a href="https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme&utm_campaign=v853">官网在线体验</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文看板演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
 **一句话**：把 T0数据清算、T0数据结算、T0数据洞察 与六维互证，装进离线、可审计的跨行业六相符对账引擎 —— 13 个只读 MCP 工具，零网络、零凭据、零遥测，仅 Python 标准库。
 
@@ -498,3 +498,7 @@ unverified sync or industry claims, no data leaving the machine.
 均需发布主体完成开发者身份验证、提供真实 HTTPS 链接并通过门户提审，**不声称已公开上架**。
 
 **迭代**：修改后必须提升 `version` 并重新校验、注册；`name` 与目录名不可修改。
+
+---
+
+**如果它对你有用**：给个 Star 能让更多做对账的人找到它 → [github.com/Songsong13667288759/six-way-reconcile](https://github.com/Songsong13667288759/six-way-reconcile)；跑完 30 秒样例后，欢迎在 [Issue](https://github.com/Songsong13667288759/six-way-reconcile/issues) 写下你的行业与账本口径（只读、离线，不需要提供任何真实业务数据）。

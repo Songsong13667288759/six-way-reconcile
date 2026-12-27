@@ -19,7 +19,7 @@
 <p align="center">
   <img src="docs/assets/skins-tour.gif" width="880" alt="Six switchable UI skins: Ink &amp; Gold, Porcelain, Cinnabar, Aurora Glass, Neon Cyber, Liquid Chrome">
 </p>
-<p align="center"><sub>Six switchable skins (Chinese style: Ink &amp; Gold / Porcelain / Cinnabar · modern: Aurora Glass / Neon Cyber / Liquid Chrome) + 4K motion backdrops · <a href="https://allways-reconcile.app.workbuddy.host/en/?sharecode=GQEK53MZSK">Official site</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
+<p align="center"><sub>Six switchable skins (Chinese style: Ink &amp; Gold / Porcelain / Cinnabar · modern: Aurora Glass / Neon Cyber / Liquid Chrome) + 4K motion backdrops · <a href="https://allways-reconcile.app.workbuddy.host/en/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme_en&utm_campaign=v853">Official site</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
 
 **In one line:** T0 Clear, T0 Settle and T0 Data Insight — a six-dimension cross-check engine that runs offline, stays auditable, and ships 13 read-only MCP tools. Zero network, zero credentials, zero telemetry, Python standard library only.
 
@@ -342,3 +342,7 @@ python3 mcp/server.py                                            # stdio JSON-RP
 - **Not a hosted service**: nothing is uploaded, synced or persisted remotely; there is no telemetry and no analytics.
 - **Scope**: reconciliation control tooling, not an accounting opinion, legal advice or a compliance certification. Attribution uses deterministic heuristics (not proof of fraud or error); forecasts are planning hints, not guarantees; the release-readiness pack is a self-assessment, not an audit or marketplace approval.
 - **License**: MIT.
+
+---
+
+**If it helped you**: a Star helps other reconciliation folks find it → [github.com/Songsong13667288759/six-way-reconcile](https://github.com/Songsong13667288759/six-way-reconcile); after the 30-second quickstart, tell us your industry and ledger setup in an [Issue](https://github.com/Songsong13667288759/six-way-reconcile/issues) (read-only and offline — no real business data needed).
