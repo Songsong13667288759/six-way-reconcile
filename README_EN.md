@@ -14,6 +14,7 @@
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
   <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
   <img alt="UI skins 6 · 4K motion" src="https://img.shields.io/badge/UI%20skins-6%20%C2%B7%204K%20motion-ec4899?style=flat-square">
+    <a href="https://dshpluginhub.ai/plugins/dsh-allways-reconcile-board"><img alt="Listed on DSH Plugin Hub" src="https://dshpluginhub.ai/badges/plugins/dsh-allways-reconcile-board.svg" height="20"></a>
 </p>
 
 <p align="center">
