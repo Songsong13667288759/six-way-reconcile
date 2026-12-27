@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Release-readiness & compliance evidence pack (v8.5.0).
+"""Release-readiness & compliance evidence pack (v8.5.1).
 
 Eighth function pillar: audit a plugin package locally and emit a reproducible,
 self-contained evidence pack (Markdown + JSON, optional deterministic ZIP).
@@ -34,13 +34,26 @@ import json
 import os
 import re
 import sys
+import time
 import zipfile
 
 SCHEMA = "allways-release-readiness/1"
 PREFIX_ZH = "发行就绪度与合规证据包"
 PREFIX_EN = "Release_Readiness_Evidence_Pack"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ZIP_TIME = (2026, 12, 26, 0, 0, 0)
+
+
+def _zip_time():
+    """Deterministic zip timestamp, overridable via SOURCE_DATE_EPOCH."""
+    sde = (os.environ.get("SOURCE_DATE_EPOCH") or "").strip()
+    if sde.isdigit():
+        t = time.gmtime(int(sde))
+        if t.tm_year >= 1980:
+            return (t.tm_year, t.tm_mon, t.tm_mday, t.tm_hour, t.tm_min, t.tm_sec)
+    return (2026, 12, 26, 0, 0, 0)
+
+
+ZIP_TIME = _zip_time()
 IGNORE_DIRS = {".git", "__pycache__", ".allways_ctx", "node_modules", ".venv", "venv", "dist", "release"}
 SENSITIVE = re.compile(r"(^|/)(\.env(\.[^/]+)?|id_rsa|id_dsa|id_ecdsa|id_ed25519|"
                        r"[^/]+\.(pem|key|p12|pfx|jks|keystore))$", re.I)
@@ -70,6 +83,68 @@ EVIDENCE_FILES = (
     ("skills/six-way-reconcile-dashboard/SKILL.md", "skill"),
     ("skills/six-way-reconcile-dashboard/references/tool-contract.md", "tool_contract"),
 )
+SKILL_REQUIRED_DOCS = (
+    ("SKILL.md", "skill"),
+    ("modules/README.md", "module_docs"),
+    ("references/tool-contract.md", "tool_contract"),
+)
+SKILL_SCRIPTS = ("scripts/six_check.py", "scripts/render_dashboard.py", "scripts/verify_audit.py")
+SKILL_BUNDLE = ("profiles/industries.json", "modules/README.md", "references/tool-contract.md")
+SKILL_ENTRY_PREFIX = "skills/six-way-reconcile-dashboard/"
+
+
+def detect_layout(root):
+    """'plugin' = full plugin tree (editions + MCP); 'skill' = standalone skill package."""
+    if os.path.isfile(_abs(root, ".codebuddy-plugin/plugin.json")):
+        return "plugin"
+    if os.path.isfile(_abs(root, "version.json")) or os.path.isfile(_abs(root, "SKILL.md")):
+        return "skill"
+    return "plugin"
+
+
+def catalog_rel(root):
+    for rel in ("modules/catalog/catalog.json", "modules/catalog.json"):
+        if os.path.isfile(_abs(root, rel)):
+            return rel
+    return "modules/catalog/catalog.json"
+
+
+def evidence_files(root, layout):
+    if layout != "skill":
+        return EVIDENCE_FILES
+    return (
+        ("version.json", "manifest"),
+        ("SKILL.md", "skill"),
+        (catalog_rel(root), "catalog"),
+        ("modules/README.md", "module_docs"),
+        ("references/tool-contract.md", "tool_contract"),
+        ("LICENSE.md", "license"),
+        ("LICENSE", "license"),
+        ("scripts/six_check.py", "skill_script"),
+        ("scripts/render_dashboard.py", "skill_script"),
+        ("scripts/verify_audit.py", "skill_script"),
+    )
+
+
+def parse_frontmatter(text):
+    if not text or not text.startswith("---"):
+        return {}
+    end = text.find("\n---", 3)
+    if end < 0:
+        return {}
+    out = {}
+    for line in text[3:end].splitlines():
+        if ":" not in line or line.startswith((" ", "\t")):
+            continue
+        k, v = line.split(":", 1)
+        v = v.strip()
+        if len(v) >= 2 and v[0] == v[-1] and v[0] in "\"'":
+            try:
+                v = json.loads(v)
+            except ValueError:
+                v = v[1:-1]
+        out[k.strip()] = v
+    return out
 
 
 def sha256_file(path):
@@ -97,7 +172,9 @@ def _read_text(root, rel):
         return None
 
 
-def check_manifest(root, state):
+def check_manifest(root, state, layout="plugin"):
+    if layout == "skill":
+        return check_skill_manifest(root, state)
     issues = []
     p = _abs(root, ".codebuddy-plugin/plugin.json")
     manifest = None
@@ -137,6 +214,144 @@ def check_manifest(root, state):
         "id": "manifest", "name": "插件清单与元数据", "nameEn": "Plugin manifest & metadata",
         "weight": 15, "status": status, "detail": detail, "detailEn": detail,
         "evidence": [".codebuddy-plugin/plugin.json"],
+    }
+
+
+def check_skill_manifest(root, state):
+    """Standalone skill package: version.json + SKILL.md frontmatter consistency."""
+    issues = []
+    version = ""
+    try:
+        meta = load_json(_abs(root, "version.json"))
+    except (OSError, ValueError) as exc:
+        meta = None
+        issues.append("version.json unreadable: " + type(exc).__name__)
+    if isinstance(meta, dict):
+        version = str(meta.get("version", "")).split("+")[0]
+        state["version"] = version
+        state["pluginName"] = str(meta.get("name", ""))
+        if not state["pluginName"]:
+            issues.append("version.json name missing")
+    if version and not re.match(r"^\d+\.\d+\.\d+$", version):
+        issues.append("version must be semver")
+    elif not version and meta is None:
+        pass
+    elif not version:
+        issues.append("version.json version missing")
+    text = _read_text(root, "SKILL.md")
+    fm = parse_frontmatter(text) if text else {}
+    if not fm:
+        issues.append("SKILL.md frontmatter missing or unreadable")
+    else:
+        if not fm.get("name"):
+            issues.append("SKILL.md name missing")
+        desc = str(fm.get("description") or fm.get("summary") or "")
+        if len(desc.strip()) < 40:
+            issues.append("SKILL.md description missing or too short")
+        fm_ver = str(fm.get("version") or "").lstrip("v")
+        if fm_ver and version and fm_ver != version:
+            issues.append("SKILL.md version %s != version.json %s" % (fm.get("version"), version))
+    status = "FAIL" if issues else "PASS"
+    detail = "; ".join(issues) if issues else (
+        "skill v%s · name %s · SKILL.md frontmatter consistent" % (version, state.get("pluginName", "?")))
+    return {
+        "id": "manifest", "name": "技能清单与元数据", "nameEn": "Skill manifest & metadata",
+        "weight": 15, "status": status, "detail": detail, "detailEn": detail,
+        "evidence": ["version.json", "SKILL.md"],
+    }
+
+
+def check_skill_bundle(root, state):
+    """Standalone skill package: required scripts, modules, profiles and references are bundled."""
+    issues = []
+    for rel in SKILL_SCRIPTS:
+        if not os.path.isfile(_abs(root, rel)):
+            issues.append("missing " + rel)
+    for rel in SKILL_BUNDLE:
+        if not os.path.isfile(_abs(root, rel)):
+            issues.append("missing " + rel)
+    mod_dir = _abs(root, "modules")
+    mods = sorted(f for f in os.listdir(mod_dir) if f.endswith(".py")) if os.path.isdir(mod_dir) else []
+    if len(mods) < 10:
+        issues.append("modules/*.py incomplete (%d)" % len(mods))
+    ref_dir = _abs(root, "references")
+    refs = sorted(f for f in os.listdir(ref_dir) if f.endswith(".md")) if os.path.isdir(ref_dir) else []
+    if len(refs) < 3:
+        issues.append("references/*.md incomplete (%d)" % len(refs))
+    status = "FAIL" if issues else "PASS"
+    detail = ("%d scripts · %d modules · %d references bundled" % (len(SKILL_SCRIPTS), len(mods), len(refs))
+              if not issues else "; ".join(issues[:6]))
+    return {
+        "id": "skill_bundle", "name": "独立技能包完整度", "nameEn": "Standalone skill bundle",
+        "weight": 10, "status": status, "detail": detail, "detailEn": detail,
+        "evidence": list(SKILL_SCRIPTS) + ["modules/README.md", "profiles/industries.json"],
+    }
+
+
+def check_entrypoints(root, state):
+    """Standalone skill package: shipped scripts parse and expose the expected CLI contract (static, no exec)."""
+    issues = []
+    py_files = []
+    for sub in ("scripts", "modules"):
+        d = _abs(root, sub)
+        if os.path.isdir(d):
+            py_files.extend(os.path.join(d, f) for f in sorted(os.listdir(d)) if f.endswith(".py"))
+    parsed = 0
+    for p in py_files:
+        try:
+            with open(p, encoding="utf-8") as f:
+                ast.parse(f.read(), filename=os.path.relpath(p, root))
+            parsed += 1
+        except (OSError, SyntaxError, ValueError) as exc:
+            issues.append("parse %s: %s" % (os.path.basename(p), type(exc).__name__))
+    for rel in ("scripts/six_check.py", "scripts/render_dashboard.py", "scripts/verify_audit.py"):
+        src = _read_text(root, rel)
+        if src is None:
+            issues.append("missing " + rel)
+            continue
+        try:
+            tree = ast.parse(src)
+        except SyntaxError:
+            issues.append("syntax error " + rel)
+            continue
+        top_names = set()
+        for n in tree.body:
+            if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                top_names.add(n.name)
+            elif isinstance(n, ast.Assign):
+                for t in n.targets:
+                    if isinstance(t, ast.Name):
+                        top_names.add(t.id)
+        has_argparse = any(
+            isinstance(n, ast.Import) and any(a.name == "argparse" for a in n.names)
+            for n in tree.body)
+        if not has_argparse:
+            issues.append("%s does not import argparse" % rel)
+        if rel.endswith("six_check.py"):
+            ids = None
+            for n in tree.body:
+                if isinstance(n, ast.Assign) and any(
+                        isinstance(t, ast.Name) and t.id == "CHECK_IDS" for t in n.targets):
+                    try:
+                        ids = ast.literal_eval(n.value)
+                    except (ValueError, SyntaxError):
+                        ids = None
+            if not isinstance(ids, (tuple, list)) or len(ids) != 6:
+                issues.append("six_check CHECK_IDS != 6")
+            if "PLUGIN_VERSION" not in top_names:
+                issues.append("six_check PLUGIN_VERSION missing")
+        elif rel.endswith("render_dashboard.py"):
+            if not ({"PLUGIN_VERSION", "VERSION"} & top_names):
+                issues.append("render_dashboard has no version constant")
+        elif not any(isinstance(n, ast.Import) and any(a.name == "hashlib" for a in n.names)
+                     for n in tree.body):
+            issues.append("%s does not import hashlib" % rel)
+    status = "FAIL" if issues else "PASS"
+    detail = ("%d files parse · 3 scripts argparse + CHECK_IDS=6" % parsed) if not issues else "; ".join(issues[:6])
+    return {
+        "id": "entrypoints", "name": "脚本入口与契约", "nameEn": "Script entrypoints & contract",
+        "weight": 15, "status": status, "detail": detail, "detailEn": detail,
+        "evidence": list(SKILL_SCRIPTS),
     }
 
 
@@ -188,11 +403,13 @@ def check_editions(root, state):
     }
 
 
-def check_catalog(root, state):
+def check_catalog(root, state, layout="plugin"):
     issues = []
     count = 0
+    skipped_mcp = 0
+    cat_rel = catalog_rel(root) if layout == "skill" else "modules/catalog/catalog.json"
     try:
-        cat = load_json(_abs(root, "modules/catalog/catalog.json"))
+        cat = load_json(_abs(root, cat_rel))
     except (OSError, ValueError) as exc:
         cat = None
         issues.append("catalog unreadable (%s)" % type(exc).__name__)
@@ -215,17 +432,24 @@ def check_catalog(root, state):
                     issues.append("%s missing %s" % (cid or "?", field))
             if e.get("surface") not in ("cli", "mcp"):
                 issues.append("%s surface must be cli or mcp" % cid)
+            if layout == "skill" and e.get("surface") == "mcp":
+                skipped_mcp += 1  # MCP surface ships only in the full plugin / Global edition
+                continue
             entry = str(e.get("entry") or "")
+            if layout == "skill" and entry.startswith(SKILL_ENTRY_PREFIX):
+                entry = entry[len(SKILL_ENTRY_PREFIX):]
             if entry and not os.path.isfile(_abs(root, entry)):
                 issues.append("%s entry missing: %s" % (cid, entry))
         count = len(entries)
         state["capabilityCount"] = count
     detail = ("%d capabilities, entries exist" % count) if not issues else "; ".join(issues[:6])
+    if not issues and skipped_mcp:
+        detail += " · %d MCP entries not bundled in standalone skill" % skipped_mcp
     return {
         "id": "catalog", "name": "能力目录完整性", "nameEn": "Capability catalog integrity",
         "weight": 10, "status": "FAIL" if issues else "PASS",
         "detail": detail, "detailEn": detail,
-        "evidence": ["modules/catalog/catalog.json"],
+        "evidence": [cat_rel],
     }
 
 
@@ -283,7 +507,9 @@ def check_mcp(root, state):
     }
 
 
-def check_documentation(root, state):
+def check_documentation(root, state, layout="plugin"):
+    if layout == "skill":
+        return check_skill_documentation(root, state)
     issues = []
     missing = []
     for rel, _role in REQUIRED_DOCS:
@@ -307,6 +533,32 @@ def check_documentation(root, state):
         "id": "documentation", "name": "文档与许可证", "nameEn": "Documentation & license",
         "weight": 10, "status": status, "detail": detail, "detailEn": detail,
         "evidence": [r for r, _ in REQUIRED_DOCS],
+    }
+
+
+def check_skill_documentation(root, state):
+    issues = []
+    missing = []
+    for rel, _role in SKILL_REQUIRED_DOCS:
+        text = _read_text(root, rel)
+        if text is None or len(text.strip()) < 40:
+            missing.append(rel)
+    if missing:
+        issues.append("missing/empty docs: " + ", ".join(missing))
+    base = state.get("version", "?")
+    warns = []
+    skill_text = _read_text(root, "SKILL.md") or ""
+    if base and base not in skill_text:
+        warns.append("SKILL.md does not mention v%s" % base)
+    lic = _read_text(root, "LICENSE.md") or _read_text(root, "LICENSE") or ""
+    if "MIT License" not in lic or "Permission is hereby granted" not in lic:
+        issues.append("MIT license text missing (LICENSE.md)")
+    status = "FAIL" if issues else ("WARN" if warns else "PASS")
+    detail = ("%d required docs present; MIT license verified" % len(SKILL_REQUIRED_DOCS)) if not (issues or warns) else "; ".join(issues + warns)
+    return {
+        "id": "documentation", "name": "文档与许可证", "nameEn": "Documentation & license",
+        "weight": 10, "status": status, "detail": detail, "detailEn": detail,
+        "evidence": [r for r, _ in SKILL_REQUIRED_DOCS] + ["LICENSE.md"],
     }
 
 
@@ -501,19 +753,32 @@ def grade_of(score):
 
 def audit(root, locale="zh", checksums_path=None, tests_path=None):
     root = os.path.abspath(root)
+    layout = detect_layout(root)
     state = {}
-    checks = [
-        check_manifest(root, state),
-        check_editions(root, state),
-        check_catalog(root, state),
-        check_mcp(root, state),
-        check_documentation(root, state),
-        check_offline(root, state),
-        check_integrity(root, state, checksums_path),
-        check_tests(tests_path),
-        None,
-    ]
-    checks[-1] = check_hygiene(root)
+    if layout == "skill":
+        checks = [
+            check_manifest(root, state, layout),
+            check_skill_bundle(root, state),
+            check_catalog(root, state, layout),
+            check_entrypoints(root, state),
+            check_documentation(root, state, layout),
+            check_offline(root, state),
+            check_integrity(root, state, checksums_path),
+            check_tests(tests_path),
+            check_hygiene(root),
+        ]
+    else:
+        checks = [
+            check_manifest(root, state, layout),
+            check_editions(root, state),
+            check_catalog(root, state, layout),
+            check_mcp(root, state),
+            check_documentation(root, state, layout),
+            check_offline(root, state),
+            check_integrity(root, state, checksums_path),
+            check_tests(tests_path),
+            check_hygiene(root),
+        ]
     passed = sum(1 for c in checks if c["status"] == "PASS")
     warned = sum(1 for c in checks if c["status"] == "WARN")
     failed = sum(1 for c in checks if c["status"] == "FAIL")
@@ -537,7 +802,7 @@ def audit(root, locale="zh", checksums_path=None, tests_path=None):
             else:
                 missing.append(c["id"])
     evidence = []
-    for rel, role in EVIDENCE_FILES:
+    for rel, role in evidence_files(root, layout):
         p = _abs(root, rel)
         if os.path.isfile(p):
             evidence.append({"path": rel, "role": role, "bytes": os.path.getsize(p),
@@ -546,6 +811,7 @@ def audit(root, locale="zh", checksums_path=None, tests_path=None):
         "schema": SCHEMA,
         "tool": "release_readiness",
         "plugin": "six-way-reconcile",
+        "layout": layout,
         "version": state.get("version", "?"),
         "license": "MIT",
         "locale": "en" if locale == "en" else "zh",
@@ -578,6 +844,7 @@ def render_md(rep):
           "| %s | **%d PASS / %d WARN / %d FAIL** |" % (("检查项" if zh else "Checks"),
                                                        rep["passed"], rep["warn"], rep["failed"]),
           "| %s | %s |" % (("插件版本" if zh else "Plugin version"), rep["version"]),
+          "| %s | %s |" % (("包体形态" if zh else "Package layout"), rep.get("layout", "plugin")),
           "| %s | %s |" % (("MCP 工具数" if zh else "MCP tools"), rep.get("toolCount") or "-"),
           "| %s | %s |" % (("能力目录条数" if zh else "Catalog capabilities"), rep.get("capabilityCount") or "-"),
           "| %s | %s |" % (("缺失外部证据" if zh else "Missing evidence"),

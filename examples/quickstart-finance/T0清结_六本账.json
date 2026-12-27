@@ -2,7 +2,7 @@
   "schema": "allways-t0-summary/1",
   "tool": "t0_ledger.py",
   "plugin": "AllWays Reconcile Board",
-  "plugin_version": "8.5.0",
+  "plugin_version": "8.5.1",
   "policy_version": "t0-1.0",
   "generated_at": "2026-12-26 09:04:05",
   "locale": "zh",

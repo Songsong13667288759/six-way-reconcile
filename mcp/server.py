@@ -1015,9 +1015,11 @@ def tool_variance_attribution(args):
                 structured[k] = data[k]
         a = data.get("attribution", {})
         f = data.get("forecast", {})
-        body = ("variance_attribution %s | variances=%s attributed=%s unattributed=%s | rate=%s%% | forecast=%s" % (
+        _rate = a.get("attributionRate")
+        _rate_txt = ("%s%%" % (_rate * 100)) if isinstance(_rate, (int, float)) else "N/A"
+        body = ("variance_attribution %s | variances=%s attributed=%s unattributed=%s | rate=%s | forecast=%s" % (
             data.get("verdict"), a.get("totalVariances"), a.get("attributedCount"),
-            a.get("unattributedCount"), a.get("attributionRate", 0) * 100,
+            a.get("unattributedCount"), _rate_txt,
             ("%s/%s" % (f.get("direction"), f.get("confidence"))) if f.get("available") else f.get("reason")))
         body += "\nwritten: %s.md, %s.json" % (out, out)
     else:

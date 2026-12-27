@@ -4,6 +4,18 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.5.1 — 2026-12-27 (补丁：独立技能包自检修复与边界情况)
+
+不新增能力、不改数据格式与工具契约；修复独立技能包（扁平目录形态：SkillHub / WorkBuddy / ADP）自检暴露的问题：
+
+- **P0 · `modules/ctx_fold.py`**：`unfold` 校验失败时文本模式不再抛 `TypeError` traceback——改为单行错误（中/英）写 stderr 并以退出码 3 结束；`--json` 维持 `verified=false` + exit 3。
+- **P1 · `modules/variance_attrib.py`**：0 条差异时 `attributionRate` / `countAttributionRate` 由 `1.0`（易读成 100%）改为 `null`；Markdown 显示 `N/A（0 条差异）` / `N/A (no variances)`，文本摘要 `rate N/A`；`--init-sample` 在文本模式打印样例复跑命令；`mcp/server.py` 的 `variance_attribution` 摘要兼容 `None`。
+- **P1 · 版本号统一回退 `version.json`**：`ctx_fold` / `ctx_inspect` / `ctx_ledger` / `t0_ledger` / `workbench` / `catalog` / `variance_attrib` / `release_readiness` / `six_check.py` 在独立技能包内解析到真实版本（原 `0.0.0`）。
+- **P1 · 布局感知自检**：`modules/catalog.py check` 识别独立技能布局（扁平 `scripts/`、`modules/`；`surface=="mcp"` 的 2 条不计缺失，输出 `standalone skill layout: 2 MCP entry(ies) not bundled`）；`modules/release_readiness.py` 新增 `detect_layout()` 与技能包检查（manifest / bundle / catalog / entrypoints 纯 AST 静态校验 / documentation 含 MIT LICENSE），报告增 `layout` 字段。独立技能包由 4 问题 exit 1 / 30.0 D blocked → 0 问题 exit 0 / 90.0 A conditional；补 checksums + tests 证据后 **100.0 A+ ready**；插件源码树输出维持 90.0 A conditional 不变。
+- **P3 · 文档与时间戳**：`modules/README.md` 条数纠偏（`15 entries: 13 CLI + 2 MCP`，CN 13 / Global 15）；`references/tool-contract.md` 同步 N/A、布局检查、exit 3 语义与 `SOURCE_DATE_EPOCH`；`release_readiness.py` 的 ZIP 时间戳默认固定（确定性），可用 `SOURCE_DATE_EPOCH` 覆盖（<1980 回退固定值）。
+- **测试**：`tests/test_plugin.py` 新增 `test_v85_standalone_skill_layout_self_checks`（独立技能包布局 catalog/版本/就绪度/删 LICENSE 阻断），并补 ctx_fold exit 3、0 差异 N/A、init-sample 提示断言；全量 **66/66 OK**。
+- **发行**：技能包构建补 `LICENSE.md`（MIT）入包；版本 8.5.1（`+cn` / `+global`），构建日期与 ZIP 时间戳 2026-12-27。
+
 ## 8.5.0 — 2026-12-26 (八项功能全部落地：差异根因归因与预测 + 发行就绪度与合规证据包)
 
 - **第 7 项功能 — 差异根因归因与预测** `modules/variance_attrib.py`（MCP `variance_attribution`，能力目录 `variance-attrib`，schema `allways-variance-attribution/1`）：
@@ -16,8 +28,6 @@ immutable.
   - 输出 `<out>.md` + `<out>.json` + 可选确定性 `<out>.zip`（固定时间戳，含证据副本书），附 SHA-256 证据索引与边界声明：自评与证据归集，不是认证、法律意见、渗透测试或市场审批；全本地、零网络。
 - **MCP / 能力目录 / 文档**：MCP 工具 11 → **13**（新增 `variance_attribution`、`release_readiness`）；能力目录 13 → **15** 条（国内导出 13 条，仍省略 2 个 MCP 条目）；`mcp/README.md`、`SKILL.md`、`modules/README.md`、`references/tool-contract.md`、README 中英、插件清单与双版本 `plugin.ext.json` / listing 同步；版本 8.5.0（`+cn` / `+global`）。
 - **验证**：`tests/test_plugin.py` 60/60（新增 v8.5 模块/预测/门控/T0 上下文/MCP 用例）、`tests/test_industry_trials.py` 5/5、`catalog check` 15 capabilities / 0 problems、官方校验器 valid；详见发行回执。
-
-- **DeepSeek Harness（dsh）分发适配**：仓库根新增 DSH 插件清单 `package.json`（`dsh.bundle.patch` + `dsh.catalog` 分类/双语摘要/能力 + `dsh-plugin`、`deepseek-harness` 关键词）、`cordis.patch.yml`、Cordis 入口 `dsh/index.mjs`（`inject: ['tools']`，注册全部 13 个工具）与仅标准库的桥 `dsh/bridge.py`（`--list` 读取 `mcp/server.py` 的 `TOOLS`，调用转发 `HANDLERS`，单一事实来源）；`dsh/README.md` 写明安装（`dsh plugin add github:Songsong13667288759/six-way-reconcile`）、结构与边界；`npm pack` 验证 99 文件 / 550 KB（运行时需 Node.js ≥ 20 与 Python 3.9+）。
 
 ## 8.4.0 — 2026-12-25 (账本命名升级：大模型 / Token 统计口径 + 四组其他数据六本账)
 

@@ -229,11 +229,13 @@ TS_FORMATS = ("%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S", "%Y-%m-%d %H:%M", "%Y-%m
 
 # --------------------------------------------------------------------------- helpers
 def manifest_version():
-    try:
-        with open(os.path.join(ROOT, ".codebuddy-plugin", "plugin.json"), encoding="utf-8") as f:
-            return str(json.load(f).get("version", "0.0.0")).split("+")[0]
-    except (OSError, ValueError):
-        return "0.0.0"
+    for rel in (os.path.join(".codebuddy-plugin", "plugin.json"), "version.json"):
+        try:
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                return str(json.load(f).get("version", "0.0.0")).split("+")[0]
+        except (OSError, ValueError):
+            continue
+    return "0.0.0"
 
 
 def _norm_key(s):

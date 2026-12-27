@@ -26,22 +26,22 @@ Requires Node.js ≥ 20 and Python 3.9+ (standard library only). See [`dsh/READM
 
 ## Overseas vendor packages (8 global editions, direct download)
 
-All 8 global vendor packages are now published as public **v8.5.0 Release assets** (≈386–456 KB each, bundling the 13 read-only MCP tools, `CHECKSUMS.sha256`, `VENDOR.json`, `INSTALL.md`). You can also rebuild and verify locally with `python3 tools/build_vendors.py --out <dir>`.
+All 8 global vendor packages are now published as public **v8.5.1 Release assets** (≈386–456 KB each, bundling the 13 read-only MCP tools, `CHECKSUMS.sha256`, `VENDOR.json`, `INSTALL.md`). You can also rebuild and verify locally with `python3 tools/build_vendors.py --out <dir>`.
 
-| Vendor | Adapter | Direct download (Release v8.5.0) | Install entry |
+| Vendor | Adapter | Direct download (Release v8.5.1) | Install entry |
 |---|---|---|---|
-| Anthropic (Claude) | Claude Code plugin (`.claude-plugin/plugin.json` + `marketplace.json` + Skill) | [anthropic_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_anthropic_global.zip) | `/plugin marketplace add Songsong13667288759/six-way-reconcile` → `/plugin install allways-reconcile-board@allways-reconcile` |
-| OpenAI (GPT / ChatGPT) | OpenAI-compatible tool schemas (Chat Completions + Responses) | [openai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_openai_global.zip) | Unzip and follow `INSTALL.md` (`tools.openai-*.json` + MCP stdio config) |
-| Google DeepMind (Gemini) | Gemini CLI extension (`gemini-extension.json` + `GEMINI.md`) | [google_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_google_global.zip) | `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile` |
-| xAI (Grok) | OpenAI-compatible tool schemas | [xai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_xai_global.zip) | Follow `INSTALL.md` |
-| Meta (Llama / Muse) | OpenAI-compatible tool schemas | [meta_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_meta_global.zip) | Same as above |
-| Mistral AI | OpenAI-compatible tool schemas | [mistral_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_mistral_global.zip) | Same as above |
-| NVIDIA (Nemotron) | OpenAI-compatible tool schemas | [nvidia_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_nvidia_global.zip) | Same as above |
-| Amazon (Nova) | Amazon Bedrock Converse `toolConfig` | [amazon_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_amazon_global.zip) | Unzip and follow `INSTALL.md` (`tools.bedrock.json`) |
+| Anthropic (Claude) | Claude Code plugin (`.claude-plugin/plugin.json` + `marketplace.json` + Skill) | [anthropic_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.1/AllWays_Reconcile_Board_v8.5.1_anthropic_global.zip) | `/plugin marketplace add Songsong13667288759/six-way-reconcile` → `/plugin install allways-reconcile-board@allways-reconcile` |
+| OpenAI (GPT / ChatGPT) | OpenAI-compatible tool schemas (Chat Completions + Responses) | [openai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.1/AllWays_Reconcile_Board_v8.5.1_openai_global.zip) | Unzip and follow `INSTALL.md` (`tools.openai-*.json` + MCP stdio config) |
+| Google DeepMind (Gemini) | Gemini CLI extension (`gemini-extension.json` + `GEMINI.md`) | [google_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.1/AllWays_Reconcile_Board_v8.5.1_google_global.zip) | `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile` |
+| xAI (Grok) | OpenAI-compatible tool schemas | [xai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.1/AllWays_Reconcile_Board_v8.5.1_xai_global.zip) | Follow `INSTALL.md` |
+| Meta (Llama / Muse) | OpenAI-compatible tool schemas | [meta_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.1/AllWays_Reconcile_Board_v8.5.1_meta_global.zip) | Same as above |
+| Mistral AI | OpenAI-compatible tool schemas | [mistral_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.1/AllWays_Reconcile_Board_v8.5.1_mistral_global.zip) | Same as above |
+| NVIDIA (Nemotron) | OpenAI-compatible tool schemas | [nvidia_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.1/AllWays_Reconcile_Board_v8.5.1_nvidia_global.zip) | Same as above |
+| Amazon (Nova) | Amazon Bedrock Converse `toolConfig` | [amazon_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.1/AllWays_Reconcile_Board_v8.5.1_amazon_global.zip) | Unzip and follow `INSTALL.md` (`tools.bedrock.json`) |
 
 Note: the 8 packages are publicly downloadable Release assets. This does **not** mean they have been approved or listed by the Anthropic / OpenAI / Google / Amazon official marketplaces; see "Release status" below for official directory submission state.
 
-[中文 README](README.md) · [Release v8.5.0](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.0) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
+[中文 README](README.md) · [Release v8.5.1](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.1) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
 
 > One local capability, zero network, zero credentials, zero telemetry. Everything runs on Python 3 standard library.
 
@@ -58,13 +58,26 @@ Reproduce locally on the bundled fixture (`examples/quickstart-finance/`):
 
 ```bash
 python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en
-# SIX-CHECK v8.5.0 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
+# SIX-CHECK v8.5.1 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
 python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html
 ```
 
 The fixture ships with its six-dimension evidence (realtime snapshot, entity index, synced assets with magic headers, layered inventory, full manifest, ownership document), a 2-event SHA-256 audit chain, both English boards and four fault-injection expectations — see [`examples/README.md`](examples/README.md).
 
 ---
+
+## What v8.5.1 fixes — patch: standalone skill package self-checks & edge cases
+
+No new capability, no data-format or tool-contract change. Fixes found when the flat standalone skill package (SkillHub / WorkBuddy / ADP form) ran self-checks on itself:
+
+| Fix | Before | After |
+|---|---|---|
+| `ctx_fold.py unfold` on a tampered blob in text mode | `TypeError` traceback, exit 1 | single-line error on stderr (zh/en), exit 3; `--json` still `verified=false` with exit 3 |
+| `variance_attrib.py` with 0 variance rows | attribution rate `1.0` (looked like 100%) | JSON `null`, Markdown `N/A (no variances)` / `N/A（0 条差异）`, CLI `rate N/A`; `--init-sample` prints the rerun hint |
+| `pluginVersion` inside a standalone skill package | `0.0.0` (modules only read `.codebuddy-plugin/plugin.json`) | resolves via `version.json` fallback → real version in every module and `six_check.py` |
+| `catalog.py check` / `release_readiness.py` on the standalone skill layout | catalog exit 1 (missing flat paths, MCP server not bundled); readiness 30/100 D blocked | layout-aware: catalog exit 0 (`standalone skill layout: 2 MCP entry(ies) not bundled`), readiness 90/100 A conditional, 100/100 A+ with checksums + tests evidence; plugin-tree output unchanged |
+| Documentation drift | `modules/README.md` said 9 entries / 7 CN | corrected to 15 entries: 13 CLI + 2 MCP (13 CN / 15 Global) |
+| ZIP timestamps | hard-coded only | still deterministic by default, overridable via `SOURCE_DATE_EPOCH` (falls back when < 1980) |
 
 ## What v8.5.0 adds — variance attribution, bounded forecast & release-readiness evidence pack (eight pillars complete)
 

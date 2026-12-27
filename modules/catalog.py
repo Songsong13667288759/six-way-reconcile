@@ -24,19 +24,35 @@ import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 CATALOG = os.path.join(ROOT, "modules", "catalog", "catalog.json")
+if not os.path.isfile(CATALOG):
+    _flat_catalog = os.path.join(ROOT, "modules", "catalog.json")
+    if os.path.isfile(_flat_catalog):
+        CATALOG = _flat_catalog
 INDUSTRIES = os.path.join(ROOT, "profiles", "industries.json")
 TEMPLATE = os.path.join(ROOT, "profiles", "_template.json")
 STATUS_LADDER = ("framework", "configured", "tested", "verified")
 FILE_ROLES = ("inventory", "manifest", "assetInventory", "ownership", "verify", "syncReport")
 LAYERS = ("A", "B", "B3", "C", "D")
+SKILL_ENTRY_PREFIX = "skills/six-way-reconcile-dashboard/"
+
+
+def package_layout():
+    """'plugin' for the full plugin tree, 'skill' for a standalone skill package."""
+    if os.path.isfile(os.path.join(ROOT, ".codebuddy-plugin", "plugin.json")):
+        return "plugin"
+    if os.path.isfile(os.path.join(ROOT, "version.json")) or os.path.isfile(os.path.join(ROOT, "SKILL.md")):
+        return "skill"
+    return "plugin"
 
 
 def manifest_version():
-    try:
-        with open(os.path.join(ROOT, ".codebuddy-plugin", "plugin.json"), encoding="utf-8") as f:
-            return str(json.load(f).get("version", "0.0.0")).split("+")[0]
-    except (OSError, ValueError):
-        return ""
+    for rel in (os.path.join(".codebuddy-plugin", "plugin.json"), "version.json"):
+        try:
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                return str(json.load(f).get("version", "0.0.0")).split("+")[0]
+        except (OSError, ValueError):
+            continue
+    return ""
 
 
 def load_catalog():
@@ -245,15 +261,21 @@ def cmd_new_industry(args):
 def cmd_check(_args):
     cat = load_catalog()
     entries = cat.get("entries", [])
+    layout = package_layout()
     ids, problems = set(), []
+    skipped_mcp = 0
     for e in entries:
         cid = e.get("id")
         if not cid or cid in ids:
             problems.append(f"missing or duplicate id: {cid!r}")
         ids.add(cid)
         entry = e.get("entry", "")
-        if not os.path.isfile(os.path.join(ROOT, entry)):
-            problems.append(f"{cid}: entry missing: {entry}")
+        if layout == "skill" and e.get("surface") == "mcp":
+            skipped_mcp += 1  # MCP surface ships only in the full plugin / Global edition
+        else:
+            rel = entry[len(SKILL_ENTRY_PREFIX):] if (layout == "skill" and entry.startswith(SKILL_ENTRY_PREFIX)) else entry
+            if not os.path.isfile(os.path.join(ROOT, rel)):
+                problems.append(f"{cid}: entry missing: {entry}")
         if not e.get("summary") or not e.get("summaryZh") or not e.get("nameZh"):
             problems.append(f"{cid}: missing bilingual summary/summaryZh/nameZh")
         tags = e.get("tags")
@@ -283,7 +305,8 @@ def cmd_check(_args):
                 problems.extend(validate_profile(name, p))
         except (OSError, ValueError) as exc:
             problems.append(f"profiles unreadable: {exc}")
-    print(f"CATALOG check: {len(entries)} capabilities, {len(problems)} problem(s)")
+    note = f" · standalone skill layout: {skipped_mcp} MCP entry(ies) not bundled" if skipped_mcp else ""
+    print(f"CATALOG check: {len(entries)} capabilities, {len(problems)} problem(s){note}")
     for p in problems:
         print("  -", p)
     return 1 if problems else 0

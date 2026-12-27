@@ -1,4 +1,4 @@
-# Capability Modules — v8.5.0 Suite
+# Capability Modules — v8.5.1 Suite
 
 > **Launch positioning** — AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 
@@ -80,8 +80,9 @@ python3 modules/ctx_fold.py status . --window 200000 --json
   chunk within `max(24, originalTokens * target)` using fact/id cues, first
   sentence and `--focus` (+3 per hit; ranking only, no rewriting).
 - `unfold` verifies SHA-256 of every leaf blob; a tampered or missing blob gives
-  `verified: false` and **exit code 3**. Parent blocks restore the concatenated
-  originals of their children in source order.
+  `verified: false` and **exit code 3** (text mode prints a one-line
+  `ERROR`-style message to stderr and exits 3 without a traceback). Parent
+  blocks restore the concatenated originals of their children in source order.
 - `status` reports totals over root blocks (blocks not referenced by a parent),
   window usage/pressure (same thresholds as `ctx_inspect`), and integrity for
   every leaf and parent.
@@ -152,9 +153,10 @@ deliberately **not** implemented.
 ## 5. `catalog.py` — capability catalog (dsh-market class)
 
 Browse, search, integrity-check, get facets, rank local recommendations and
-export the bundled capability catalog (`catalog/catalog.json`, 9 entries):
-modules, surfaces, tags, and honest capability-class mapping. No remote
-downloads, no installs from the network, no invented ratings or popularity.
+export the bundled capability catalog (`catalog/catalog.json`, 15 entries:
+13 CLI + 2 MCP): modules, surfaces, tags, and honest capability-class mapping.
+No remote downloads, no installs from the network, no invented ratings or
+popularity.
 
 ```bash
 python3 modules/catalog.py list --tag context --surface cli
@@ -169,7 +171,11 @@ python3 modules/catalog.py feed --edition cn --out feed_cn.json
 
 `export --edition cn` and `feed --edition cn` intentionally omit both
 MCP-surface entries (`mcp-server` and `module-tools`), mirroring the Domestic
-edition's zero-local-process-connector stance (7 entries for CN, 9 for Global).
+edition's zero-local-process-connector stance (13 entries for CN, 15 for Global).
+`check` detects the package layout: in a standalone skill package (no
+`.codebuddy-plugin/plugin.json`, `version.json`/`SKILL.md` at root) it maps
+`skills/six-way-reconcile-dashboard/...` entry paths to the flattened root and
+skips the two MCP-only entries, reporting them explicitly instead of failing.
 `export --format md` renders a Markdown table of the same excerpt. `recommend`
 returns `picks` with a score and an explicit `reason` (matched terms) and says
 it uses no popularity data. `feed` emits `allways-market-feed/2` with entries,
@@ -252,7 +258,8 @@ python3 modules/variance_attrib.py <workspace> [--variance FILE ...] [--t0 FILE]
   `T0清结_其他账本差异.csv` variance CSVs, `T0清结_六本账.json` (blocked
   duplicate context and `t0_explanations` notes), and a daily series CSV with
   `date,variance` columns. `--init-sample` writes deterministic sample inputs
-  (`差异归因_样例差异.csv`, `差异归因_样例序列.csv`) if missing.
+  (`差异归因_样例差异.csv`, `差异归因_样例序列.csv`) if missing; a text run
+  prints the exact rerun command (`--variance <sample> --series <sample> --sample`).
 - **Taxonomy** (`allways-variance-attribution/1`): `duplicate_entry` (重复入账 /
   重复扣费), `missing_on_right`, `missing_on_left`, `timing_or_deadline`,
   `rounding`, `unit_scale`, `billing_classification` (计费口径 / 缓存归类),
@@ -261,7 +268,8 @@ python3 modules/variance_attrib.py <workspace> [--variance FILE ...] [--t0 FILE]
   `confidence` (`high`/`medium`/`low`), `absVariance` and machine-readable
   evidence codes; causes are aggregated by absolute variance with confidence
   and a recommended action. Attribution rate is reported by absolute amount and
-  by row count; residual rows are never counted as explained.
+  by row count; residual rows are never counted as explained. With zero variance
+  rows the rate fields are `null` and rendered as `N/A` (never a vacuous 100%).
 - **Forecast**: ordinary least squares on `(day index, variance)` when at least
   3 points exist; reports slope/day, intercept, in-sample MAE / RMSE / MAPE,
   residual standard deviation, one-step holdout error and a 90% prediction
@@ -288,9 +296,17 @@ python3 modules/release_readiness.py [ROOT] [--out-dir DIR] [--out PREFIX]
   `manifest` (15) · `editions` (10) · `catalog` (10) · `mcp_contract` (15) ·
   `documentation` (10) · `offline_baseline` (10) · `integrity_checksums` (10) ·
   `tests_evidence` (10) · `hygiene` (10).
+- **Layout detection** (`layout: plugin | skill`): the full plugin tree keeps
+  the nine checks above. A standalone skill package (`version.json` +
+  `SKILL.md`, no plugin manifest/MCP) swaps `editions` → `skill_bundle` (10) and
+  `mcp_contract` → `entrypoints` (15, static AST contract + `CHECK_IDS=6`), and
+  scores `manifest` from `version.json` + `SKILL.md` frontmatter with the
+  documentation/license check against `LICENSE.md`; MCP-only catalog entries are
+  reported as not bundled, never counted as failures.
 - **MCP contract** is verified by loading `mcp/server.py` locally (no
   subprocess): tool count, unique names, required fields, `HANDLERS` parity,
   `openWorldHint=false`, `destructiveHint=false`, manifest version match.
+  (`entrypoints` is pure AST parsing — no exec, no subprocess.)
 - **Evidence discipline**: `--checksums` verifies a sha256sum-style file
   relative to ROOT; `--tests` accepts JSON (`total` / `passed` / `failed` /
   `errors`) or unittest output (`Ran N tests` + `OK`). When either is omitted
@@ -299,7 +315,8 @@ python3 modules/release_readiness.py [ROOT] [--out-dir DIR] [--out PREFIX]
 - **Score**: PASS = full weight, WARN = half weight, FAIL = 0 → 0-100 with
   grade A+/A/B/C/D. Output includes an evidence index (path, role, bytes,
   SHA-256) and explicit boundary text. `--zip` packs the report plus copies of
-  indexed evidence files with fixed timestamps (deterministic).
+  indexed evidence files with fixed timestamps (deterministic); setting
+  `SOURCE_DATE_EPOCH` overrides the fixed timestamp (clamped to >= 1980).
 - Exit codes: 0 ready/conditional; 1 blocked; 2 bad arguments/unreadable root.
 - Boundary: self-assessment only — not a certification, legal opinion,
   penetration test or marketplace approval; no network.

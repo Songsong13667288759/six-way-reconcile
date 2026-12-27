@@ -61,11 +61,13 @@ PRESSURE = ((60, "ok"), (85, "elevated"), (100, "high"))
 
 def _manifest_version():
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    try:
-        with open(os.path.join(root, ".codebuddy-plugin", "plugin.json"), encoding="utf-8") as f:
-            return str(json.load(f).get("version", "0.0.0")).split("+")[0]
-    except (OSError, ValueError):
-        return "0.0.0"
+    for rel in (os.path.join(".codebuddy-plugin", "plugin.json"), "version.json"):
+        try:
+            with open(os.path.join(root, rel), encoding="utf-8") as f:
+                return str(json.load(f).get("version", "0.0.0")).split("+")[0]
+        except (OSError, ValueError):
+            continue
+    return "0.0.0"
 
 
 PLUGIN_VERSION = _manifest_version()
@@ -597,9 +599,14 @@ def render_text(cmd, out, locale):
         return "%s %s (level %s) · %d -> %d tokens · totals %d blocks\n" % (
             head, b["id"], b["level"], b.get("originalTokens", 0), b.get("digestTokens", 0), t["blocks"])
     if cmd == "unfold":
-        return ("已还原 %s（level %d，%d 字节，SHA-256 %s）\n" % (out["id"], out["level"], out["bytes"], out["sha256"][:16])) \
+        if not out.get("verified"):
+            reason = out.get("error") or "SHA-256 mismatch"
+            return (("还原校验失败：%s（block %s，exit 3）\n" % (reason, out.get("id"))) if zh else
+                    ("unfold verification failed: %s (block %s, exit 3)\n" % (reason, out.get("id"))))
+        dig = out.get("sha256") or ""
+        return ("已还原 %s（level %d，%d 字节，SHA-256 %s）\n" % (out["id"], out["level"], out["bytes"], dig[:16])) \
             if zh else ("restored %s (level %d, %d bytes, SHA-256 %s)\n" % (
-                out["id"], out["level"], out["bytes"], out["sha256"][:16]))
+                out["id"], out["level"], out["bytes"], dig[:16]))
     return json.dumps(out, ensure_ascii=False, indent=2) + "\n"
 
 
@@ -662,7 +669,11 @@ def main():
     if A.json:
         print(json.dumps(out, ensure_ascii=False, indent=2))
     else:
-        sys.stdout.write(render_text(A.cmd, out, A.locale))
+        text = render_text(A.cmd, out, A.locale)
+        if rc:
+            sys.stderr.write(text)
+        else:
+            sys.stdout.write(text)
     return rc
 
 

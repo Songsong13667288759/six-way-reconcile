@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Variance root-cause attribution & deterministic trend forecast (v8.5.0).
+"""Variance root-cause attribution & deterministic trend forecast (v8.5.1).
 
 Seventh function pillar: turn raw reconciliation variances (declarative
 amount/date rules, T0 other-ledger tie-out) into attributed root causes and a
@@ -126,11 +126,13 @@ SAMPLE_SERIES_ROWS = [
 
 
 def plugin_version():
-    try:
-        with open(os.path.join(ROOT, ".codebuddy-plugin", "plugin.json"), encoding="utf-8") as f:
-            return str(json.load(f).get("version", "0.0.0")).split("+")[0]
-    except (OSError, ValueError):
-        return "0.0.0"
+    for rel in (os.path.join(".codebuddy-plugin", "plugin.json"), "version.json"):
+        try:
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as f:
+                return str(json.load(f).get("version", "0.0.0")).split("+")[0]
+        except (OSError, ValueError):
+            continue
+    return "0.0.0"
 
 
 def parse_num(raw):
@@ -172,6 +174,8 @@ def parse_date(raw):
 
 
 def r4(x):
+    if x is None:
+        return None
     try:
         return round(float(x) + 0.0, 4)
     except (TypeError, ValueError):
@@ -588,7 +592,8 @@ def build_report(ws, variance_files, t0_path, series_path, horizon, locale, samp
     attributed_rows = [r for r in analyzed if r["attributed"]]
     total_abs = sum(r["absVariance"] for r in analyzed)
     attr_abs = sum(r["absVariance"] for r in attributed_rows)
-    count_rate = (len(attributed_rows) / total_count) if total_count else 1.0
+    # Empty input has no rate: report null / N/A instead of a vacuous 100%.
+    count_rate = (len(attributed_rows) / total_count) if total_count else None
     amount_rate = (attr_abs / total_abs) if total_abs > 0 else count_rate
     agg = {}
     for r in analyzed:
@@ -698,8 +703,9 @@ def render_md(rep):
           "| %s | **%d** |" % (("差异笔数" if zh else "Variances"), a["totalVariances"]),
           "| %s | **%d / %d** |" % (("已归因 / 未归因" if zh else "Attributed / unattributed"),
                                     a["attributedCount"], a["unattributedCount"]),
-          "| %s | **%s%%** |" % (("金额口径归因率" if zh else "Amount-based attribution rate"),
-                                 fmt_num(a["attributionRate"] * 100)),
+          "| %s | **%s** |" % (("金额口径归因率" if zh else "Amount-based attribution rate"),
+                                ("%s%%" % fmt_num(a["attributionRate"] * 100)) if a["attributionRate"] is not None
+                                else ("N/A（0 条差异）" if zh else "N/A (no variances)")),
           "| %s | %s |" % (("差异绝对额合计" if zh else "Total absolute variance"), fmt_num(a["totalAbsVariance"])),
           "| %s | %s |" % (("未归因绝对额" if zh else "Unattributed absolute variance"), fmt_num(a["unattributedAbsVariance"])),
           ""]
@@ -864,12 +870,16 @@ def main(argv=None):
         print(json.dumps(rep, ensure_ascii=False, indent=2))
     else:
         a = rep["attribution"]
-        print("VARIANCE ATTRIBUTION %s | %d variances | attributed %d, unattributed %d | rate %s%% | forecast %s" % (
+        rate_txt = ("%s%%" % fmt_num(a["attributionRate"] * 100)) if a["attributionRate"] is not None else "N/A"
+        print("VARIANCE ATTRIBUTION %s | %d variances | attributed %d, unattributed %d | rate %s | forecast %s" % (
             rep["verdict"].upper(), a["totalVariances"], a["attributedCount"], a["unattributedCount"],
-            fmt_num(a["attributionRate"] * 100),
+            rate_txt,
             ("%s (%s)" % (rep["forecast"].get("direction"), rep["forecast"].get("confidence")))
             if rep["forecast"].get("available") else rep["forecast"].get("reason")))
         print("written: %s, %s" % (out + ".md", out + ".json"))
+        if args.init_sample:
+            print("sample inputs ready: %s, %s" % (SAMPLE_DIFF, SAMPLE_SERIES))
+            print("rerun with: --variance %s --series %s --sample" % (SAMPLE_DIFF, SAMPLE_SERIES))
     if args.strict and rep["attribution"]["unattributedCount"] > 0:
         return 1
     return 0

@@ -31,11 +31,13 @@ import sys
 SCHEMA = "allways-context-inspect/1"
 def _manifest_version():
     _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    try:
-        with open(os.path.join(_root, ".codebuddy-plugin", "plugin.json"), encoding="utf-8") as _f:
-            return str(json.load(_f).get("version", "0.0.0")).split("+")[0]
-    except (OSError, ValueError):
-        return "0.0.0"
+    for _rel in (os.path.join(".codebuddy-plugin", "plugin.json"), "version.json"):
+        try:
+            with open(os.path.join(_root, _rel), encoding="utf-8") as _f:
+                return str(json.load(_f).get("version", "0.0.0")).split("+")[0]
+        except (OSError, ValueError):
+            continue
+    return "0.0.0"
 
 
 PLUGIN_VERSION = _manifest_version()

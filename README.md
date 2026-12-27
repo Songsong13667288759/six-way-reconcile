@@ -1,47 +1,10 @@
 # AllWays Reconcile Board
 
-**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.0** (Cross-Industry · Dual Edition: Domestic CN + Global)
+**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.1** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
 > **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 >
 > **上线产品定位**：AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。
-
-[![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
-[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
-
-> **Official MCP Registry**（官方注册表）：`io.github.Songsong13667288759/six-way-reconcile` v8.5.0（status: active，支持该注册表的 MCP 客户端可直接检索；远程端点 Streamable HTTP）。
-
-## Glama MCP Server 收录页
-
-本仓库的 MCP 服务已收录于 Glama：[AllWays Reconcile Board — Glama](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)。在该页可浏览 13 个只读工具的 Schema、查看质量评分，并在 MCP Inspector 中在线测试（该页由 Glama 提供并维护，非本项目运营，也不属于本项目「零网络」的本地运行形态）。
-
-## DeepSeek Harness（dsh）安装
-
-仓库根已内置 DSH 插件包：`package.json`（`dsh.bundle` + `dsh.catalog`）、`cordis.patch.yml`、`dsh/index.mjs`（Cordis 入口，注册 13 个工具）与 `dsh/bridge.py`（仅标准库桥接 `mcp/server.py`）。
-
-```bash
-npx -y @deepseek-ai/dsh plugin --profile web add github:Songsong13667288759/six-way-reconcile
-# 固定版本：github:Songsong13667288759/six-way-reconcile#<commit>
-```
-
-要求 Node.js ≥ 20 与 Python 3.9+（仅标准库）；详见 [`dsh/README.md`](dsh/README.md)。
-
-## 海外厂商分发包（8 个全球版，可直接下载）
-
-8 个海外厂商适配包已作为 v8.5.0 Release 资产公开发布（每个约 386–456 KB，含 13 个只读 MCP 工具、`CHECKSUMS.sha256`、`VENDOR.json`、`INSTALL.md`）；亦可用 `python3 tools/build_vendors.py --out <dir>` 本地重建复核。
-
-| 厂商 | 适配形态 | 直接下载（GitHub Release v8.5.0） | 安装入口 |
-|---|---|---|---|
-| Anthropic（Claude） | Claude Code 插件（`.claude-plugin/plugin.json` + `marketplace.json` + Skill） | [anthropic_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_anthropic_global.zip) | `/plugin marketplace add Songsong13667288759/six-way-reconcile` → `/plugin install allways-reconcile-board@allways-reconcile` |
-| OpenAI（GPT / ChatGPT） | OpenAI 兼容工具清单（Chat Completions + Responses） | [openai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_openai_global.zip) | 解压后按 `INSTALL.md` 载入 `tools.openai-*.json` 与 MCP stdio 配置 |
-| Google DeepMind（Gemini） | Gemini CLI 扩展（`gemini-extension.json` + `GEMINI.md`） | [google_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_google_global.zip) | `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile` |
-| xAI（Grok） | OpenAI 兼容工具清单 | [xai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_xai_global.zip) | 按 `INSTALL.md` 载入工具清单与 MCP stdio 配置 |
-| Meta（Llama / Muse） | OpenAI 兼容工具清单 | [meta_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_meta_global.zip) | 同上 |
-| Mistral AI | OpenAI 兼容工具清单 | [mistral_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_mistral_global.zip) | 同上 |
-| NVIDIA（Nemotron） | OpenAI 兼容工具清单 | [nvidia_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_nvidia_global.zip) | 同上 |
-| Amazon（Nova） | Amazon Bedrock Converse `toolConfig` | [amazon_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.5.0/AllWays_Reconcile_Board_v8.5.0_amazon_global.zip) | 解压后按 `INSTALL.md` 载入 `tools.bedrock.json` |
-
-说明：上述 8 包均已公开发布、可直接下载（`submitted` 仅表示分发包已作为 Release 资产上线可获取），**不代表**已获 Anthropic / OpenAI / Google / Amazon 等官方市场审核通过或收录；官方目录提交状态见下文「Release status」。
 
 A local, financial-grade reconciliation and dashboard plugin for multi-platform
 data synchronization — **any industry plugs in via configuration; music & audio is
@@ -55,6 +18,19 @@ asset integrity, manifests and reports, scope layers, and ownership & compliance
 layers** (Real-Time Clear → Reconcile → Real-Time Settle → Evidence). Produces
 reproducible Markdown, CSV, JSON and self-contained HTML dashboards, plus a
 tamper-evident chained SHA-256 audit log.
+
+## What v8.5.1 fixes — standalone skill package self-checks & edge cases (patch)
+
+v8.5.1 is a patch release: no new capability, no changed data formats or tool contracts. It fixes issues found when the flat standalone skill package (the SkillHub / WorkBuddy / ADP form) ran self-checks on itself:
+
+| Fix | Before | After |
+|---|---|---|
+| `ctx_fold.py unfold` on a tampered blob in text mode | `TypeError` traceback, exit 1 | single-line error on stderr (zh/en), exit 3; `--json` still reports `verified=false` with exit 3 |
+| `variance_attrib.py` with 0 variance rows | attribution rate `1.0` (looked like 100%) | JSON `null`, Markdown `N/A（0 条差异）` / `N/A (no variances)`, CLI `rate N/A`; `--init-sample` prints the rerun hint |
+| `pluginVersion` inside a standalone skill package | `0.0.0` (modules only read `.codebuddy-plugin/plugin.json`) | resolves via `version.json` fallback → real version in every module and `six_check.py` |
+| `catalog.py check` / `release_readiness.py` on the standalone skill layout | catalog exit 1 (missing flat paths, MCP server not bundled); readiness 30/100 D blocked | layout-aware: catalog exit 0 (`standalone skill layout: 2 MCP entry(ies) not bundled`), readiness 90/100 A conditional, 100/100 A+ with checksums + tests evidence; plugin-tree output unchanged |
+| Documentation drift | `modules/README.md` said 9 entries / 7 CN | corrected to 15 entries: 13 CLI + 2 MCP (13 CN / 15 Global), new semantics documented |
+| ZIP timestamps | hard-coded only | still deterministic by default, overridable via `SOURCE_DATE_EPOCH` (falls back when < 1980) |
 
 ## What v8.5.0 adds — variance attribution & forecast + release-readiness evidence pack (eight pillars complete)
 
@@ -260,7 +236,7 @@ python3 modules/t0_ledger.py <workspace> --locale zh --json
 python3 modules/variance_attrib.py <workspace> --init-sample --sample --locale zh
 python3 modules/variance_attrib.py <workspace> --series 差异归因_序列.csv --horizon 3
 python3 modules/release_readiness.py <plugin-root> --out-dir dist --checksums CHECKSUMS.sha256 --tests tests.json --zip
-python3 tools/build_vendors.py --out dist/v8.5.0   # 16 vendor packages
+python3 tools/build_vendors.py --out dist/v8.5.1   # 16 vendor packages
 ```
 
 Boundaries stated up front: compression and folding are extractive (not

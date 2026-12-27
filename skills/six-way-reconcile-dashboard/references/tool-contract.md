@@ -96,7 +96,9 @@ that `entityKeyAliases` keys equal `entityKeyFields`. `_six_check_summary.json`
 mirrors the consumed fields under `profile`.
 
 **Version**: all scripts read the plugin version from
-`.codebuddy-plugin/plugin.json`; nothing else hard-codes it.
+`.codebuddy-plugin/plugin.json` and, when that manifest is absent (standalone
+skill packages), fall back to `version.json` at the package root; nothing else
+hard-codes it.
 
 **Side effects**: writes/overwrites only the three derived report files and
 appends to the audit log. No source file is modified. No data leaves the machine.
@@ -171,7 +173,8 @@ and the variance list; exit code `2` maps to `isError`.
 `variance_attribution` accepts `workspace`, optional workspace-relative
 `variance`, `t0`, `series`, plain `out` prefix, `horizon` (1–12, default 3),
 `locale`, and booleans `init_sample`, `sample`, `strict`; it returns `verdict`,
-`attribution` (counts, rates, aggregated `causes`, per-row evidence; residuals
+`attribution` (counts, rates — `null`/`N/A` when there are zero variance rows —
+aggregated `causes`, per-row evidence; residuals
 stay `attributed=false`), `forecast` (OLS trend with MAE/RMSE/MAPE, holdout
 error, 90% interval or `available=false`), `t0Context` and `sources`.
 `release_readiness` accepts `workspace` (output directory), plain `out` prefix,
@@ -235,12 +238,20 @@ codes, aggregates by absolute variance, and forecasts the daily series by OLS
 linear trend (MAE, RMSE, MAPE, residual std, one-step holdout error, 90%
 prediction interval; fewer than 3 points yields no forecast). It is heuristic
 attribution and statistical extrapolation, not proof of fraud or a guarantee.
+With zero variance rows the rate fields are `null` and rendered as `N/A`
+(never a vacuous 100%); `--init-sample` in text mode prints the exact rerun
+command for the generated sample files.
 
 `release_readiness.py` (schema `allways-release-readiness/1`) runs nine weighted
 local checks (manifest, dual editions, catalog, MCP contract via local module
 load, documentation & MIT license, offline source baseline, checksum
 verification, test evidence, package hygiene) and writes a Markdown/JSON
 evidence pack plus an optional deterministic ZIP with SHA-256 evidence index.
+A standalone skill package (`version.json` + `SKILL.md`, no plugin manifest/MCP)
+is detected as layout `skill`: `editions` → `skill_bundle` (required scripts,
+modules, profiles, references), `mcp_contract` → `entrypoints` (static AST
+contract, no exec/subprocess), and the report records `layout`. `SOURCE_DATE_EPOCH`
+overrides the fixed ZIP timestamp (deterministic by default).
 Verdict is `ready` only when every check passes with supplied checksum + test
 evidence, `conditional` on WARN, `blocked` on FAIL; it is a self-assessment,
 not a certification, legal opinion or marketplace approval.
