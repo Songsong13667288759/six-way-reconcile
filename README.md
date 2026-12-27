@@ -27,6 +27,8 @@
 - **证据可复核**：SHA-256 审计链 + 发行就绪度与合规证据包（100.0 / A+）+ 差异根因归因与 1–12 天有界预测。
 - **多端即装**：Claude Code / Gemini CLI / DeepSeek Harness / WorkBuddy / 任意 MCP stdio 客户端；16 能力（14 CLI + 2 MCP）。
 
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
 ```bash
 # 1) 30 秒试用：复制自带样例到临时目录，运行六相符核对并生成全景洞察看板（约 0.02 s）
 cp -R examples/quickstart-finance /tmp/qs-fin
