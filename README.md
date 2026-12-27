@@ -13,12 +13,52 @@
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
   <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
+  <img alt="UI skins 6 · 4K motion" src="https://img.shields.io/badge/UI%20skins-6%20%C2%B7%204K%20motion-ec4899?style=flat-square">
 </p>
 
 <p align="center">
-  <img src="docs/assets/shot-insight-zh.webp" width="880" alt="T0 数据洞察全景洞察看板：健康分 100、六维环形仪表 100%、审计链 2/2、安全风险 LOW">
+  <img src="docs/assets/skins-tour.gif" width="880" alt="六套皮肤自动切换：水墨鎏金、青花瓷韵、朱砂宣纸、极光玻璃、霓虹赛博、液态白金">
 </p>
-<p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
+<p align="center"><sub>六套可切换皮肤（3 套中国风：水墨鎏金 / 青花瓷韵 / 朱砂宣纸 · 3 套现代：极光玻璃 / 霓虹赛博 / 液态白金）+ 4K 动态背景 · <a href="https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK">官网在线体验</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文看板演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
+
+**一句话**：把 T0数据清算、T0数据结算、T0数据洞察 与六维互证，装进离线、可审计的跨行业六相符对账引擎 —— 13 个只读 MCP 工具，零网络、零凭据、零遥测，仅 Python 标准库。
+
+- **T0 三件套 + 六相符**：六维互证（账务连接 / 实体索引 / 资产完整性 / 清单与报告 / 范围层 / 权属与合规），输出 Markdown、CSV、JSON 与自包含 HTML 看板。
+- **证据可复核**：SHA-256 审计链 + 发行就绪度与合规证据包（100.0 / A+）+ 差异根因归因与 1–12 天有界预测。
+- **多端即装**：Claude Code / Gemini CLI / DeepSeek Harness / WorkBuddy / 任意 MCP stdio 客户端；16 能力（14 CLI + 2 MCP）。
+
+```bash
+# 1) 30 秒试用：复制自带样例到临时目录，运行六相符核对并生成全景洞察看板（约 0.02 s）
+cp -R examples/quickstart-finance /tmp/qs-fin
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py /tmp/qs-fin --locale zh
+python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin --locale zh --out /tmp/qs-fin/insight_board_zh.html
+```
+
+```json
+{
+  "mcpServers": {
+    "six-way-reconcile": {
+      "command": "npx",
+      "args": ["-y", "allways-six-way-reconcile-mcp@8.5.3"]
+    }
+  }
+}
+```
+
+```bash
+# 2) 作为插件 / 技能安装（各宿主任选其一）
+claude plugin marketplace add Songsong13667288759/six-way-reconcile
+gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile
+dsh plugin --profile web add dsh-allways-reconcile-board@8.5.3
+```
+
+```bash
+# 3) 验证与更新：严格模式（WARN 也退出 1）+ 审计链校验；更新时改 @版本号 即可
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py /tmp/qs-fin --locale zh --strict
+python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
+```
+
+<sub>看板截图：<a href="docs/assets/shot-insight-zh.webp">T0 数据洞察全景洞察看板（随包样例真实输出）</a> · 接入任意 MCP 客户端的 JSON 配置见上方 <code>mcpServers</code> 片段（stdio，无需密钥）</sub>
 
 **Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.3** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
@@ -60,6 +100,11 @@ asset integrity, manifests and reports, scope layers, and ownership & compliance
 layers** (Real-Time Clear → Reconcile → Real-Time Settle → Evidence). Produces
 reproducible Markdown, CSV, JSON and self-contained HTML dashboards, plus a
 tamper-evident chained SHA-256 audit log.
+
+<p align="center">
+  <img src="docs/assets/shot-insight-zh.webp" width="760" alt="T0 数据洞察全景洞察看板：健康分 100、六维环形仪表 100%、审计链 2/2、安全风险 LOW">
+</p>
+<p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
 ## What v8.5.3 adds — version-drift guard & preset counts in feature gate
 

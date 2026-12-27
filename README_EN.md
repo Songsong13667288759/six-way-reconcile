@@ -13,12 +13,50 @@
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
   <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
+  <img alt="UI skins 6 · 4K motion" src="https://img.shields.io/badge/UI%20skins-6%20%C2%B7%204K%20motion-ec4899?style=flat-square">
 </p>
 
 <p align="center">
-  <img src="docs/assets/shot-insight-en.webp" width="880" alt="T0 Data Insight panoramic board: health score 100/100, six ring meters at 100%, SHA-256 audit chain verified 2/2, security risk LOW">
+  <img src="docs/assets/skins-tour.gif" width="880" alt="Six switchable UI skins: Ink &amp; Gold, Porcelain, Cinnabar, Aurora Glass, Neon Cyber, Liquid Chrome">
 </p>
-<p align="center"><sub>Real run on the bundled <code>examples/quickstart-finance</code> fixture · 0.02 s · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
+<p align="center"><sub>Six switchable skins (Chinese style: Ink &amp; Gold / Porcelain / Cinnabar · modern: Aurora Glass / Neon Cyber / Liquid Chrome) + 4K motion backdrops · <a href="https://allways-reconcile.app.workbuddy.host/en/?sharecode=GQEK53MZSK">Official site</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
+
+**In one line:** T0 Clear, T0 Settle and T0 Data Insight — a six-dimension cross-check engine that runs offline, stays auditable, and ships 13 read-only MCP tools. Zero network, zero credentials, zero telemetry, Python standard library only.
+
+- **T0 trio + six-way checks**: six universal dimensions (account connection / entity index / asset integrity / manifests & reports / scope layers / ownership & compliance) → Markdown, CSV, JSON and a self-contained HTML dashboard.
+- **Proof you can re-verify**: chained SHA-256 audit log + release-readiness & compliance evidence pack (100.0 / A+) + root-cause attribution with a bounded 1–12 day forecast.
+- **Installs everywhere**: Claude Code / Gemini CLI / DeepSeek Harness / WorkBuddy / any MCP stdio client; 16 capabilities (14 CLI + 2 MCP).
+
+```bash
+# 1) 30-second try: copy the bundled fixture, run the check and render the insight board (~0.02 s)
+cp -R examples/quickstart-finance /tmp/qs-fin
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py /tmp/qs-fin --locale en
+python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin --locale en --out /tmp/qs-fin/insight_board_en.html
+```
+
+```json
+{
+  "mcpServers": {
+    "six-way-reconcile": {
+      "command": "npx",
+      "args": ["-y", "allways-six-way-reconcile-mcp@8.5.3"]
+    }
+  }
+}
+```
+
+```bash
+# 2) Install as a plugin / skill (pick your host)
+claude plugin marketplace add Songsong13667288759/six-way-reconcile
+gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile
+dsh plugin --profile web add dsh-allways-reconcile-board@8.5.3
+```
+
+```bash
+# 3) Verify & update: strict mode (WARN exits 1 too) + audit-chain verification; bump @version to update
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py /tmp/qs-fin --locale en --strict
+python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
+```
 
 > **Launch positioning** — AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 
