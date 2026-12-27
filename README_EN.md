@@ -9,7 +9,7 @@
 <p align="center">
   <img alt="version 8.5.5" src="https://img.shields.io/badge/version-8.5.5-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
-  <img alt="tests 72/72 OK" src="https://img.shields.io/badge/tests-71%2F71%20OK-34d399?style=flat-square">
+  <img alt="tests 72/72 OK" src="https://img.shields.io/badge/tests-72%2F72%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
   <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
@@ -20,7 +20,7 @@
 <p align="center">
   <img src="docs/assets/skins-tour.gif" width="880" alt="Six switchable UI skins: Ink &amp; Gold, Porcelain, Cinnabar, Aurora Glass, Neon Cyber, Liquid Chrome">
 </p>
-<p align="center"><sub>Six switchable skins (Chinese style: Ink &amp; Gold / Porcelain / Cinnabar · modern: Aurora Glass / Neon Cyber / Liquid Chrome) + 4K motion backdrops · <a href="https://allways-reconcile.app.workbuddy.host/en/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme_en&utm_campaign=v853">Official site</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
+<p align="center"><sub>Six switchable skins (Chinese style: Ink &amp; Gold / Porcelain / Cinnabar · modern: Aurora Glass / Neon Cyber / Liquid Chrome) + 4K motion backdrops · <a href="https://allways-reconcile.app.workbuddy.host/en/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme_en&utm_campaign=v855">Official site</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
 
 **In one line:** T0 Clear, T0 Settle and T0 Data Insight — a six-dimension cross-check engine that runs offline, stays auditable, and ships 13 read-only MCP tools. Zero network, zero credentials, zero telemetry, Python standard library only.
 
@@ -51,6 +51,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin
 claude plugin marketplace add Songsong13667288759/six-way-reconcile
 gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile
 dsh plugin --profile web add dsh-allways-reconcile-board@8.5.5
+# Cline (MCP Marketplace auto-install) and any MCP stdio client: follow llms-install.md (python3 mcp/server.py, no keys, zero network)
 ```
 
 ```bash
@@ -67,7 +68,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)
 
-> **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.5.3 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
+> **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.5.5 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
 >
 > **mcpservers.org**: listed — [AllWays Reconcile Board — mcpservers.org](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile) (third-party directory operated by mcpservers.org, outside this project's offline local runtime).
 

@@ -20,7 +20,7 @@
 <p align="center">
   <img src="docs/assets/skins-tour.gif" width="880" alt="六套皮肤自动切换：水墨鎏金、青花瓷韵、朱砂宣纸、极光玻璃、霓虹赛博、液态白金">
 </p>
-<p align="center"><sub>六套可切换皮肤（3 套中国风：水墨鎏金 / 青花瓷韵 / 朱砂宣纸 · 3 套现代：极光玻璃 / 霓虹赛博 / 液态白金）+ 4K 动态背景 · <a href="https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme&utm_campaign=v853">官网在线体验</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文看板演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
+<p align="center"><sub>六套可切换皮肤（3 套中国风：水墨鎏金 / 青花瓷韵 / 朱砂宣纸 · 3 套现代：极光玻璃 / 霓虹赛博 / 液态白金）+ 4K 动态背景 · <a href="https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme&utm_campaign=v855">官网在线体验</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文看板演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
 **一句话**：把 T0数据清算、T0数据结算、T0数据洞察 与六维互证，装进离线、可审计的跨行业六相符对账引擎 —— 13 个只读 MCP 工具，零网络、零凭据、零遥测，仅 Python 标准库。
 
@@ -53,6 +53,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin
 claude plugin marketplace add Songsong13667288759/six-way-reconcile
 gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile
 dsh plugin --profile web add dsh-allways-reconcile-board@8.5.5
+# Cline（MCP 市场自动安装）与其他 MCP stdio 客户端：见 llms-install.md（python3 mcp/server.py，免密钥、零网络）
 ```
 
 ```bash
@@ -69,7 +70,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)
 
-> **目录收录**：Glama（13 个只读 MCP 工具 schema、TDQS 质量评分与在线 MCP Inspector 试用）见 [Glama MCP Server listing](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)（页面由 Glama 运营，不在本地离线运行范围内）；MCP 官方注册表 `io.github.Songsong13667288759/six-way-reconcile` v8.5.3（active）；TensorBlock MCP Index 见 [条目页](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)；mcpservers.org 见 [AllWays Reconcile Board — mcpservers.org](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)（第三方目录，页面由 mcpservers.org 运营，不在本地离线运行范围内）。
+> **目录收录**：Glama（13 个只读 MCP 工具 schema、TDQS 质量评分与在线 MCP Inspector 试用）见 [Glama MCP Server listing](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)（页面由 Glama 运营，不在本地离线运行范围内）；MCP 官方注册表 `io.github.Songsong13667288759/six-way-reconcile` v8.5.5（active）；TensorBlock MCP Index 见 [条目页](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)；mcpservers.org 见 [AllWays Reconcile Board — mcpservers.org](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)（第三方目录，页面由 mcpservers.org 运营，不在本地离线运行范围内）。
 
 > **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 >
