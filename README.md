@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/shot-insight-zh.png" width="880" alt="T0 数据洞察全景洞察看板：健康分 100、六维环形仪表 100%、审计链 2/2、安全风险 LOW">
+  <img src="docs/assets/shot-insight-zh.webp" width="880" alt="T0 数据洞察全景洞察看板：健康分 100、六维环形仪表 100%、审计链 2/2、安全风险 LOW">
 </p>
 <p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 

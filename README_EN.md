@@ -16,7 +16,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/shot-insight-en.png" width="880" alt="T0 Data Insight panoramic board: health score 100/100, six ring meters at 100%, SHA-256 audit chain verified 2/2, security risk LOW">
+  <img src="docs/assets/shot-insight-en.webp" width="880" alt="T0 Data Insight panoramic board: health score 100/100, six ring meters at 100%, SHA-256 audit chain verified 2/2, security risk LOW">
 </p>
 <p align="center"><sub>Real run on the bundled <code>examples/quickstart-finance</code> fixture · 0.02 s · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
 
@@ -96,8 +96,8 @@ Published sample outputs (synthetic finance fixture, no real data):
 - **Six-way dashboard** → <https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html>
 
 <p align="center">
-  <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html"><img src="docs/assets/shot-insight-zh.png" width="440" alt="T0 数据洞察全景洞察看板（中文）"></a>
-  <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html"><img src="docs/assets/shot-dashboard-en.png" width="440" alt="Six-way reconciliation dashboard"></a>
+  <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html"><img src="docs/assets/shot-insight-zh.webp" width="440" alt="T0 数据洞察全景洞察看板（中文）"></a>
+  <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html"><img src="docs/assets/shot-dashboard-en.webp" width="440" alt="Six-way reconciliation dashboard"></a>
 </p>
 
 Reproduce locally on the bundled fixture (`examples/quickstart-finance/`):
