@@ -27,7 +27,7 @@ with zero local-process connectors.
 
 ## Tool side-effect contract
 
-All CLI operations and all ten MCP tools are documented in
+All CLI operations and all thirteen MCP tools are documented in
 `skills/six-way-reconcile-dashboard/references/tool-contract.md`, including MCP
 annotations (`readOnlyHint`, `destructiveHint`, `idempotentHint`, `openWorldHint`).
 No hidden side effects, no external transmission, idempotent on retry. The fold

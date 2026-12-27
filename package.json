@@ -1,6 +1,6 @@
 {
   "name": "dsh-allways-reconcile-board",
-  "version": "8.5.1",
+  "version": "8.5.2",
   "description": "AllWays Reconcile Board V8 (T0 Data Insight) for DeepSeek Harness (dsh): 13 offline tools for six-way reconciliation, T0 Clear / T0 Settle six-ledger insight, variance root-cause attribution with bounded forecast, and release-readiness evidence packs. Built on bank/financial-institution ledger foundation theory; Python stdlib only, zero network, zero credentials.",
   "license": "MIT",
   "type": "module",

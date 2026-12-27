@@ -1,0 +1,723 @@
+{
+  "schemaVersion": "allways-features/1",
+  "pluginIdentifier": "six-way-reconcile",
+  "pluginVersion": "8.5.2",
+  "updated": "2026-12-27",
+  "policy": {
+    "fixedMeaning": "产品运行与运营的必备底座：随包固定启用，用户不可关闭、不可裁剪；关闭任一固定项即视为非完整安装。",
+    "optionalMeaning": "域增强项：默认值见各功能 default 字段，用户可用 profile 自由开启或关闭；关闭只影响对应 CLI / MCP 工具 / 目录条目的暴露，不改动核心对账结果与既有输出格式。",
+    "gatingModel": "声明式：features.json（本清单）+ 用户 profile（allways-features-profile/1，工作区 .allways_features.json 或 --profile 文件）；解析顺序 preset → enable → disable；依赖自动闭包（开启自动带上依赖，关闭自动连带停用依赖它的项）。 运行时（MCP 服务）解析顺序：ALLWAYS_FEATURES_PROFILE 环境变量（预设名或 profile 文件路径）→ 工作区 .allways_features.json（tools/call 按 workspace 参数定位；tools/list 用 ALLWAYS_FEATURES_WORKSPACE）→ 无 profile 时使用 defaultPreset。",
+    "defaultPresetMeaning": "未提供任何 profile 时启用所有功能项（与 8.5.1 全量行为一致，升级不丢工具）；用户可改用 minimal / standard / publisher 预设，或 enable / disable 单个功能项与套件。",
+    "recommendedPresetMeaning": "推荐新用户从 standard 起步（固定底座 + 轻量增强，7 个 MCP 工具），再按需 enable / disable。",
+    "noPhysicalDeletionByDefault": "用户开关只控制暴露面，不在运行时删除文件；按需裁剪安装包属于后续构建期可选能力。"
+  },
+  "defaultPreset": "full",
+  "recommendedPreset": "standard",
+  "presets": {
+    "minimal": {
+      "name": "Minimal",
+      "nameZh": "极简版（仅固定底座）",
+      "optional": [],
+      "summary": "仅保留对账核心、审计、基础看板与合规底座；其他一律不暴露。"
+    },
+    "standard": {
+      "name": "Standard",
+      "nameZh": "标准版（推荐）",
+      "optional": [
+        "security-audit",
+        "variance-attribution",
+        "capability-catalog",
+        "insight-board"
+      ],
+      "summary": "推荐起步：固定底座 + 轻量增强（独立安全报告、差异归因、能力目录、全景洞察看板），7 个 MCP 工具。"
+    },
+    "full": {
+      "name": "Full",
+      "nameZh": "全量版（当前 8.5.1 全功能等价）",
+      "optional": [
+        "ctx-ledger",
+        "ctx-fold",
+        "ctx-inspect",
+        "workbench",
+        "security-audit",
+        "t0-ledger",
+        "variance-attribution",
+        "release-readiness",
+        "capability-catalog",
+        "insight-board"
+      ],
+      "summary": "默认：固定底座 + 全部自选功能；与 8.5.1 全量行为一致（13 个 MCP 工具、16 条能力目录）。"
+    },
+    "publisher": {
+      "name": "Publisher",
+      "nameZh": "发布者版",
+      "optional": [
+        "security-audit",
+        "release-readiness",
+        "capability-catalog",
+        "insight-board"
+      ],
+      "summary": "面向发行/维护：保留发行就绪度与合规证据包、安全独立报告、能力目录和全景洞察看板。"
+    }
+  },
+  "bundles": [
+    {
+      "id": "context-suite",
+      "name": "Context Suite",
+      "nameZh": "上下文套件",
+      "tier": "optional",
+      "default": false,
+      "features": [
+        "ctx-ledger",
+        "ctx-fold",
+        "ctx-inspect",
+        "workbench"
+      ],
+      "catalogEntries": [
+        "module-tools"
+      ],
+      "summary": "长会话工作区可选加装：分层账本、可逆折叠、构成透视与离线侧栏工作台；关闭不影响六相符对账。"
+    }
+  ],
+  "features": [
+    {
+      "id": "reconcile-core",
+      "name": "Six-dimension reconciliation core",
+      "nameZh": "六维对账引擎（核心）",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "skill-cli",
+        "mcp-tool",
+        "catalog"
+      ],
+      "entry": "skills/six-way-reconcile-dashboard/scripts/six_check.py",
+      "files": [
+        "skills/six-way-reconcile-dashboard/scripts/six_check.py"
+      ],
+      "mcpTools": [
+        "six_way_reconcile"
+      ],
+      "catalogEntries": [
+        "six-check"
+      ],
+      "requires": [],
+      "outputs": [
+        "六相符_逐项核对.csv",
+        "六相符_同步看板.md",
+        "_six_check_summary.json",
+        "六相符_审计日志.jsonl"
+      ],
+      "summary": "D1 连接 / D2 实体索引 / D3 资产实物 / D4 清单报表 / D5 口径分层 / D6 内容权属六维互证：证据门控、反向幽灵核对、重复表头检测、多层键、Magic Header 校验、--deep SHA-256、--strict CI 门禁、中英双语。",
+      "rationale": "产品存在的前提；任何行业、任何版本都必须可用，且下游看板、审计、归因都消费它的输出。"
+    },
+    {
+      "id": "baseline-drift",
+      "name": "Baseline snapshot & drift",
+      "nameZh": "基线快照与漂移对比",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "skill-cli-flag",
+        "mcp-tool-arg",
+        "catalog"
+      ],
+      "entry": "skills/six-way-reconcile-dashboard/scripts/six_check.py",
+      "files": [
+        "skills/six-way-reconcile-dashboard/scripts/six_check.py"
+      ],
+      "mcpTools": [],
+      "catalogEntries": [
+        "baseline-drift"
+      ],
+      "requires": [
+        "reconcile-core"
+      ],
+      "outputs": [
+        "_six_check_baseline.json"
+      ],
+      "summary": "通过 six_check.py / six_way_reconcile 的 --save-baseline、--compare-baseline、--fail-on-drift 提供按稳定 check ID 对齐的漂移报告（new_fail / new_warn / resolved）。",
+      "rationale": "连续对账运营的刚需且与核心同文件、同次运行完成，不应拆成开关。"
+    },
+    {
+      "id": "industry-profiles",
+      "name": "Industry profiles & auto detection",
+      "nameZh": "行业配置与打分制识别",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "skill-cli-flag",
+        "mcp-tool",
+        "data"
+      ],
+      "entry": "profiles/industries.json",
+      "files": [
+        "profiles/industries.json"
+      ],
+      "mcpTools": [
+        "list_industry_profiles"
+      ],
+      "catalogEntries": [],
+      "requires": [],
+      "outputs": [],
+      "summary": "10 个内置行业配置（music verified；ecommerce/finance/saas/logistics/healthcare/content/manufacturing/education/government tested）+ universal 兜底；--industry auto 打分识别、歧义候选提示、显式覆盖；状态阶梯 configured → tested → verified。",
+      "rationale": "跨行业是产品定位的组成部分，且识别失败会直接改变 D2 主键口径；必须常驻。"
+    },
+    {
+      "id": "data-readers-rules",
+      "name": "Data readers & declarative tie-out rules",
+      "nameZh": "表格读取与声明式勾稽规则",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "internal-module",
+        "catalog"
+      ],
+      "entry": "modules/reconcile_rules.py",
+      "files": [
+        "modules/xlsx_lite.py",
+        "modules/reconcile_rules.py"
+      ],
+      "mcpTools": [],
+      "catalogEntries": [
+        "xlsx-lite",
+        "reconcile-rules"
+      ],
+      "requires": [],
+      "outputs": [
+        "六相符_金额勾稽差异.csv"
+      ],
+      "summary": "xlsx_lite.py（首表缓存值只读读取）与 reconcile_rules.py（金额 / 数量×单价 / 日期时限，allways-reconcile-rules/1）；既被六维核心（--rules）调用，也被 T0 账本复用。",
+      "rationale": "核心与可选模块共用的底层依赖；若作为用户开关会造成“关掉后核心勾稽规则失效”的隐性破坏，必须锁定常驻。"
+    },
+    {
+      "id": "audit-integrity",
+      "name": "Audit chain & redaction",
+      "nameZh": "审计链与脱敏/样例标识",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "skill-cli",
+        "mcp-tool",
+        "skill-cli-flag"
+      ],
+      "entry": "skills/six-way-reconcile-dashboard/scripts/verify_audit.py",
+      "files": [
+        "skills/six-way-reconcile-dashboard/scripts/verify_audit.py"
+      ],
+      "mcpTools": [
+        "verify_audit_chain"
+      ],
+      "catalogEntries": [],
+      "requires": [
+        "reconcile-core"
+      ],
+      "outputs": [
+        "六相符_审计日志.jsonl"
+      ],
+      "summary": "每次对账追加一条 SHA-256 链式审计事件，verify_audit.py / verify_audit_chain 离线验证链完整与顺序；--redact 哈希前缀令牌脱敏、--sample 样例标识贯穿全部输出。",
+      "rationale": "财务级对账的可信凭证与对外分享的合规底线，不可关闭。"
+    },
+    {
+      "id": "security-baseline",
+      "name": "Embedded security baseline",
+      "nameZh": "安全基线与敏感信息体检（内嵌）",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "embedded-in-core"
+      ],
+      "entry": "modules/netsec_guard.py",
+      "files": [
+        "modules/netsec_guard.py"
+      ],
+      "mcpTools": [],
+      "catalogEntries": [],
+      "requires": [
+        "reconcile-core"
+      ],
+      "outputs": [],
+      "summary": "每次六维对账都运行源码 AST 基线（零网络导入、零动态执行、子进程白名单）与有界工作区脱敏扫描（私钥/令牌/口令/身份证/银行卡/手机号/邮箱），把 security 风险块写入摘要与看板；原始敏感值从不输出。",
+      "rationale": "安全风险块已属于每次对账的固有输出（summary.security、看板风险横幅）；属于核心输出契约的一部分，不能由用户关闭。独立报告与独立工具是另一项可选增强（security-audit）。"
+    },
+    {
+      "id": "dashboard-basic",
+      "name": "Baseline HTML dashboard",
+      "nameZh": "基础自包含看板",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "skill-cli",
+        "mcp-tool"
+      ],
+      "entry": "skills/six-way-reconcile-dashboard/scripts/render_dashboard.py",
+      "files": [
+        "skills/six-way-reconcile-dashboard/scripts/render_dashboard.py"
+      ],
+      "mcpTools": [
+        "render_dashboard"
+      ],
+      "catalogEntries": [],
+      "requires": [
+        "reconcile-core"
+      ],
+      "outputs": [
+        "六相符_看板.html"
+      ],
+      "summary": "从 _six_check_summary.json 生成零外链、零脚本依赖的自包含 HTML 看板（中/英/双语、行业徽章、安全风险横幅、脱敏/样例横幅）。",
+      "rationale": "对账结果的第一交付界面，且 MCP 核心四工具之一；必须常驻。全景洞察看板属于其可选增强。"
+    },
+    {
+      "id": "ci-gate",
+      "name": "One-command CI gate",
+      "nameZh": "一键自检门禁（CI）",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "skill-cli",
+        "maintainer"
+      ],
+      "entry": "skills/six-way-reconcile-dashboard/scripts/run_checks.py",
+      "files": [
+        "skills/six-way-reconcile-dashboard/scripts/run_checks.py"
+      ],
+      "mcpTools": [],
+      "catalogEntries": [],
+      "requires": [
+        "reconcile-core",
+        "dashboard-basic",
+        "audit-integrity"
+      ],
+      "outputs": [],
+      "summary": "串联清单校验、单元测试、九行业夹具试跑、对账、看板、审计链校验、双版本构建与 16 厂商包构建的一键门禁。",
+      "rationale": "运营与发布回归的最低保障，无用户交互风险，固定保留。"
+    },
+    {
+      "id": "package-compliance",
+      "name": "Package manifest, docs & compliance",
+      "nameZh": "包清单、双版本覆盖层与合规文档",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "metadata",
+        "docs",
+        "editions"
+      ],
+      "entry": ".codebuddy-plugin/plugin.json",
+      "files": [
+        ".codebuddy-plugin/plugin.json",
+        "LICENSE",
+        "PRIVACY.md",
+        "SECURITY.md",
+        "README.md",
+        "CHANGELOG.md",
+        "skills/six-way-reconcile-dashboard/SKILL.md",
+        "skills/six-way-reconcile-dashboard/references/tool-contract.md",
+        "modules/README.md",
+        "ai.workbuddy/assets/icon.png",
+        "ai.workbuddy/assets/icon.svg",
+        "marketplace/BENCHMARK.md",
+        "marketplace/OVERSEAS_READINESS.md",
+        "marketplace/VENDOR_MATRIX.md",
+        "marketplace/listing.json",
+        "references/**",
+        "editions/**"
+      ],
+      "mcpTools": [],
+      "catalogEntries": [],
+      "requires": [],
+      "outputs": [],
+      "summary": "插件清单与图标、README/CHANGELOG/SKILL/工具契约、MIT LICENSE、隐私与安全声明、四份参考文档、CN/Global 双版本覆盖层、上架 listing 与厂商矩阵。",
+      "rationale": "上架审核、合规披露与版本单一真源（.codebuddy-plugin/plugin.json）的载体，固定不可拆。"
+    },
+    {
+      "id": "feature-gate",
+      "name": "Feature gate: fixed base + user-selectable add-ons",
+      "nameZh": "功能门禁（固定底座 / 用户自选）",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "module-cli",
+        "mcp-runtime"
+      ],
+      "entry": "modules/feature_gate.py",
+      "files": [
+        "modules/feature_gate.py",
+        "modules/features.json"
+      ],
+      "mcpTools": [],
+      "catalogEntries": [],
+      "requires": [],
+      "outputs": [
+        "allways-features-resolved/1"
+      ],
+      "summary": "声明式功能清单 features.json + 解析器 feature_gate.py：固定 11 项运营必备（不可关）+ 自选 10 项（可按 minimal / standard / publisher / full 预设或 enable / disable 增减，依赖自动闭包）；MCP tools/list 与 tools/call 按有效 profile 过滤、拒绝已禁用工具。",
+      "rationale": "功能开关机制本身必须常驻，否则用户加减功能无从生效；开关只影响暴露面（CLI / MCP 工具 / 目录条目），不改核心对账、审计链与既有输出格式。"
+    },
+    {
+      "id": "mcp-stdio",
+      "name": "MCP stdio server (core four tools)",
+      "nameZh": "MCP 只读服务（核心四工具）",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "mcp-server",
+        "mcp-tool",
+        "catalog"
+      ],
+      "entry": "mcp/server.py",
+      "files": [
+        "mcp/server.py",
+        "mcp/README.md",
+        "mcp.json"
+      ],
+      "mcpTools": [],
+      "catalogEntries": [
+        "mcp-server"
+      ],
+      "requires": [
+        "reconcile-core"
+      ],
+      "outputs": [],
+      "summary": "零鉴权、零网络、只读源数据的 JSON-RPC 2.0 / MCP stdio 服务；核心四工具（six_way_reconcile、render_dashboard、verify_audit_chain、list_industry_profiles）随包固定。国内版不接线（mcp.json 被覆盖层排除），海外版接线。",
+      "rationale": "固定的是核心四工具与传输骨架；其余九个工具是按需工具，归入各自自选功能项。"
+    },
+    {
+      "id": "ctx-ledger",
+      "name": "Layered context ledger",
+      "nameZh": "分层上下文账本",
+      "tier": "optional",
+      "locked": false,
+      "default": true,
+      "bundle": "context-suite",
+      "surfaces": [
+        "module-cli",
+        "mcp-tool",
+        "catalog"
+      ],
+      "entry": "modules/ctx_ledger.py",
+      "files": [
+        "modules/ctx_ledger.py"
+      ],
+      "mcpTools": [
+        "context_ledger"
+      ],
+      "catalogEntries": [
+        "ctx-ledger"
+      ],
+      "requires": [],
+      "outputs": [
+        "上下文账本.md",
+        "上下文账本.json"
+      ],
+      "summary": "预算内的抽取式分层压缩（L3 摘要 / L1 事实 / L2 叙述），保留 [source:line] 出处；--focus 只加权不改写，--merge 承接旧账本。",
+      "rationale": "长会话/长文档场景的独立域能力，与六相符对账无强绑定；且 ctx_fold 依赖它。"
+    },
+    {
+      "id": "ctx-fold",
+      "name": "Reversible context fold",
+      "nameZh": "可逆上下文折叠",
+      "tier": "optional",
+      "locked": false,
+      "default": true,
+      "bundle": "context-suite",
+      "surfaces": [
+        "module-cli",
+        "mcp-tool",
+        "catalog"
+      ],
+      "entry": "modules/ctx_fold.py",
+      "files": [
+        "modules/ctx_fold.py"
+      ],
+      "mcpTools": [
+        "context_fold"
+      ],
+      "catalogEntries": [
+        "ctx-fold"
+      ],
+      "requires": [
+        "ctx-ledger"
+      ],
+      "outputs": [
+        ".allways_ctx/fold_store.json",
+        ".allways_ctx/blobs/*.txt"
+      ],
+      "summary": "fold / refold / unfold / search / status：抽取式摘要块 + 内容寻址原文库，SHA-256 校验（被篡改 exit 3），支持嵌套折叠与可见文件搜索。",
+      "rationale": "上下文套件的进阶能力；依赖 ctx-ledger，随套件按需开启。"
+    },
+    {
+      "id": "ctx-inspect",
+      "name": "Context composition inspector",
+      "nameZh": "上下文构成透视与趋势",
+      "tier": "optional",
+      "locked": false,
+      "default": true,
+      "bundle": "context-suite",
+      "surfaces": [
+        "module-cli",
+        "mcp-tool",
+        "catalog"
+      ],
+      "entry": "modules/ctx_inspect.py",
+      "files": [
+        "modules/ctx_inspect.py"
+      ],
+      "mcpTools": [
+        "inspect_context"
+      ],
+      "catalogEntries": [
+        "ctx-inspect"
+      ],
+      "requires": [],
+      "outputs": [
+        "_ctx_snapshot.json",
+        ".allways_ctx/ctx_history.json"
+      ],
+      "summary": "按类别/文件估算 Token、预算压力（32k–1m 预设）、重复文本可回收量、与快照对比、--track/--trend 历史趋势。",
+      "rationale": "上下文套件的诊断面板；可选。"
+    },
+    {
+      "id": "workbench",
+      "name": "Offline sidebar workbench",
+      "nameZh": "离线侧栏工作台",
+      "tier": "optional",
+      "locked": false,
+      "default": true,
+      "bundle": "context-suite",
+      "surfaces": [
+        "module-cli",
+        "mcp-tool",
+        "catalog"
+      ],
+      "entry": "modules/workbench.py",
+      "files": [
+        "modules/workbench.py"
+      ],
+      "mcpTools": [
+        "render_workbench"
+      ],
+      "catalogEntries": [
+        "workbench"
+      ],
+      "requires": [],
+      "outputs": [
+        "工作台侧栏.html"
+      ],
+      "summary": "单文件离线侧栏：文件预览、对账、审计、折叠面板、只读 Git、第三方标签页、命令面板（Ctrl/Cmd+K，只复制不执行）。",
+      "rationale": "与基础看板/全景洞察存在界面重叠；归入上下文套件按需开启，避免默认界面入口过多。"
+    },
+    {
+      "id": "security-audit",
+      "name": "Standalone security audit report",
+      "nameZh": "安全体检独立报告与工具",
+      "tier": "optional",
+      "locked": false,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "module-cli",
+        "skill-cli-flag",
+        "mcp-tool",
+        "catalog"
+      ],
+      "entry": "modules/netsec_guard.py",
+      "files": [
+        "modules/netsec_guard.py"
+      ],
+      "mcpTools": [
+        "security_audit"
+      ],
+      "catalogEntries": [
+        "netsec-guard"
+      ],
+      "requires": [],
+      "outputs": [
+        "六相符_网络安全体检.md"
+      ],
+      "summary": "在内嵌安全基线之外，额外暴露独立 CLI（modules/netsec_guard.py）、six_check.py --security-report、MCP security_audit 与目录条目 netsec-guard；可选 --strict 与 max_files 上限。",
+      "rationale": "与固定项 security-baseline 共享同一模块文件；拆分的是“独立入口与报告”，推荐开启但不强锁。"
+    },
+    {
+      "id": "t0-ledger",
+      "name": "T0 clearing, settlement & six ledgers",
+      "nameZh": "T0 清结与六本账",
+      "tier": "optional",
+      "locked": false,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "module-cli",
+        "mcp-tool",
+        "catalog"
+      ],
+      "entry": "modules/t0_ledger.py",
+      "files": [
+        "modules/t0_ledger.py"
+      ],
+      "mcpTools": [
+        "t0_ledger"
+      ],
+      "catalogEntries": [
+        "t0-ledger"
+      ],
+      "requires": [
+        "data-readers-rules"
+      ],
+      "outputs": [
+        "T0清结_六本账.json",
+        "T0清结_六本账.md",
+        "T0清结_凭证.jsonl",
+        "T0清结_结算明细.csv",
+        "T0清结_其他账本差异.csv"
+      ],
+      "summary": "T0 清（按 event_id 幂等清分、重复拦截、当日冲正、T0C 批次）/ T0 结（当日勾稽、跨日标记、T0V 哈希链凭证）+ 六本 Token 命名数据洞察账本 + 四组六本账（token_mix / latency / invocation / cost）+ 任意账本对。",
+      "rationale": "面向 Token/费用/清结算场景的重度域模块（88 KB，全包最大模块）；普通对账用户无需默认加载，按需开启。"
+    },
+    {
+      "id": "variance-attribution",
+      "name": "Variance attribution & bounded forecast",
+      "nameZh": "差异根因归因与预测",
+      "tier": "optional",
+      "locked": false,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "module-cli",
+        "mcp-tool",
+        "catalog"
+      ],
+      "entry": "modules/variance_attrib.py",
+      "files": [
+        "modules/variance_attrib.py"
+      ],
+      "mcpTools": [
+        "variance_attribution"
+      ],
+      "catalogEntries": [
+        "variance-attrib"
+      ],
+      "requires": [],
+      "outputs": [
+        "六相符_差异归因与预测.md",
+        "六相符_差异归因与预测.json"
+      ],
+      "summary": "对勾稽 / T0 差异做确定性根因分类（9 类 + 显式未归属残差），按绝对金额/行数报告归因率；对日序列做 OLS 线性趋势与 90% 预测区间（<3 点不给预测）。",
+      "rationale": "对账后的分析增强，独立于核心；默认开启（标准版）以保留 v8.5 卖点，重度用户可关。"
+    },
+    {
+      "id": "release-readiness",
+      "name": "Release readiness & evidence pack",
+      "nameZh": "发行就绪度与合规证据包",
+      "tier": "optional",
+      "locked": false,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "module-cli",
+        "mcp-tool",
+        "catalog"
+      ],
+      "entry": "modules/release_readiness.py",
+      "files": [
+        "modules/release_readiness.py"
+      ],
+      "mcpTools": [
+        "release_readiness"
+      ],
+      "catalogEntries": [
+        "release-readiness"
+      ],
+      "requires": [],
+      "outputs": [
+        "发行就绪度与合规证据包.md",
+        "发行就绪度与合规证据包.json",
+        "发行就绪度与合规证据包.zip"
+      ],
+      "summary": "九项加权本地审计（清单、双版本、目录、MCP 契约、文档许可、离线基线、校验和、测试证据、包卫生）→ 0–100 评分与 ready/conditional/blocked 判定，可选确定性 ZIP 证据包。",
+      "rationale": "发布/维护角色工具，终端对账用户不需要；归入发布者版或全量版。"
+    },
+    {
+      "id": "capability-catalog",
+      "name": "Capability catalog & market feed",
+      "nameZh": "能力目录、分面推荐与行业脚手架",
+      "tier": "optional",
+      "locked": false,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "module-cli",
+        "mcp-tool",
+        "catalog",
+        "data"
+      ],
+      "entry": "modules/catalog.py",
+      "files": [
+        "modules/catalog.py",
+        "modules/catalog/catalog.json",
+        "profiles/_template.json"
+      ],
+      "mcpTools": [
+        "capability_catalog"
+      ],
+      "catalogEntries": [
+        "catalog"
+      ],
+      "requires": [],
+      "outputs": [],
+      "summary": "list / search / facets / recommend / info / check / export / feed 与 new-industry 脚手架：本地浏览与校验 16 条能力条目，按版本导出（国内 14 / 海外 16）。",
+      "rationale": "发现与自检类元能力，非对账必需；但其 check 校验对维护有用，标准版默认开启。"
+    },
+    {
+      "id": "insight-board",
+      "name": "Panoramic insight board",
+      "nameZh": "全景洞察看板（T0数据洞察）",
+      "tier": "optional",
+      "locked": false,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "skill-cli"
+      ],
+      "entry": "skills/six-way-reconcile-dashboard/scripts/render_insight.py",
+      "files": [
+        "skills/six-way-reconcile-dashboard/scripts/render_insight.py"
+      ],
+      "mcpTools": [],
+      "catalogEntries": [
+        "insight-board"
+      ],
+      "requires": [
+        "reconcile-core",
+        "audit-integrity"
+      ],
+      "outputs": [
+        "T0数据洞察_全景洞察.html"
+      ],
+      "summary": "融合摘要、审计日志、上下文快照与 T0 结果的一屏式自包含全景看板（render_insight.py，--locale zh|en）：健康分、六维环形仪表、趋势、26 周活跃热力图、安全刻度与整改建议；已纳入能力目录 insight-board 并在 SKILL 流程中登记。",
+      "rationale": "基础看板的增强视图，属于可选可视化层；本轮补齐能力目录条目、SKILL 步骤、MCP 工具常量与自动化渲染测试。"
+    }
+  ]
+}

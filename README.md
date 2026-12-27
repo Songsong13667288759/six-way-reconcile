@@ -7,10 +7,10 @@
 <p align="center"><b>T0 Data Insight · <code>six-way-reconcile</code> · 本地离线、可审计的跨行业六相符对账引擎</b></p>
 
 <p align="center">
-  <img alt="version 8.5.1" src="https://img.shields.io/badge/version-8.5.1-22d3ee?style=flat-square">
+  <img alt="version 8.5.2" src="https://img.shields.io/badge/version-8.5.2-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
-  <img alt="tests 66/66 OK" src="https://img.shields.io/badge/tests-66%2F66%20OK-34d399?style=flat-square">
-  <img alt="capabilities 15 (13 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-15%20%C2%B7%2013%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
+  <img alt="tests 69/69 OK" src="https://img.shields.io/badge/tests-69%2F69%20OK-34d399?style=flat-square">
+  <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
   <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
 </p>
@@ -20,7 +20,7 @@
 </p>
 <p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
-**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.1** (Cross-Industry · Dual Edition: Domestic CN + Global)
+**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.2** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
 > **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 >
@@ -34,6 +34,7 @@ the first verified category, not a prerequisite.** 中文说明见下半部分�
 <summary><b>目录</b></summary>
 
 - [What it does](#what-it-does)
+- [What v8.5.2 adds — feature gate & metadata consistency](#what-v852-adds-feature-gate--metadata-consistency)
 - [What v8.5.1 fixes — standalone skill package self-checks & edge cases (patch)](#what-v851-fixes-standalone-skill-package-self-checks-edge-cases-patch)
 - [What v8.5.0 adds — variance attribution & forecast + release-readiness evidence pack (eight pillars complete)](#what-v850-adds-variance-attribution-forecast-release-readiness-evidence-pack-eight-pillars-complete)
 - [What v8.4.0 adds — LLM / Token statistics naming + four six-ledger groups](#what-v840-adds-llm-token-statistics-naming-four-six-ledger-groups)
@@ -58,6 +59,27 @@ asset integrity, manifests and reports, scope layers, and ownership & compliance
 layers** (Real-Time Clear → Reconcile → Real-Time Settle → Evidence). Produces
 reproducible Markdown, CSV, JSON and self-contained HTML dashboards, plus a
 tamper-evident chained SHA-256 audit log.
+
+## What v8.5.2 adds — feature gate & metadata consistency
+
+v8.5.2 declares the shipped surface as a feature model (fixed operations-essential base + user-selectable add-ons) and fixes the count / version drift found in a full package audit. Reconciliation results, audit chain and output file names are unchanged.
+
+| Upgrade | Detail |
+|---|---|
+| **Feature gate** (`modules/feature_gate.py` + `modules/features.json`, schema `allways-features/1`) | **11 fixed features** — six-way core, baseline drift, industry profiles, XLSX reader + declarative rules, audit chain, embedded security baseline, basic dashboard, CI gate, package compliance, MCP stdio skeleton and the gate itself — are always on and can never be disabled. **10 optional features** — context suite (`ctx-ledger`, `ctx-fold`, `ctx-inspect`, `workbench`), `security-audit`, `t0-ledger`, `variance-attribution`, `release-readiness`, `capability-catalog`, `insight-board` — can be added or removed by the user. |
+| **Presets & profile** | `minimal` 11 features / 4 MCP tools / 5 catalog entries · `standard` (recommended start) 15 / 7 / 9 · `full` (**default**, identical to 8.5.1 behaviour) 21 / 13 / 16 · `publisher` 15 / 7 / 9. Pick a set with `<workspace>/.allways_features.json` (`allways-features-profile/1`: `preset` + `enable` + `disable`) or `ALLWAYS_FEATURES_PROFILE=minimal|standard|publisher|full|<profile.json>`. Enabling `ctx-fold` pulls in `ctx-ledger`; disabling `ctx-ledger` also disables `ctx-fold`; disabling a fixed feature exits 2. |
+| **MCP enforcement** | `mcp/server.py` resolves the active profile: `tools/list` returns only enabled tools and `tools/call` answers `isError` for a disabled one. `tools/list` reads `ALLWAYS_FEATURES_PROFILE` / `ALLWAYS_FEATURES_WORKSPACE`; `tools/call` additionally honours `<workspace>/.allways_features.json`. An invalid profile falls back to the full surface with a stderr warning instead of crashing. |
+| **Metadata consistency (D1–D5)** | The panoramic insight board is now catalog entry **16** (`insight-board`, 14 CLI + 2 MCP) and is listed in `SKILL.md`; `render_insight.py`'s tool list covers all thirteen tools; stale "nine / ten / eleven tools" and "fifteen capabilities" claims were corrected in both listings, edition manifests, vendor matrices, `SECURITY.md`, `modules/README.md`, `mcp/README.md` and `tool-contract.md`; `profiles/industries.json` carries the current version; `tools/build_vendors.py` and `tools/build_official_pr.py` read the version from `.codebuddy-plugin/plugin.json` instead of hard-coding it. |
+| **Tests** | New acceptance coverage for feature-gate resolution, profile files, dependency closure, fixed-feature rejection, MCP tool filtering / rejection, panoramic insight board rendering (missing summary, normal summary, T0 ledgers, zh/en) and the 16-entry catalog. |
+
+```bash
+python3 modules/feature_gate.py presets                        # compare presets
+python3 modules/feature_gate.py resolve --preset standard      # effective tools / catalog / files
+python3 modules/feature_gate.py resolve --preset minimal --enable context-suite --save .allways_features.json
+python3 modules/feature_gate.py check                          # manifest vs package (21 features, 61/61 files, 13/13 tools, 16/16 entries)
+```
+
+> The gate only changes exposure (CLI entry points, MCP tools, catalog entries). It never deletes files, edits data or alters reconciliation results; trimming the install payload at build time stays a later, separate step.
 
 ## What v8.5.1 fixes — standalone skill package self-checks & edge cases (patch)
 
@@ -218,7 +240,9 @@ not proof of production use.
 | `scripts/render_dashboard.py` | Self-contained HTML dashboard with `--locale zh\|en\|bilingual` and industry badge |
 | `scripts/verify_audit.py` | Offline SHA-256 hash-chain verification |
 | `scripts/run_checks.py` | One-command CI gate (validation + tests + live check + dashboard + audit + editions) |
-| `modules/ctx_ledger.py`, `ctx_inspect.py`, `workbench.py`, `catalog.py` | Context ledger, context inspector, offline sidebar workbench, capability catalog |
+| `scripts/render_insight.py` | Panoramic insight board (catalog entry `insight-board`): summary + audit + context + T0 fused into one self-contained HTML page |
+| `modules/feature_gate.py`, `modules/features.json` | Fixed (11) vs user-selectable (10) feature gate with presets, profile file and MCP tool filtering |
+| `modules/ctx_ledger.py`, `ctx_fold.py`, `ctx_inspect.py`, `workbench.py`, `catalog.py` | Context ledger, reversible context fold, context inspector, offline sidebar workbench, capability catalog |
 | `mcp/server.py`, `mcp/README.md` | Optional zero-auth MCP stdio server (Global edition via `mcp.json` wired with `${CODEBUDDY_PLUGIN_ROOT}`; also wired in the official CodeBuddy market bundle) |
 | `profiles/industries.json` | Industry adaptation layer with machine-readable `status` |
 | `modules/xlsx_lite.py`, `modules/reconcile_rules.py` | Stdlib XLSX first-sheet reader; declarative amount / date-limit rule engine |
@@ -259,6 +283,7 @@ with the DSH ecosystem plugins whose capability classes they mirror — see
 | `modules/t0_ledger.py` | T0 clearing & settlement ledgers | **T0清** (idempotent clearing by `event_id`, duplicate blocking, same-day reversals, batch `T0C-…`), **T0结** (same-day settlement tie-out per account / batch, hash-chained `T0V-…` vouchers), **six Token-named T0 data-insight ledgers** (Token Consumption `token_consumption` / Token Breakdown `token_breakdown` / Cost Settlement `cost_settlement` / Quota Position `quota_position` / Call Voucher `call_voucher` / Unattributed Variance `unattributed_variance` ↔ 账账 / 账款 / 账实 / 账据 / 账表) and **other data ledgers** via `t0_ledgers.json` (`pairs` + four six-slot groups `token_mix` / `latency` / `invocation` / `cost`) |
 | `modules/netsec_guard.py` | network & data security audit | Source baseline (no network imports, no dynamic execution, subprocess allowlist) + bounded workspace scan for keys, tokens, passwords, IDs, bank cards, phones and e-mails with masked hits, risk level and compliance-oriented recommendations |
 | `modules/variance_attrib.py` | variance root-cause attribution & forecast (v8.5) | Deterministic attribution of variance rows into 9 structural causes + explicit unattributed residuals, aggregation by absolute variance, and an OLS linear-trend forecast with MAE/RMSE/MAPE, holdout error and 90% prediction interval (`allways-variance-attribution/1`) |
+| `modules/feature_gate.py` + `modules/features.json` | fixed / optional feature gate (v8.5.2) | Declares 11 fixed + 10 optional features with presets `minimal` / `standard` / `publisher` / `full`; resolves `<workspace>/.allways_features.json` or `ALLWAYS_FEATURES_PROFILE`; the MCP server filters `tools/list` and rejects disabled `tools/call`; exposure only, no data or format change |
 | `modules/release_readiness.py` | release readiness & compliance evidence pack (v8.5) | Nine weighted local package checks → 0-100 score, grade and ready/conditional/blocked verdict, Markdown + JSON + optional deterministic ZIP evidence pack with SHA-256 evidence index (`allways-release-readiness/1`) |
 
 ```bash
@@ -276,7 +301,9 @@ python3 modules/t0_ledger.py <workspace> --locale zh --json
 python3 modules/variance_attrib.py <workspace> --init-sample --sample --locale zh
 python3 modules/variance_attrib.py <workspace> --series 差异归因_序列.csv --horizon 3
 python3 modules/release_readiness.py <plugin-root> --out-dir dist --checksums CHECKSUMS.sha256 --tests tests.json --zip
-python3 tools/build_vendors.py --out dist/v8.5.1   # 16 vendor packages
+python3 modules/feature_gate.py presets && python3 modules/feature_gate.py resolve --preset standard
+python3 modules/feature_gate.py resolve --preset minimal --enable context-suite --save .allways_features.json
+python3 tools/build_vendors.py --out dist/v8.5.2   # 16 vendor packages
 ```
 
 Boundaries stated up front: compression and folding are extractive (not
@@ -402,9 +429,9 @@ unverified sync or industry claims, no data leaving the machine.
 | 形态 | 技能 + 本地脚本，零本地进程连接器 | 技能 + 本地脚本 + 零授权只读 MCP 服务 |
 | 上架元数据 | `listing.json`（CN） | `listing.json`（EN） |
 | 合规文档 | `references/境内合规与上架说明.md` | `TERMS.md` + `SECURITY.md` + `PRIVACY.md` |
-| 内核 | v8.0.0 | v8.0.0 |
+| 内核 | v8.5.2 | v8.5.2 |
 
-**已注册**：本地 `workbuddy-plugins-local` 市场 v8.0.0；国内公开市场与海外公开市场
+**已注册**：本地 `workbuddy-plugins-local` 市场 v8.5.2；国内公开市场与海外公开市场
 均需发布主体完成开发者身份验证、提供真实 HTTPS 链接并通过门户提审，**不声称已公开上架**。
 
 **迭代**：修改后必须提升 `version` 并重新校验、注册；`name` 与目录名不可修改。

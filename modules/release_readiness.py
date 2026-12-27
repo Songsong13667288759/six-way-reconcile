@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Release-readiness & compliance evidence pack (v8.5.1).
+"""Release-readiness & compliance evidence pack (v8.5.2).
 
 Eighth function pillar: audit a plugin package locally and emit a reproducible,
 self-contained evidence pack (Markdown + JSON, optional deterministic ZIP).

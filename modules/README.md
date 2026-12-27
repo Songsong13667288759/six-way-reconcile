@@ -1,8 +1,8 @@
-# Capability Modules — v8.5.1 Suite
+# Capability Modules — v8.5.2 Suite
 
 > **Launch positioning** — AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 
-Eleven modules are bundled as independent, Python standard-library
+Twelve modules are bundled as independent, Python standard-library
 implementations: five context-suite capability classes (below), two
 reconciliation helpers added in v7.0.0 — `xlsx_lite.py` (first-worksheet XLSX
 reader, cached values only, no formula or date-serial evaluation) and
@@ -153,8 +153,8 @@ deliberately **not** implemented.
 ## 5. `catalog.py` — capability catalog (dsh-market class)
 
 Browse, search, integrity-check, get facets, rank local recommendations and
-export the bundled capability catalog (`catalog/catalog.json`, 15 entries:
-13 CLI + 2 MCP): modules, surfaces, tags, and honest capability-class mapping.
+export the bundled capability catalog (`catalog/catalog.json`, 16 entries:
+14 CLI + 2 MCP): modules, surfaces, tags, and honest capability-class mapping.
 No remote downloads, no installs from the network, no invented ratings or
 popularity.
 
@@ -320,6 +320,40 @@ python3 modules/release_readiness.py [ROOT] [--out-dir DIR] [--out PREFIX]
 - Exit codes: 0 ready/conditional; 1 blocked; 2 bad arguments/unreadable root.
 - Boundary: self-assessment only — not a certification, legal opinion,
   penetration test or marketplace approval; no network.
+
+## 9. `feature_gate.py` — fixed base + user-selectable feature gate (v8.5.2)
+
+Declarative feature manifest (`features.json`, schema `allways-features/1`) and CLI:
+
+- **Fixed 11** (locked, cannot be disabled): six-way core, baseline drift, industry
+  profiles, XLSX reader + declarative rules, audit chain, embedded security
+  baseline, basic dashboard, CI gate, package compliance, MCP stdio skeleton and
+  the gate itself. **Optional 10**: context suite (`ctx-ledger`, `ctx-fold`,
+  `ctx-inspect`, `workbench`), `security-audit`, `t0-ledger`,
+  `variance-attribution`, `release-readiness`, `capability-catalog`,
+  `insight-board`.
+- **Presets**: `minimal` 11 features / 4 MCP tools / 5 catalog entries ·
+  `standard` (recommended start) 15 / 7 / 9 · `full` (**default**) 21 / 13 / 16 ·
+  `publisher` 15 / 7 / 9.
+- **Profile** `<workspace>/.allways_features.json`
+  (`allways-features-profile/1`: `preset`, `enable`, `disable`) or
+  `ALLWAYS_FEATURES_PROFILE` (preset name or profile file path);
+  `ALLWAYS_FEATURES_WORKSPACE` lets `tools/list` resolve a workspace profile.
+- **Closure**: enabling `ctx-fold` auto-enables `ctx-ledger`; disabling
+  `ctx-ledger` auto-disables `ctx-fold`; disabling any fixed feature exits 2;
+  unknown ids / presets exit 2.
+- **Commands**: `list`, `show <id>`, `presets`, `resolve [--preset] [--enable]
+  [--disable] [--profile] [--workspace] [--save] [--json]`, `check`.
+- **Boundary**: the gate only controls exposure (CLI entry points, MCP tools,
+  catalog entries); it never deletes or rewrites files and never alters
+  reconciliation results or output formats.
+
+```bash
+python3 modules/feature_gate.py presets
+python3 modules/feature_gate.py resolve --preset standard --json
+python3 modules/feature_gate.py resolve --preset minimal --enable context-suite --save .allways_features.json
+python3 modules/feature_gate.py check
+```
 
 ## Exit codes (all modules)
 

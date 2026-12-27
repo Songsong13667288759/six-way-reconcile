@@ -309,7 +309,7 @@ workspace scans. `workbench.py` adds a fold panel, a copy-only command palette
 context snapshot panel. `catalog.py` can filter by `--surface cli|mcp`, compute
 `facets`, rank bundled capabilities with `recommend` (explicit match reasons,
 no popularity data), emit `allways-market-feed/2` via `feed --edition cn|global`
-(CN 13 entries / Global 15) and export `--format md`. Exit codes: `0` success,
+(CN 14 entries / Global 16) and export `--format md`. Exit codes: `0` success,
 `1` catalog integrity failure / unknown id, `2` bad path, empty input, invalid
 budget/merge file, unknown block or an output escaping the workspace, `3` fold
 integrity failure (tampered/missing original blob).

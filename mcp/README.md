@@ -44,6 +44,23 @@ is an integer between 50 and 1000. Child processes are
 always the bundled scripts in this plugin, invoked with a fixed argv list and
 `shell=False`.
 
+## Feature profile (v8.5.2)
+
+The MCP surface follows the feature gate (`modules/feature_gate.py` +
+`modules/features.json`). With no profile the default preset `full` exposes all
+thirteen tools (identical to 8.5.1). Set `ALLWAYS_FEATURES_PROFILE` to a preset
+(`minimal` = 4 core tools, `standard` / `publisher` = 7 tools, `full`) or to a
+profile JSON file, optionally point `ALLWAYS_FEATURES_WORKSPACE` at a workspace,
+or drop `.allways_features.json` into the workspace passed to `tools/call`.
+`tools/list` omits disabled tools; `tools/call` on a disabled tool returns
+`isError` with a message. An invalid profile falls back to the full surface and
+logs one warning to stderr.
+
+```bash
+ALLWAYS_FEATURES_PROFILE=minimal python3 mcp/server.py   # four core tools only
+python3 modules/feature_gate.py resolve --preset standard --json
+```
+
 ## Manual handshake check
 
 ```bash

@@ -3,7 +3,7 @@ name: six-way-reconcile-dashboard
 description: Use when the user needs cross-industry reconciliation of local data, audit of persisted asset/manifest snapshots, baseline drift comparison, or a "AllWays Reconcile Board" / "Real-Time Clear, Real-Time Settle, Real-Time Six-Way Reconcile" dashboard — for music, e-commerce, finance, SaaS, logistics, healthcare, manufacturing, education, government or any of the 360 lines. Typical Chinese prompts: 「跑一下六相符核对」「按电商/金融/物流口径做对账」「保存基线，对比上次差异」「生成实时六相符看板」「核对一下资产和清单有没有对上」「验证审计日志有没有被篡改」「做一份跨行业清分结算看板」「把长会话压到预算内并保留出处」「看看上下文被什么占满了」「生成离线侧栏工作台」「搜一下上下文压缩能力」「做一次网络安全与数据泄露体检」「生成全部厂商发行包」. Typical English prompts: "run a six-way reconciliation", "save a baseline and compare drift", "reconcile with industry ecommerce", "generate the English reconcile board", "verify the audit chain", "compress these notes within a token budget", "inspect what the context is made of", "build the offline sidebar workbench", "search bundled capabilities", "run a network-security and data-leak audit", "run T0 clearing and settlement", "reconcile the six Token-named T0 data-insight ledgers and other ledgers", "upgrade daily clearing / monthly settlement to T0", "name the six ledgers after Token statistics", "tie out token_mix / latency / invocation / cost six-ledger groups", "attribute these variances to root causes and forecast the trend", "prepare a release-readiness and compliance evidence pack", "build all vendor distribution packages". 「T0清、T0结、六本账对一下」「按日清月结六相符做 T0 升级版清分结算」「把事件流水、结算、余额和其他账本对平」.
 ---
 
-# AllWays Reconcile Board — Cross-Industry Six-Way Reconciliation Skill (v8.5.1)
+# AllWays Reconcile Board — Cross-Industry Six-Way Reconciliation Skill (v8.5.2)
 
 **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 
@@ -71,7 +71,16 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
    ```bash
    python3 scripts/render_dashboard.py <workspace> [--locale zh|en|bilingual]
    ```
-   Outputs self-contained `六相符_看板.html` with an industry badge.
+   Outputs self-contained `六相符_看板.html` with an industry badge. For the
+   panoramic one-screen view render the insight board (catalog entry
+   `insight-board`, optional feature `insight-board`):
+   ```bash
+   python3 scripts/render_insight.py <workspace> [--out T0数据洞察_全景洞察.html] [--locale zh|en]
+   ```
+   It fuses the check summary, audit log, context footprint and T0 results into
+   one self-contained offline HTML page (health score, six dimension ring
+   meters, verdict trend, 26-week activity heat map, security posture scale and
+   ranked remediation cards).
 6. **Verify the audit chain**: `python3 scripts/verify_audit.py <workspace>`
    (exit 0 intact, exit 1 tampered).
 7. **One-command CI gate**: `python3 scripts/run_checks.py <workspace>`.
@@ -83,7 +92,15 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
    `variance_attribution` and `release_readiness`. Inputs and paths are constrained
    to the workspace; invalid arguments return an error result, never a trace.
    Skill invocation stays the default in the base and Domestic editions, where
-   no MCP connector is declared.
+   no MCP connector is declared. Which tools are exposed follows the feature
+   profile (`modules/feature_gate.py` + `modules/features.json`): no profile
+   means the default `full` preset (all thirteen tools, identical to 8.5.1);
+   `ALLWAYS_FEATURES_PROFILE=minimal|standard|publisher|full`, a profile JSON
+   file, or `<workspace>/.allways_features.json` trims the surface (minimal = the
+   four core tools, standard / publisher = seven). Disabled tools are omitted
+   from `tools/list` and rejected by `tools/call` with `isError`; fixed features
+   can never be disabled. Inspect with `python3 modules/feature_gate.py presets`
+   or `resolve --preset standard`.
 10. **Capability modules (`modules/`, v6 suite)** — use when the user asks beyond
     reconciliation itself:
     - `python3 modules/ctx_ledger.py <inputs...> [--budget 100000] [--locale zh|en] [--focus TERMS] [--merge PRIOR.json] [--out 上下文账本]`
@@ -106,9 +123,9 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
       Ctrl/Cmd+K); no shell or terminal, never executes commands;
     - `python3 modules/catalog.py list|search|facets|recommend|info|check|export|feed|new-industry ... [--edition cn|global] [--surface cli|mcp] [--format md]`
       — browse, facet, get explainable local recommendations, verify (including
-      profile key-field consistency) and export bundled capabilities (15 entries
+      profile key-field consistency) and export bundled capabilities (16 entries
       incl. `ctx-fold`, `reconcile-rules`, `xlsx-lite`, `netsec-guard`, `t0-ledger`,
-      `variance-attrib`, `release-readiness` and module MCP tools), or
+      `variance-attrib`, `release-readiness`, `insight-board` and module MCP tools), or
       emit `allways-market-feed/2` per edition; `new-industry <key>` scaffolds a
       new industry profile from `profiles/_template.json`;
     - `python3 modules/t0_ledger.py <workspace> [--events F] [--settlements F] [--balances F] [--ledgers F] [--explanations F] [--locale zh|en] [--redact] [--sample] [--strict] [--no-audit] [--json] [--init-sample]`
@@ -159,6 +176,17 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
       hygiene checklist, not a penetration test, legal advice or a compliance
       certificate; raw sensitive values are never emitted. Exit 1 on high risk
       (or medium with `--strict`), 2 on bad arguments;
+    - `python3 modules/feature_gate.py list|show|presets|resolve|check ...` —
+      feature gate (schema `allways-features/1`): 11 fixed operations-essential
+      features (never disable-able) + 10 optional features with presets
+      `minimal` / `standard` (recommended start) / `publisher` / `full`
+      (default); `resolve --workspace DIR` applies `<DIR>/.allways_features.json`;
+      add or remove features is done with `--enable` / `--disable`
+      (single id or bundle id such as `context-suite`), dependencies close
+      automatically (`ctx-fold` pulls in `ctx-ledger`); `check` validates the
+      manifest against the plugin package. Exit 2 on an unknown id or an attempt
+      to disable a fixed feature; the gate only changes exposure (CLI / MCP /
+      catalog), never data or output formats;
     - `python3 tools/build_vendors.py --out <dir>` (source tree only) — builds 16
       vendor distribution packages (Claude plugin, Gemini CLI extension,
       OpenAI-compatible tool schemas, Bedrock toolConfig, generic MCP); each is

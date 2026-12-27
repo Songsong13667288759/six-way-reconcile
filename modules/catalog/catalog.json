@@ -1,8 +1,8 @@
 {
   "schemaVersion": "1.0.0",
   "pluginIdentifier": "six-way-reconcile",
-  "pluginVersion": "8.5.1",
-  "updated": "2026-12-26",
+  "pluginVersion": "8.5.2",
+  "updated": "2026-12-27",
   "note": "Local capability catalog. 'parityOf' names the DSH ecosystem plugin whose capability CLASS is independently re-implemented here in Python standard library; no third-party code is bundled and no affiliation is claimed. v8.4 ledger display names follow mainstream LLM / Token statistics vocabulary and the stats panels of the same DSH ecosystem (Billion Context, DSH context, Better Sidebar, DSH market). v8.5 completes the eight function pillars with variance root-cause attribution + bounded forecast and the release-readiness & compliance evidence pack. Positioning (v8 launch): AllWays Reconcile Board V8 (T0 Data Insight) — bank/financial-institution ledger foundation theory upgraded to T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.",
   "entries": [
     {
@@ -353,6 +353,31 @@
       "entry": "modules/release_readiness.py",
       "summary": "Local deterministic package audit (manifest, dual editions, catalog, MCP tool contract, docs and MIT license, offline source baseline, supplied checksum/test evidence, hygiene) with a 0-100 score and ready/conditional/blocked verdict, emitting a Markdown + JSON (+ optional deterministic ZIP) evidence pack; missing evidence is WARN and the pack is a self-assessment, not a certification.",
       "summaryZh": "本地确定性包体审计（清单、双版本、能力目录、MCP 工具契约、文档与 MIT 许可、离线源码基线、已提供的校验和/测试证据、包体卫生），给出 0-100 分与 ready/conditional/blocked 结论，输出 Markdown + JSON（可选确定性 ZIP）证据包；缺失证据只记 WARN，且属于自评而非认证。",
+      "parityOf": null
+    },
+    {
+      "id": "insight-board",
+      "name": "Panoramic insight board (T0 Data Insight)",
+      "nameZh": "全景洞察看板（T0数据洞察）",
+      "kind": "module",
+      "surface": "cli",
+      "status": "bundled",
+      "tags": [
+        "insight",
+        "dashboard",
+        "panoramic",
+        "t0",
+        "health",
+        "trend",
+        "heatmap",
+        "全景",
+        "洞察",
+        "看板",
+        "健康分"
+      ],
+      "entry": "skills/six-way-reconcile-dashboard/scripts/render_insight.py",
+      "summary": "One self-contained offline HTML page fusing the check summary, audit log, context footprint and T0 results: health score, six dimension ring meters, verdict trend, 26-week activity heat map, security posture scale and ranked remediation cards (--locale zh|en).",
+      "summaryZh": "融合核对摘要、审计日志、上下文占用与 T0 结果的一屏式离线自包含 HTML：健康分、六维环形仪表、判定趋势、26 周活跃热力图、安全姿态刻度与整改建议卡（--locale zh|en）。",
       "parityOf": null
     }
   ]

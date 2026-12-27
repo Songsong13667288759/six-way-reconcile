@@ -4,6 +4,19 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.5.2 — 2026-12-27 (功能门禁：固定底座 + 用户自选；数据一致性修复；全景洞察看板入目录)
+
+不改变对账结果、审计链与既有输出文件名；把「固定运营必备 + 用户自由加减」做成声明式门禁，并修复全量盘点发现的元数据漂移：
+
+- **功能门禁**（`modules/feature_gate.py` + `modules/features.json`，schema `allways-features/1`，随包固定）：**固定 11 项**（六维引擎、基线漂移、行业配置、XLSX 读取与勾稽规则、审计链、内嵌安全基线、基础看板、CI 门禁、包合规、MCP 协议骨架、门禁本身）锁定不可关；**自选 10 项**（上下文套件 4 项、`security-audit`、`t0-ledger`、`variance-attribution`、`release-readiness`、`capability-catalog`、`insight-board`）可按 `enable` / `disable` 增减（支持套件 id `context-suite`）。开启 `ctx-fold` 自动带上 `ctx-ledger`，关闭 `ctx-ledger` 连带停用 `ctx-fold`；关闭固定项报错 exit 2。
+- **预设**：`minimal` 11 项 / 4 MCP 工具 / 5 目录 · `standard`（推荐起步）15 / 7 / 9 · `full`（**默认**，与 8.5.1 全量行为一致）21 / 13 / 16 · `publisher` 15 / 7 / 9。
+- **MCP 生效**：`mcp/server.py` 解析 `ALLWAYS_FEATURES_PROFILE`（预设名或 profile 文件路径）、`ALLWAYS_FEATURES_WORKSPACE` 与调用侧 `<workspace>/.allways_features.json`；`tools/list` 只返回启用工具，`tools/call` 对已禁用工具返回 `isError` 说明；profile 非法时回退全量并写 stderr 警告，不崩溃。
+- **D1 修复**：全景洞察看板 `render_insight.py` 成为能力目录第 16 条条目 `insight-board`（14 CLI + 2 MCP；国内导出 14 条），`SKILL.md` 增加渲染步骤与 MCP `feature_gate` 说明，`render_insight.TOOLS` 补齐 13 个工具。
+- **D5 修复**：新增全景洞察看板渲染测试（缺摘要 WARN / 正常摘要 / T0 账本 / zh|en），此前引用次数为 0。
+- **D2/D3/D4 及连带修复**：`marketplace/listing.json`、`editions/*/listing.json`、`editions/*/plugin.ext.json` 中 "nine / ten / eleven / 十 / 十一工具"、"fifteen / 15 条能力" 统一为十三工具 / 16 条；`editions/cn/README.md`、`editions/global/README.md`、`marketplace/VENDOR_MATRIX.md`、`editions/*/VENDOR_MATRIX.md`、`editions/global/references/vendor-distribution-matrix.md`、`SECURITY.md`、`modules/README.md`、`mcp/server.py` 文案、`tool-contract.md` 同步；`profiles/industries.json` 描述版本改为当前版本；`tools/build_vendors.py`（14 处硬编码）与 `tools/build_official_pr.py` 改从 `.codebuddy-plugin/plugin.json` 读取版本；README 双版本对照「内核」与「已注册」更新为 8.5.2，新增 8.5.2 章节与功能门禁模块行。
+- **测试**：`tests/test_plugin.py` 新增功能门禁解析 / 预设 / 允许自选依赖闭包 / 固定项拒绝 / profile 文件 / MCP tools/list 过滤与 tools/call 拒绝 / 非法 profile 回退 / 全景洞察看板渲染用例，并更新 16 条目录断言；全量结果见 README 徽章。
+- **发行**：版本 8.5.2（`+cn` / `+global`），构建日期与 ZIP 时间戳 2026-12-27。
+
 ## 8.5.1 — 2026-12-27 (补丁：独立技能包自检修复与边界情况)
 
 不新增能力、不改数据格式与工具契约；修复独立技能包（扁平目录形态：SkillHub / WorkBuddy / ADP）自检暴露的问题：

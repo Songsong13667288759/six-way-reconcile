@@ -32,7 +32,8 @@ import sys
 
 TOOLS = ["six_way_reconcile", "render_dashboard", "verify_audit_chain", "list_industry_profiles",
          "context_ledger", "context_fold", "inspect_context", "render_workbench",
-         "security_audit", "t0_ledger", "capability_catalog"]
+         "security_audit", "t0_ledger", "variance_attribution", "release_readiness",
+         "capability_catalog"]
 
 HEAT_WEEKS = 26
 

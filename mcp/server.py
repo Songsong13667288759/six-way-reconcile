@@ -21,9 +21,15 @@ Tools (all local, all bounded to the workspace the caller passes):
   - variance_attribution  : variance root-cause attribution + bounded linear trend forecast on daily series
   - release_readiness     : local release-readiness audit and compliance evidence pack (Markdown/JSON/optional ZIP)
 
+Feature profile (v8.5.2): tools/list and tools/call follow modules/feature_gate.py
+(manifest modules/features.json; default preset full = all thirteen tools).
+ALLWAYS_FEATURES_PROFILE selects a preset or profile file; a workspace
+.allways_features.json overrides per call; disabled tools are omitted / rejected.
+
 The server spawns only the bundled scripts in this plugin with a fixed argv
 list (no shell). Logs go to stderr; stdout carries JSON-RPC frames only.
 """
+import importlib.util
 import json
 import os
 import re
@@ -50,6 +56,46 @@ SCRIPTS = os.path.join(ROOT, "skills", "six-way-reconcile-dashboard", "scripts")
 PROFILES = os.path.join(ROOT, "profiles", "industries.json")
 INDUSTRY_KEY = re.compile(r"^[a-z0-9][a-z0-9_-]{0,31}$")
 TIMEOUT_S = 600
+
+FEATURE_GATE_FILE = os.path.join(ROOT, "modules", "feature_gate.py")
+FEATURES_FILE = os.path.join(ROOT, "modules", "features.json")
+_GATE_CACHE = {}
+
+
+def _feature_gate():
+    """Load the bundled feature gate (modules/feature_gate.py) once; None if unavailable."""
+    if "mod" not in _GATE_CACHE:
+        mod = None
+        if os.path.isfile(FEATURE_GATE_FILE) and os.path.isfile(FEATURES_FILE):
+            try:
+                spec = importlib.util.spec_from_file_location("_allways_feature_gate", FEATURE_GATE_FILE)
+                mod = importlib.util.module_from_spec(spec)
+                spec.loader.exec_module(mod)
+            except Exception as exc:  # never take the server down for an optional gate
+                _log("feature gate unavailable:", type(exc).__name__, str(exc))
+                mod = None
+        _GATE_CACHE["mod"] = mod
+    return _GATE_CACHE["mod"]
+
+
+def _allowed_tools(workspace=None):
+    """Tool names enabled by the active feature profile; None means no filtering.
+
+    Resolution lives in modules/feature_gate.py (ALLWAYS_FEATURES_PROFILE,
+    ALLWAYS_FEATURES_WORKSPACE, the per-call workspace .allways_features.json and
+    the manifest default preset). An unavailable gate or an invalid profile keeps
+    the full surface and logs one stderr warning instead of failing a call.
+    """
+    gate = _feature_gate()
+    if gate is None:
+        return None
+    try:
+        resolved, _manifest = gate.effective_features(workspace=workspace)
+    except Exception as exc:
+        _log("feature profile rejected, keeping the full tool surface:", type(exc).__name__, str(exc))
+        return None
+    return set(resolved.get("mcpTools", []))
+
 
 WRITE_ANNOTATIONS = {
     "readOnlyHint": False,
@@ -425,7 +471,7 @@ TOOLS = [
         "title": "Browse bundled capability catalog",
         "description": (
             "Read-only browse, search, inspect, integrity-check and export the bundled "
-            "capability catalog (15 entries; Domestic export omits MCP entries). Listing "
+            "capability catalog (16 entries; Domestic export omits MCP entries). Listing "
             "bundled local capabilities only: downloads nothing, contacts no registry."
         ),
         "inputSchema": {
@@ -1147,7 +1193,11 @@ def handle(message):
                 "ladder configured -> tested -> verified: 'tested' means fixture-tested "
                 "only, 'configured' is untested, and only 'verified' profiles have real "
                 "evidence. Missing evidence yields WARN, never a fabricated PASS; use "
-                "redact=true before sharing outputs."
+                "redact=true before sharing outputs. "
+                "Feature profile: with no profile the default preset full exposes all thirteen tools. "
+                "Set ALLWAYS_FEATURES_PROFILE=minimal|standard|publisher|full (or a profile JSON path) or place "
+                ".allways_features.json in the workspace to add or remove optional features; fixed features can "
+                "never be disabled. Disabled tools are omitted from tools/list and rejected by tools/call."
             ),
         }
         return None if is_notification else {"jsonrpc": "2.0", "id": msg_id, "result": result}
@@ -1156,13 +1206,23 @@ def handle(message):
     if method == "ping":
         return None if is_notification else {"jsonrpc": "2.0", "id": msg_id, "result": {}}
     if method == "tools/list":
-        result = {"tools": TOOLS}
+        allowed = _allowed_tools()
+        tools = TOOLS if allowed is None else [t for t in TOOLS if t["name"] in allowed]
+        result = {"tools": tools}
         return None if is_notification else {"jsonrpc": "2.0", "id": msg_id, "result": result}
     if method == "tools/call":
         name = params.get("name")
         arguments = params.get("arguments") if isinstance(params.get("arguments"), dict) else {}
         if name not in HANDLERS:
             return None if is_notification else _error(msg_id, -32602, f"unknown tool: {name}")
+        ws = arguments.get("workspace")
+        allowed = _allowed_tools(ws if isinstance(ws, str) and ws else None)
+        if allowed is not None and name not in allowed:
+            result = {"content": [{"type": "text", "text": (
+                f"tool disabled by feature profile: {name} — enable it in .allways_features.json "
+                f"or run with ALLWAYS_FEATURES_PROFILE=full (python3 modules/feature_gate.py resolve)")}],
+                "isError": True}
+            return None if is_notification else {"jsonrpc": "2.0", "id": msg_id, "result": result}
         try:
             result = HANDLERS[name](arguments)
         except ValueError as exc:
