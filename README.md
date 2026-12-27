@@ -30,6 +30,26 @@ A local, financial-grade reconciliation and dashboard plugin for multi-platform
 data synchronization — **any industry plugs in via configuration; music & audio is
 the first verified category, not a prerequisite.** 中文说明见下半部分。
 
+<details>
+<summary><b>目录</b></summary>
+
+- [What it does](#what-it-does)
+- [What v8.5.1 fixes — standalone skill package self-checks & edge cases (patch)](#what-v851-fixes-standalone-skill-package-self-checks-edge-cases-patch)
+- [What v8.5.0 adds — variance attribution & forecast + release-readiness evidence pack (eight pillars complete)](#what-v850-adds-variance-attribution-forecast-release-readiness-evidence-pack-eight-pillars-complete)
+- [What v8.4.0 adds — LLM / Token statistics naming + four six-ledger groups](#what-v840-adds-llm-token-statistics-naming-four-six-ledger-groups)
+- [What v8.3.0 adds — T0 Clear, T0 Settle & six data-insight ledgers](#what-v830-adds-t0-clear-t0-settle-six-data-insight-ledgers)
+- [What v8.0.0 adds](#what-v800-adds)
+- [What v7.0.0 adds](#what-v700-adds)
+- [What v6.0.0 adds](#what-v600-adds)
+- [Cross-industry by design (360 lines, one core)](#cross-industry-by-design-360-lines-one-core)
+- [Components](#components)
+- [Capability modules (`modules/`, v8.5.0 suite)](#capability-modules-modules-v850-suite)
+- [Usage examples](#usage-examples)
+- [Boundaries](#boundaries)
+- [中文说明](#中文说明)
+
+</details>
+
 ## What it does
 
 Cross-verifies six universal dimensions — account connection, entity index,

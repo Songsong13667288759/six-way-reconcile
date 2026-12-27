@@ -29,6 +29,25 @@
 
 > **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.5.1 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
 
+<details>
+<summary><b>Contents</b></summary>
+
+- [Glama MCP Server listing](#glama-mcp-server-listing)
+- [DeepSeek Harness (dsh) install](#deepseek-harness-dsh-install)
+- [Overseas vendor packages (8 global editions, direct download)](#overseas-vendor-packages-8-global-editions-direct-download)
+- [See it run — 30-second English demo](#see-it-run-30-second-english-demo)
+- [What v8.5.1 fixes — patch: standalone skill package self-checks & edge cases](#what-v851-fixes-patch-standalone-skill-package-self-checks-edge-cases)
+- [What v8.5.0 adds — variance attribution, bounded forecast & release-readiness evidence pack (eight pillars complete)](#what-v850-adds-variance-attribution-bounded-forecast-release-readiness-evidence-pack-eight-pillars-complete)
+- [What v8.4.0 adds — LLM / Token statistics naming + four six-ledger groups](#what-v840-adds-llm-token-statistics-naming-four-six-ledger-groups)
+- [What v8.3.0 adds — T0 Clear, T0 Settle & six data-insight ledgers](#what-v830-adds-t0-clear-t0-settle-six-data-insight-ledgers)
+- [Install (pick one)](#install-pick-one)
+- [Thirteen MCP tools](#thirteen-mcp-tools)
+- [What it actually does](#what-it-actually-does)
+- [Verify it offline](#verify-it-offline)
+- [Honest boundaries](#honest-boundaries)
+
+</details>
+
 ## Glama MCP Server listing
 
 The MCP server in this repository is indexed on Glama: [AllWays Reconcile Board — Glama](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile). The page lets you browse the schemas of all 13 read-only tools, check the quality score and try the server in MCP Inspector (the page is operated by Glama, not this project, and is outside this project's offline local runtime).

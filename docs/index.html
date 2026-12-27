@@ -2,351 +2,665 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AllWays Reconcile Board — T0 Data Insight · Offline six-way reconciliation for Claude Code, Gemini CLI and MCP</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('arb-theme');if(t!=='light'&&t!=='dark'){t=window.matchMedia&&window.matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.classList.add('js');d.setAttribute('data-theme',t);}catch(e){d.classList.add('js');d.setAttribute('data-theme','dark');}})();</script><title>AllWays Reconcile Board — T0 Data Insight · Offline six-way reconciliation for Claude Code, Gemini CLI and MCP</title>
 <meta name="description" content="Offline, audit-grade six-way reconciliation, dashboards, SHA-256 audit chain, reversible context folding and a masked network/data-security audit. Claude Code plugin, Gemini CLI extension, WorkBuddy plugin and plain MCP stdio server. Zero network, zero credentials, zero telemetry.">
-<meta property="og:type" content="website">
-<meta property="og:title" content="AllWays Reconcile Board — T0 Data Insight · Offline six-way reconciliation">
-<meta property="og:description" content="Offline, audit-grade six-way reconciliation, panoramic T0 insight dashboard, SHA-256 audit chain and a masked security audit. v8.5.1 · 15 capabilities · 13 MCP tools · zero network.">
-<meta property="og:image" content="https://songsong13667288759.github.io/six-way-reconcile/assets/og-card.png">
+<link rel="canonical" href="https://songsong13667288759.github.io/six-way-reconcile/">
+<meta property="og:image" content="https://songsong13667288759.github.io/six-way-reconcile/assets/og-card-1200.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AllWays Reconcile Board — T0 Data Insight · Offline six-way reconciliation for Claude Code, Gemini CLI and MCP">
+<meta name="twitter:description" content="Offline, audit-grade six-way reconciliation, dashboards, SHA-256 audit chain, reversible context folding and a masked network/data-security audit. Claude Code plugin, Gemini CLI extension, WorkBuddy plugin and plain MCP stdio server. Zero network, zero credentials, zero telemetry.">
+<meta name="twitter:image" content="https://songsong13667288759.github.io/six-way-reconcile/assets/og-card-1200.jpg">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="icon" href="assets/favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="assets/site.webmanifest">
+<link rel="preload" as="font" type="font/woff2" href="assets/instrument-sans-bold-latin.woff2" crossorigin>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AllWays Reconcile Board">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="AllWays Reconcile Board — T0 Data Insight · Offline six-way reconciliation for Claude Code, Gemini CLI and MCP">
+<meta property="og:description" content="Offline, audit-grade six-way reconciliation, dashboards, SHA-256 audit chain, reversible context folding and a masked network/data-security audit. Claude Code plugin, Gemini CLI extension, WorkBuddy plugin and plain MCP stdio server. Zero network, zero credentials, zero telemetry.">
+<meta property="og:image" content="https://songsong13667288759.github.io/six-way-reconcile/assets/og-card-1200.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="AllWays Reconcile Board — T0 Data Insight · Offline six-way reconciliation for Claude Code, Gemini CLI and MCP">
+<meta name="twitter:description" content="Offline, audit-grade six-way reconciliation, dashboards, SHA-256 audit chain, reversible context folding and a masked network/data-security audit. Claude Code plugin, Gemini CLI extension, WorkBuddy plugin and plain MCP stdio server. Zero network, zero credentials, zero telemetry.">
+<meta name="twitter:image" content="https://songsong13667288759.github.io/six-way-reconcile/assets/og-card-1200.jpg">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"AllWays Reconcile Board","alternateName":["six-way-reconcile","T0 Data Insight","T0数据洞察"],"softwareVersion":"8.5.1","applicationCategory":"DeveloperApplication","operatingSystem":"macOS, Linux, Windows","license":"https://opensource.org/licenses/MIT","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"description":"Offline, audit-grade six-way reconciliation, T0 data insight, SHA-256 audit chain, reversible context folding and a masked security audit for AI agents. Zero network, zero credentials, zero telemetry.","url":"https://songsong13667288759.github.io/six-way-reconcile/","downloadUrl":"https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.1","codeRepository":"https://github.com/Songsong13667288759/six-way-reconcile","publisher":{"@type":"Organization","name":"A你很陋室铭·私迎"}}</script>
+<meta name="theme-color" content="#060912" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f6f8fc" media="(prefers-color-scheme: light)">
 <style>
-  :root{
-    --bg:#070b14; --panel:#0d1424; --panel-2:#111a2e; --line:#1e2b45;
-    --ink:#e8eefc; --muted:#93a3c0; --dim:#6b7c9a;
-    --accent:#5b8cff; --accent-2:#38d6b0; --warn:#ffb454; --danger:#ff6b81;
-    --code:#0a1020; --radius:14px;
-  }
-  *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
-  body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,"PingFang SC",sans-serif;-webkit-font-smoothing:antialiased}
-  a{color:var(--accent);text-decoration:none}
-  a:hover{text-decoration:underline}
-  .wrap{max-width:1080px;margin:0 auto;padding:0 24px}
-  header.nav{position:sticky;top:0;z-index:10;backdrop-filter:blur(10px);background:rgba(7,11,20,.78);border-bottom:1px solid var(--line)}
-  .nav-in{display:flex;align-items:center;justify-content:space-between;height:60px;gap:16px}
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;color:var(--ink)}
-  .brand svg{width:28px;height:28px;flex:none}
-  .nav-links{display:flex;gap:22px;font-size:14px;color:var(--muted)}
-  .nav-links a{color:var(--muted)}
-  .nav-links a:hover{color:var(--ink);text-decoration:none}
-  .hero{padding:84px 0 56px;background:
-    radial-gradient(900px 400px at 15% -10%,rgba(91,140,255,.22),transparent 60%),
-    radial-gradient(700px 380px at 95% 10%,rgba(56,214,176,.14),transparent 60%)}
-  .pill{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--accent-2);border:1px solid rgba(56,214,176,.35);background:rgba(56,214,176,.08);padding:5px 12px;border-radius:999px}
-  h1{font-size:clamp(34px,5vw,56px);line-height:1.1;margin:20px 0 12px;letter-spacing:-.02em}
-  h1 span{background:linear-gradient(90deg,#7aa2ff,#38d6b0);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .lede{font-size:clamp(17px,2vw,20px);color:var(--muted);max-width:760px;margin:0 0 28px}
-  .cta{display:flex;flex-wrap:wrap;gap:12px}
-  .btn{display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:10px;font-weight:600;font-size:15px;border:1px solid var(--line);color:var(--ink);background:var(--panel)}
-  .btn:hover{text-decoration:none;border-color:#2d4166}
-  .btn.primary{background:linear-gradient(90deg,#4f7dff,#3cc7a7);border-color:transparent;color:#04101c}
-  .badges{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
-  .badge{font-size:13px;color:var(--muted);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:5px 11px}
-  .badge b{color:var(--ink);font-weight:600}
+@font-face{font-family:"Instrument Sans";font-style:normal;font-weight:700 800;font-display:swap;
+  src:url("assets/instrument-sans-bold-latin.woff2") format("woff2")}
+/* Instrument Sans — Copyright 2022 The Instrument Sans Project Authors, SIL Open Font License 1.1 (see assets/InstrumentSans-OFL.txt) */
+:root{
+  color-scheme:dark;
+  --bg:#060912; --bg-soft:#0a1020; --surface:#0e1526; --surface-2:#131c31;
+  --header-bg:rgba(6,9,18,.82);
+  --border:#1c2942; --border-strong:#2c3e63;
+  --text:#eef3ff; --text-2:#c6d2e8; --muted:#96a6c2; --faint:#8091ad;
+  --accent:#6ea8ff; --accent-2:#34d8b6; --accent-3:#a78bfa;
+  --ok:#34d399; --warn:#fbbf24; --danger:#fb7185;
+  --grad:linear-gradient(92deg,#67e8f9,#7aa2ff 55%,#a78bfa);
+  --btn-primary-bg:linear-gradient(92deg,#5eead4,#60a5fa 55%,#818cf8);
+  --btn-primary-ink:#04101c;
+  --code-bg:#080d19; --code-ink:#cfe0f7; --code-border:#1b2942;
+  --ring:#8ab4ff;
+  --glow-1:rgba(34,211,238,.13); --glow-2:rgba(129,140,248,.13);
+  --shadow-1:0 1px 0 rgba(255,255,255,.03) inset,0 14px 36px rgba(2,6,18,.45);
+  --shadow-2:0 30px 80px rgba(2,6,18,.62);
+  --radius-sm:8px; --radius-md:12px; --radius-lg:14px; --radius-xl:18px; --radius-full:999px;
+  --container:1200px; --gutter:24px; --measure:68ch;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --fs-12:12px; --fs-13:13px; --fs-14:14px; --fs-15:15px; --fs-16:16px; --fs-17:17px; --fs-18:18px; --fs-20:20px; --fs-25:25px; --fs-31:31px; --fs-39:39px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px; --s-9:96px;
+  --dur:.18s; --ease:cubic-bezier(.2,.7,.2,1);
+  --section-py:clamp(40px,6vw,72px);
+}
+@media (prefers-color-scheme: light){:root:not([data-theme=dark]){
+  color-scheme:light;
+  --bg:#f6f8fc; --bg-soft:#eef2f9; --surface:#ffffff; --surface-2:#f1f4fa;
+  --header-bg:rgba(255,255,255,.86);
+  --border:#e0e7f1; --border-strong:#c3d0e3;
+  --text:#0d1526; --text-2:#2c3a52; --muted:#4f5f78; --faint:#5d6d86;
+  --accent:#1b57d6; --accent-2:#0b7a68; --accent-3:#6d28d9;
+  --ok:#047857; --warn:#92400e; --danger:#b91c1c;
+  --grad:linear-gradient(92deg,#0e7490,#1d4ed8 55%,#6d28d9);
+  --btn-primary-bg:linear-gradient(92deg,#0d9488,#2563eb 60%,#4f46e5);
+  --btn-primary-ink:#ffffff;
+  --code-bg:#f1f5fb; --code-ink:#16233b; --code-border:#d8e2f0;
+  --ring:#1d4ed8;
+  --glow-1:rgba(14,165,233,.10); --glow-2:rgba(99,102,241,.08);
+  --shadow-1:0 1px 2px rgba(15,23,42,.05),0 10px 28px rgba(15,23,42,.07);
+  --shadow-2:0 24px 60px rgba(15,23,42,.16);
+}}
+html[data-theme=light]{
+  color-scheme:light;
+  --bg:#f6f8fc; --bg-soft:#eef2f9; --surface:#ffffff; --surface-2:#f1f4fa;
+  --header-bg:rgba(255,255,255,.86);
+  --border:#e0e7f1; --border-strong:#c3d0e3;
+  --text:#0d1526; --text-2:#2c3a52; --muted:#4f5f78; --faint:#5d6d86;
+  --accent:#1b57d6; --accent-2:#0b7a68; --accent-3:#6d28d9;
+  --ok:#047857; --warn:#92400e; --danger:#b91c1c;
+  --grad:linear-gradient(92deg,#0e7490,#1d4ed8 55%,#6d28d9);
+  --btn-primary-bg:linear-gradient(92deg,#0d9488,#2563eb 60%,#4f46e5);
+  --btn-primary-ink:#ffffff;
+  --code-bg:#f1f5fb; --code-ink:#16233b; --code-border:#d8e2f0;
+  --ring:#1d4ed8;
+  --glow-1:rgba(14,165,233,.10); --glow-2:rgba(99,102,241,.08);
+  --shadow-1:0 1px 2px rgba(15,23,42,.05),0 10px 28px rgba(15,23,42,.07);
+  --shadow-2:0 24px 60px rgba(15,23,42,.16);
+}
+html[data-theme=dark]{
+  color-scheme:dark;
+  --bg:#060912; --bg-soft:#0a1020; --surface:#0e1526; --surface-2:#131c31;
+  --header-bg:rgba(6,9,18,.82);
+  --border:#1c2942; --border-strong:#2c3e63;
+  --text:#eef3ff; --text-2:#c6d2e8; --muted:#96a6c2; --faint:#8091ad;
+  --accent:#6ea8ff; --accent-2:#34d8b6; --accent-3:#a78bfa;
+  --ok:#34d399; --warn:#fbbf24; --danger:#fb7185;
+  --grad:linear-gradient(92deg,#67e8f9,#7aa2ff 55%,#a78bfa);
+  --btn-primary-bg:linear-gradient(92deg,#5eead4,#60a5fa 55%,#818cf8);
+  --btn-primary-ink:#04101c;
+  --code-bg:#080d19; --code-ink:#cfe0f7; --code-border:#1b2942;
+  --ring:#8ab4ff;
+  --glow-1:rgba(34,211,238,.13); --glow-2:rgba(129,140,248,.13);
+  --shadow-1:0 1px 0 rgba(255,255,255,.03) inset,0 14px 36px rgba(2,6,18,.45);
+  --shadow-2:0 30px 80px rgba(2,6,18,.62);
+  --radius-sm:8px; --radius-md:12px; --radius-lg:14px; --radius-xl:18px; --radius-full:999px;
+  --container:1200px; --gutter:24px; --measure:68ch;
+  --font-sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue","PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans SC",sans-serif;
+  --font-mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+  --fs-12:12px; --fs-13:13px; --fs-14:14px; --fs-15:15px; --fs-16:16px; --fs-17:17px; --fs-18:18px; --fs-20:20px; --fs-25:25px; --fs-31:31px; --fs-39:39px;
+  --s-1:4px; --s-2:8px; --s-3:12px; --s-4:16px; --s-5:24px; --s-6:32px; --s-7:48px; --s-8:64px; --s-9:96px;
+  --dur:.18s; --ease:cubic-bezier(.2,.7,.2,1);
+  --section-py:clamp(40px,6vw,72px);
+}
 
-  section{padding:64px 0;border-top:1px solid var(--line)}
-  .kicker{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:700}
-  h2{font-size:clamp(24px,3vw,32px);margin:8px 0 10px;letter-spacing:-.01em}
-  .sub{color:var(--muted);max-width:720px;margin:0 0 30px}
+*,*::before,*::after{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:88px}
+body{margin:0;font:400 var(--fs-16)/1.65 var(--font-sans);color:var(--text);background-color:var(--bg);
+  background-image:radial-gradient(1000px 520px at 6% -12%,var(--glow-1),transparent 62%),radial-gradient(900px 480px at 98% 0%,var(--glow-2),transparent 60%);
+  background-repeat:no-repeat;-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale}
+body:lang(zh-CN){line-height:1.78}
+img,svg{display:block;max-width:100%}
+a{color:var(--accent);text-decoration:none;text-underline-offset:3px}
+a:hover{text-decoration:underline}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px;border-radius:6px}
+::selection{background:rgba(110,168,255,.30)}
+h1,h2,h3,h4{color:var(--text);margin:0;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+hr{border:0;border-top:1px solid var(--border);margin:var(--s-6) 0}
+.skip-link{position:absolute;left:var(--s-4);top:-64px;z-index:100;background:var(--surface);color:var(--text);
+  padding:10px 16px;border-radius:10px;border:1px solid var(--border-strong);box-shadow:var(--shadow-2);transition:top var(--dur) var(--ease)}
+.skip-link:focus{top:12px;text-decoration:none}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.container{width:100%;max-width:calc(var(--container) + var(--gutter)*2);margin-inline:auto;padding-inline:var(--gutter)}
+@media(max-width:560px){:root{--gutter:16px}}
 
-  .grid{display:grid;gap:16px}
-  .grid>*,.g5>*{min-width:0}
-  .g4{grid-template-columns:repeat(4,1fr)}
-  .g3{grid-template-columns:repeat(3,1fr)}
-  .g2{grid-template-columns:repeat(2,1fr)}
-  @media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:1fr}}
-  @media(max-width:620px){.g4,.g2{grid-template-columns:1fr}.nav-links{display:none}}
+/* ----- header ----- */
+.site-header{position:sticky;top:0;z-index:50;background:var(--header-bg);-webkit-backdrop-filter:blur(14px) saturate(1.25);backdrop-filter:blur(14px) saturate(1.25);border-bottom:1px solid var(--border)}
+.site-header .bar{position:relative;display:flex;align-items:center;gap:var(--s-4);height:64px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:var(--fs-15);letter-spacing:-.01em;color:var(--text);white-space:nowrap;flex:none}
+.brand img{width:28px;height:28px;border-radius:8px;flex:none}
+.brand:hover{text-decoration:none}
+.site-nav{display:flex;align-items:center;gap:2px;margin-left:var(--s-3);min-width:0}
+.site-nav a{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:9px;font-size:var(--fs-14);font-weight:500;color:var(--muted);white-space:nowrap;transition:color var(--dur) var(--ease),background var(--dur) var(--ease)}
+.site-nav a:hover{color:var(--text);background:var(--surface-2);text-decoration:none}
+.site-nav a[aria-current]{color:var(--text);background:var(--surface-2)}
+.header-actions{display:flex;align-items:center;gap:var(--s-2);margin-left:auto;flex:none}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease),background var(--dur) var(--ease)}
+.icon-btn:hover{color:var(--text);border-color:var(--border-strong);text-decoration:none}
+.icon-btn svg{width:18px;height:18px}
+.lang-btn{display:inline-flex;align-items:center;justify-content:center;height:36px;min-width:36px;padding:0 10px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:var(--fs-13);font-weight:600;letter-spacing:.02em;transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.lang-btn:hover{color:var(--text);border-color:var(--border-strong);text-decoration:none}
+.nav-toggle{display:none}
+html[data-theme="dark"] .icon-sun{display:block}
+html[data-theme="dark"] .icon-moon{display:none}
+html[data-theme="light"] .icon-sun{display:none}
+html[data-theme="light"] .icon-moon{display:block}
+@media(max-width:960px){
+  .site-nav{display:none;position:absolute;left:0;right:0;top:64px;margin:0;flex-direction:column;align-items:stretch;gap:2px;
+    padding:10px var(--gutter) 14px;background:var(--bg-soft);border-bottom:1px solid var(--border);box-shadow:var(--shadow-2)}
+  .site-nav.open{display:flex}
+  .site-nav a{height:44px;padding:0 12px;font-size:var(--fs-15)}
+  .nav-toggle{display:inline-flex}
+  .header-actions .header-cta{display:none}
+}
+@media(max-width:480px){.brand span{display:none}}
 
-  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
-  .card h3{margin:0 0 6px;font-size:16px}
-  .card p{margin:0;color:var(--muted);font-size:14px}
-  .card .cmd{margin-top:12px}
+/* ----- buttons ----- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:11px;border:1px solid var(--border-strong);background:var(--surface);color:var(--text);
+  font:600 var(--fs-15)/1 var(--font-sans);cursor:pointer;white-space:nowrap;transition:transform var(--dur) var(--ease),border-color var(--dur) var(--ease),background var(--dur) var(--ease),filter var(--dur) var(--ease)}
+.btn:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-1px)}
+.btn svg{width:16px;height:16px}
+.btn-primary{border-color:transparent;background:var(--btn-primary-bg);color:var(--btn-primary-ink)}
+.btn-primary:hover{border-color:transparent;filter:brightness(1.06)}
+.btn-ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn-ghost:hover{color:var(--text);background:var(--surface-2);border-color:transparent}
+.btn-sm{min-height:36px;padding:0 14px;font-size:var(--fs-14);border-radius:9px}
+.btn .ext::after{content:"↗";font-size:.85em;opacity:.8}
 
-  .install{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:22px}
-  .install .label{display:flex;align-items:center;gap:8px;font-weight:700;margin-bottom:4px}
-  .install .tag{font-size:12px;font-weight:600;color:var(--dim);border:1px solid var(--line);border-radius:6px;padding:1px 7px}
-  pre{margin:12px 0 0;background:var(--code);border:1px solid #18233a;border-radius:10px;padding:13px 14px;overflow:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#cfe0ff}
-  code{font:13px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
-  .cmd pre{margin:0}
-  .hint{font-size:13px;color:var(--dim);margin-top:8px}
+/* ----- hero ----- */
+.hero{padding:clamp(44px,6vw,84px) 0 clamp(28px,4vw,44px)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 13px;border-radius:var(--radius-full);border:1px solid var(--border-strong);background:var(--surface);
+  color:var(--accent-2);font-size:var(--fs-13);font-weight:600;letter-spacing:.01em;line-height:1.4}
+.eyebrow::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor;flex:none}
+.display{font-family:"Instrument Sans",var(--font-sans);font-size:clamp(36px,6vw,68px);line-height:1.05;letter-spacing:-.032em;font-weight:800;margin:var(--s-5) 0 var(--s-4)}
+.display .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.display:lang(zh-CN){letter-spacing:-.01em;line-height:1.14}
+.lede{font-size:clamp(17px,1.6vw,20px);line-height:1.62;color:var(--text-2);max-width:62ch}
+.lede:lang(zh-CN){line-height:1.8}
+.lede + .lede{margin-top:var(--s-3)}
+.cta-row{display:flex;flex-wrap:wrap;gap:var(--s-3);margin-top:var(--s-6)}
+.meta-row{display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:var(--s-4);color:var(--muted);font-size:var(--fs-13)}
+.meta-row span{display:inline-flex;align-items:center;gap:7px}
+.meta-row span::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--faint);flex:none}
+.badges{display:flex;flex-wrap:wrap;gap:var(--s-2);margin-top:var(--s-5)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:var(--radius-full);border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:var(--fs-13)}
+.badge b{color:var(--text);font-weight:700;font-variant-numeric:tabular-nums}
 
-  .tool{display:flex;flex-direction:column;gap:6px;padding:16px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
-  .tool code.t{color:var(--accent-2);font-size:13px;font-weight:600;word-break:break-all}
-  .tool p{margin:0;font-size:13.5px;color:var(--muted)}
-  .g5{display:grid;gap:12px;grid-template-columns:repeat(5,1fr)}
-  @media(max-width:900px){.g5{grid-template-columns:repeat(2,1fr)}}
-  @media(max-width:560px){.g5{grid-template-columns:1fr}}
+/* ----- stats ----- */
+.stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--s-3);margin-top:var(--s-7)}
+.stat{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:16px 18px;box-shadow:var(--shadow-1)}
+.stat b{display:block;font:700 var(--fs-31)/1.1 var(--font-mono);letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:var(--text)}
+.stat span{display:block;margin-top:6px;color:var(--muted);font-size:var(--fs-13);line-height:1.45}
+@media(max-width:900px){.stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stat b{font-size:var(--fs-25)}}
 
-  table{width:100%;border-collapse:collapse;font-size:14.5px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-  @media(max-width:620px){table{display:block;overflow-x:auto}}
-  th,td{text-align:left;padding:12px 16px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{font-size:12.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim);font-weight:700;background:var(--panel-2)}
-  tr:last-child td{border-bottom:0}
-  td .dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
-  .ok{background:var(--accent-2)} .wait{background:var(--warn)} .no{background:var(--dim)}
+/* ----- figures / screenshots ----- */
+.shot{margin:0;border:1px solid var(--border-strong);border-radius:var(--radius-xl);background:var(--bg-soft);overflow:hidden;box-shadow:var(--shadow-2)}
+.hero-shot{margin-top:var(--s-7)}
+.shot-bar{display:flex;align-items:center;gap:var(--s-2);height:36px;padding:0 14px;background:var(--surface);border-bottom:1px solid var(--border)}
+.shot-bar .dots{display:flex;gap:5px;flex:none}
+.shot-bar .dots i{display:block;width:9px;height:9px;border-radius:50%}
+.shot-bar .dots i:nth-child(1){background:#fb7185}
+.shot-bar .dots i:nth-child(2){background:#fbbf24}
+.shot-bar .dots i:nth-child(3){background:#34d399}
+.shot-bar em{font-style:normal;font-size:var(--fs-12);color:var(--muted);margin-left:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shot-bar a{margin-left:auto;flex:none;font-size:var(--fs-13);font-weight:600;white-space:nowrap}
+.shot img{width:100%;height:auto}
+.caption{margin:10px 2px 0;color:var(--faint);font-size:var(--fs-13)}
 
-  .flow{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:8px;border:1px solid var(--line);border-radius:var(--radius);overflow:hidden}
-  .flow div{padding:16px 18px;background:var(--panel);border-right:1px solid var(--line)}
-  .flow div:last-child{border-right:0}
-  .flow b{display:block;font-size:13px;color:var(--accent);margin-bottom:4px}
-  .flow span{font-size:13.5px;color:var(--muted)}
-  @media(max-width:800px){.flow{grid-template-columns:1fr 1fr}.flow div{border-bottom:1px solid var(--line)}}
+/* ----- sections ----- */
+.section{padding-block:var(--section-py)}
+.section-head{max-width:760px}
+.kicker{display:inline-block;margin-bottom:10px;color:var(--accent);font-size:var(--fs-12);font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.section-title{font-size:clamp(24px,3.2vw,36px);line-height:1.16;letter-spacing:-.02em;margin:0 0 var(--s-3)}
+.section-lede{color:var(--muted);font-size:var(--fs-17);max-width:var(--measure);line-height:1.7}
 
-  .note{border-left:3px solid var(--warn);background:rgba(255,180,84,.07);padding:14px 16px;border-radius:0 10px 10px 0;color:#f1dcc0;font-size:14.5px}
-  footer{padding:40px 0 56px;color:var(--dim);font-size:13.5px;border-top:1px solid var(--line)}
-  footer a{color:var(--muted)}
-  .foot-in{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px}
-  ul.clean{margin:0;padding-left:18px;color:var(--muted);font-size:14.5px}
-  ul.clean li{margin:4px 0}
+/* ----- grids ----- */
+.grid{display:grid;gap:var(--s-4);margin-top:var(--s-6)}
+.grid>*{min-width:0}
+.grid-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid-3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.grid-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.grid-5{grid-template-columns:repeat(5,minmax(0,1fr))}
+@media(max-width:1024px){.grid-4{grid-template-columns:repeat(2,minmax(0,1fr))}.grid-5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:860px){.grid-3{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.grid-2,.grid-3,.grid-4,.grid-5{grid-template-columns:minmax(0,1fr)}}
+.shots-2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4);margin-top:var(--s-6)}
+.shots-2>*{min-width:0}
+@media(max-width:820px){.shots-2{grid-template-columns:minmax(0,1fr)}}
 
-  .brand img{width:28px;height:28px;flex:none;border-radius:7px}
-  .hero-shot{margin:34px 0 0;border:1px solid rgba(148,178,255,.24);border-radius:16px;overflow:hidden;background:#070d1a;box-shadow:0 34px 80px rgba(2,6,18,.62),0 0 70px rgba(56,214,176,.08)}
-  .hero-shot .bar{display:flex;align-items:center;gap:6px;padding:0 12px;height:32px;background:rgba(10,17,32,.95);border-bottom:1px solid var(--line)}
-  .hero-shot .bar i{width:8px;height:8px;border-radius:50%;background:#2b3b5c;display:block}
-  .hero-shot .bar i:nth-child(1){background:#fb7185}.hero-shot .bar i:nth-child(2){background:#fbbf24}.hero-shot .bar i:nth-child(3){background:#34d399}
-  .hero-shot .bar em{margin-left:8px;font-style:normal;font-size:12px;color:var(--dim);letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .hero-shot .bar a{margin-left:auto;font-size:12.5px;white-space:nowrap}
-  .hero-shot img{display:block;width:100%;height:auto}
-  .shot-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0 0 22px}
-  .shot-grid .hero-shot{margin:0}
-  @media(max-width:820px){.shot-grid{grid-template-columns:1fr}}
+/* ----- cards ----- */
+.card{display:flex;flex-direction:column;gap:var(--s-2);background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--s-5);box-shadow:var(--shadow-1);min-width:0}
+.card h3{font-size:var(--fs-17);font-weight:650;letter-spacing:-.01em;line-height:1.4}
+.card p{color:var(--muted);font-size:var(--fs-15);line-height:1.7}
+.card ul{margin:0;padding-left:18px;color:var(--muted);font-size:var(--fs-15);line-height:1.75}
+.card li{margin:4px 0}
+.card li b{color:var(--text)}
+.cap .cap-top{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;margin-bottom:2px}
+.cap h3{font-size:var(--fs-16)}
+.cap code{font-size:var(--fs-12)}
+.tile{display:flex;flex-direction:column;gap:6px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:var(--s-5);box-shadow:var(--shadow-1);min-width:0;color:var(--text);transition:border-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.tile:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-2px)}
+.tile b{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:var(--fs-16);color:var(--text)}
+.tile b::after{content:"→";color:var(--accent);font-weight:600;flex:none}
+.tile span{color:var(--muted);font-size:var(--fs-14);line-height:1.65}
+
+/* ----- code ----- */
+code{font-family:var(--font-mono);font-size:.875em;background:var(--surface-2);border:1px solid var(--border);border-radius:6px;padding:1px 6px;color:var(--text)}
+.code{position:relative;margin-top:var(--s-3)}
+.code pre{margin:0;background:var(--code-bg);color:var(--code-ink);border:1px solid var(--code-border);border-radius:var(--radius-md);padding:14px 16px;overflow:auto;font:var(--fs-13)/1.62 var(--font-mono);tab-size:2}
+.code pre code{background:transparent;border:0;padding:0;color:inherit;font-size:inherit}
+.copy-btn{position:absolute;top:8px;right:8px;height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--code-border);background:var(--surface);color:var(--muted);font:600 var(--fs-12)/1 var(--font-sans);cursor:pointer;transition:color var(--dur) var(--ease),border-color var(--dur) var(--ease)}
+.copy-btn:hover{color:var(--text);border-color:var(--border-strong)}
+.code pre:has(.copy-btn){padding-right:76px}
+.code.has-copy pre{padding-right:76px}
+.code.has-copy .copy-btn{top:10px;right:10px}
+
+/* ----- callout ----- */
+.callout{display:flex;flex-direction:column;gap:4px;margin-top:var(--s-5);padding:16px 20px;border:1px solid var(--border);border-left:3px solid var(--warn);border-radius:var(--radius-md);background:var(--surface);color:var(--text-2);font-size:var(--fs-14);line-height:1.75}
+.callout strong{color:var(--text);font-weight:700}
+.callout p{max-width:var(--measure)}
+.callout.info{border-left-color:var(--accent)}
+
+/* ----- flow ----- */
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:var(--s-5);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;background:var(--surface);box-shadow:var(--shadow-1)}
+.flow>div{padding:18px 20px;border-right:1px solid var(--border);min-width:0}
+.flow>div:last-child{border-right:0}
+.flow b{display:block;margin-bottom:4px;color:var(--accent);font-size:var(--fs-13);letter-spacing:.01em}
+.flow span{display:block;color:var(--muted);font-size:var(--fs-14);line-height:1.55}
+@media(max-width:820px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow>div:nth-child(2){border-right:0}.flow>div:nth-child(-n+2){border-bottom:1px solid var(--border)}}
+@media(max-width:480px){.flow{grid-template-columns:minmax(0,1fr)}.flow>div{border-right:0;border-bottom:1px solid var(--border)}.flow>div:last-child{border-bottom:0}}
+
+/* ----- tables ----- */
+.table-wrap{margin-top:var(--s-5);border:1px solid var(--border);border-radius:var(--radius-lg);overflow-x:auto;background:var(--surface);box-shadow:var(--shadow-1);-webkit-overflow-scrolling:touch}
+table{border-collapse:collapse;width:100%;min-width:560px;font-size:var(--fs-14)}
+th,td{padding:12px 16px;text-align:left;vertical-align:top;border-bottom:1px solid var(--border)}
+thead th{background:var(--surface-2);color:var(--muted);font-size:var(--fs-12);font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+tbody td{color:var(--text-2);line-height:1.55}
+tbody tr:last-child td{border-bottom:0}
+td strong{color:var(--text);font-weight:600}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:8px;vertical-align:1px}
+.dot-ok{background:var(--ok)}
+.dot-wait{background:var(--warn)}
+.dot-no{background:var(--faint)}
+
+/* ----- FAQ ----- */
+.faq{display:grid;gap:10px;margin-top:var(--s-6)}
+.faq details{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:0 20px;box-shadow:var(--shadow-1)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0;cursor:pointer;list-style:none;color:var(--text);font-weight:600;font-size:var(--fs-16);line-height:1.5}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";flex:none;color:var(--muted);font-size:20px;font-weight:400;line-height:1}
+.faq details[open] summary::after{content:"–"}
+.faq details[open]{border-color:var(--border-strong)}
+.faq .answer{padding:0 0 18px;color:var(--muted);font-size:var(--fs-15);line-height:1.75;max-width:var(--measure)}
+
+/* ----- downloads ----- */
+.dl-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--s-4);margin-top:var(--s-5)}
+@media(max-width:640px){.dl-grid{grid-template-columns:minmax(0,1fr)}}
+.dl{display:flex;flex-direction:column;gap:4px;padding:var(--s-5);border:1px solid var(--border);border-radius:var(--radius-lg);background:var(--surface);box-shadow:var(--shadow-1);color:var(--text);transition:border-color var(--dur) var(--ease),transform var(--dur) var(--ease)}
+.dl:hover{text-decoration:none;border-color:var(--accent);transform:translateY(-2px)}
+.dl b{font-size:var(--fs-16)}
+.dl span{color:var(--muted);font:var(--fs-12)/1.6 var(--font-mono);overflow-wrap:anywhere}
+.dl em{font-style:normal;color:var(--accent);font-size:var(--fs-13);font-weight:600;margin-top:6px}
+
+/* ----- document pages (legal / support) ----- */
+.doc-layout{display:grid;grid-template-columns:216px minmax(0,1fr);gap:var(--s-7);align-items:start;margin-top:var(--s-6)}
+.toc{position:sticky;top:88px;border-left:1px solid var(--border);padding-left:var(--s-4);font-size:var(--fs-13)}
+.toc b{display:block;margin-bottom:8px;color:var(--faint);font-size:var(--fs-12);letter-spacing:.12em;text-transform:uppercase}
+.toc a{display:block;padding:5px 0;color:var(--muted);line-height:1.45}
+.toc a:hover{color:var(--text);text-decoration:none}
+.toc .toc-sep{margin-top:12px;padding-top:10px;border-top:1px solid var(--border)}
+@media(max-width:860px){.doc-layout{grid-template-columns:minmax(0,1fr);gap:var(--s-5)}.toc{position:static;border-left:0;padding:14px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface)}}
+.doc{min-width:0}
+.doc h2{font-size:var(--fs-25);line-height:1.3;letter-spacing:-.01em;margin:var(--s-7) 0 var(--s-3);scroll-margin-top:96px}
+.doc h2:first-child{margin-top:0}
+.doc h2 .h-muted{color:var(--faint);font-weight:600}
+.doc h3{font-size:var(--fs-17);margin:var(--s-5) 0 var(--s-2)}
+.doc p{color:var(--text-2);max-width:var(--measure);margin:0 0 var(--s-3);font-size:var(--fs-15);line-height:1.8}
+.doc ul,.doc ol{margin:0 0 var(--s-3);padding-left:20px;color:var(--text-2);font-size:var(--fs-15);line-height:1.8;max-width:var(--measure)}
+.doc li{margin:4px 0}
+.doc b,.doc strong{color:var(--text)}
+.doc .lang-sep{margin-top:var(--s-8);padding-top:var(--s-6);border-top:1px solid var(--border)}
+
+/* ----- footer ----- */
+.site-footer{margin-top:var(--s-8);padding:var(--s-7) 0 var(--s-5);border-top:1px solid var(--border);background:var(--surface)}
+.footer-grid{display:grid;grid-template-columns:1.5fr repeat(3,minmax(0,1fr));gap:var(--s-6)}
+.footer-brand .brand{white-space:normal}
+.footer-brand p{margin-top:var(--s-3);color:var(--muted);font-size:var(--fs-14);line-height:1.7;max-width:36ch}
+.footer-col h2{margin:0 0 var(--s-3);color:var(--faint);font-size:var(--fs-12);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.footer-col a{display:block;padding:4px 0;color:var(--muted);font-size:var(--fs-14)}
+.footer-col a:hover{color:var(--text);text-decoration:none}
+.footer-bottom{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 24px;margin-top:var(--s-6);padding-top:var(--s-4);border-top:1px solid var(--border);color:var(--faint);font-size:var(--fs-13);line-height:1.7}
+.footer-bottom code{font-size:var(--fs-12)}
+@media(max-width:900px){.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.footer-grid{grid-template-columns:minmax(0,1fr);gap:var(--s-5)}}
+
+/* ----- motion / print ----- */
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}html{scroll-behavior:auto}}
+@media print{.site-header,.site-footer,.copy-btn,.nav-toggle,.lang-btn,.icon-btn,.cta-row{display:none!important}body{background:#fff;color:#000}.shot{box-shadow:none}.card,.tile,.table-wrap{box-shadow:none}}
+
+
+@keyframes arb-rise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes arb-pop{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
+.js .hero>*{animation:arb-rise .62s var(--ease) both}
+.js .hero>:nth-child(1){animation-delay:.02s}
+.js .hero>:nth-child(2){animation-delay:.07s}
+.js .hero>:nth-child(3){animation-delay:.12s}
+.js .hero>:nth-child(4){animation-delay:.17s}
+.js .hero>:nth-child(5){animation-delay:.21s}
+.js .hero>:nth-child(6){animation-delay:.25s}
+.js .hero>:nth-child(7){animation-delay:.3s}
+.js .hero .shot{animation-name:arb-pop}
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .55s var(--ease),transform .55s var(--ease)}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){
+  .js .hero>*,.js .reveal{animation:none!important;opacity:1!important;transform:none!important;transition:none!important}
+  html{scroll-behavior:auto}
+}
+@media print{.js .hero>*,.js .reveal{animation:none!important;opacity:1!important;transform:none!important}}
+
+
+/* ----- motion media (animated WebP tour + quick-start video) ----- */
+.media-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:var(--s-4);margin-top:var(--s-6);align-items:start}
+.media-grid>*,.media-item{min-width:0}
+.media-item{display:flex;flex-direction:column}
+@media(max-width:860px){.media-grid{grid-template-columns:minmax(0,1fr)}}
+.shot video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#060912;border:0}
+.shot img.anim{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#060912}
+.media-link{display:inline-flex;align-items:center;gap:6px;margin-top:8px;font-size:var(--fs-13);font-weight:600}
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header"><div class="container bar"><a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>AllWays Reconcile Board</span></a><nav class="site-nav" id="site-nav" aria-label="Primary"><a href="#install">Install</a><a href="#demo">Demo</a><a href="#tools">MCP tools</a><a href="#how">How it works</a><a href="#security">Security</a><a href="#status">Status</a></nav><div class="header-actions"><button class="icon-btn" id="theme-toggle" type="button" data-label-light="Switch to light theme" data-label-dark="Switch to dark theme" aria-label="Switch to dark theme"><svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a6.6 6.6 0 0 0 9.8 9.8z"/></svg></button><a class="icon-btn" href="https://github.com/Songsong13667288759/six-way-reconcile" aria-label="GitHub" title="GitHub" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.36-3.87-1.36-.53-1.33-1.29-1.69-1.29-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.04 1.78 2.72 1.27 3.38.97.1-.75.4-1.27.73-1.56-2.55-.29-5.23-1.28-5.23-5.68 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.41-2.69 5.38-5.25 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></a><a class="btn btn-primary btn-sm header-cta" href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.1">Download v8.5.1</a><button class="icon-btn nav-toggle" id="nav-toggle" type="button" aria-controls="site-nav" aria-expanded="false" aria-label="Open navigation menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button></div></div></header>
+<main id="main" class="container">
 
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top">
-      <img src="assets/icon.svg" alt="" width="28" height="28">
-      <span>AllWays Reconcile Board</span>
-    </a>
-    <nav class="nav-links">
-      <a href="#install">Install</a>
-      <a href="#demo">Demo</a>
-      <a href="#tools">MCP tools</a>
-      <a href="#how">How it works</a>
-      <a href="#security">Security</a>
-      <a href="#status">Status</a>
-      <a href="https://github.com/Songsong13667288759/six-way-reconcile">GitHub</a>
-    </nav>
+<section class="hero">
+  <span class="eyebrow">v8.5.1 · T0 Data Insight · MIT · Python 3 standard library only</span>
+  <h1 class="display">Offline, audit-grade <span class="grad">six-way reconciliation</span> for your AI agent.</h1>
+  <p class="lede">A local reconciliation engine, SHA-256 audit chain, reversible context folding, variance root-cause attribution with bounded forecast, a release-readiness evidence pack and a masked security audit — delivered as a Claude Code plugin, a Gemini CLI extension, a WorkBuddy plugin and a plain MCP stdio server. Zero network. Zero credentials. Zero telemetry.</p>
+  <div class="cta-row">
+    <a class="btn btn-primary" href="#install">Install in one command</a>
+    <a class="btn" href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.1">Download v8.5.1</a>
+    <a class="btn" href="vendors.html">8 vendor packages</a>
+    <a class="btn btn-ghost" href="https://github.com/Songsong13667288759/six-way-reconcile/blob/main/README_EN.md">Read the docs</a>
   </div>
-</header>
-
-<main id="top">
-  <div class="hero">
-    <div class="wrap">
-      <span class="pill">v8.5.1 · T0 Data Insight · MIT · runs on Python 3 stdlib only</span>
-      <h1>Offline, audit-grade <span>six-way reconciliation</span> for your AI agent.</h1>
-      <p class="lede">A local reconciliation engine, SHA-256 audit chain, reversible context folding, variance root-cause attribution with bounded forecast, a release-readiness evidence pack and a masked security audit — delivered as a Claude Code plugin, a Gemini CLI extension, a WorkBuddy plugin and a plain MCP stdio server. Zero network. Zero credentials. Zero telemetry.</p>
-      <p class="lede"><strong>Launch positioning</strong> — AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.</p>
-      <div class="cta">
-        <a class="btn primary" href="#install">Install in one command</a>
-        <a class="btn" href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.1">Download v8.5.1</a>
-        <a class="btn" href="vendors.html">8 vendor packages</a>
-        <a class="btn" href="https://github.com/Songsong13667288759/six-way-reconcile/blob/main/README_EN.md">Read the docs</a>
-      </div>
-      <div class="badges">
-        <span class="badge"><b>6</b> reconciliation dimensions</span>
-        <span class="badge"><b>13</b> MCP tools</span>
-        <span class="badge"><b>15</b> bundled capabilities</span>
-        <span class="badge"><b>8</b> function pillars</span>
-        <span class="badge"><b>0</b> network imports</span>
-        <span class="badge"><b>0</b> dynamic code calls</span>
-        <span class="badge"><b>0</b> hard-coded secrets</span>
-      </div>
-      <figure class="hero-shot">
-        <div class="bar"><i></i><i></i><i></i><em>demo-insight-en.html · real run on the bundled finance fixture · 0.02 s</em><a href="demo-insight-en.html">Open live demo →</a></div>
-        <img src="assets/shot-insight-en.png" alt="T0 Data Insight panoramic board: health score 100/100, six ring meters at 100%, SHA-256 audit chain verified 2/2, security risk LOW" width="1440" height="900">
-      </figure>
-    </div>
+  <div class="badges" aria-label="Key facts">
+    <span class="badge"><b>6</b> reconciliation dimensions</span>
+    <span class="badge"><b>13</b> MCP tools</span>
+    <span class="badge"><b>15</b> bundled capabilities</span>
+    <span class="badge"><b>8</b> function pillars</span>
+    <span class="badge"><b>0</b> network imports</span>
+    <span class="badge"><b>0</b> dynamic code calls</span>
+    <span class="badge"><b>0</b> hard-coded secrets</span>
   </div>
+  <figure class="shot hero-shot"><div class="shot-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><em>demo-insight-en.html · real run on the bundled finance fixture · 0.02 s</em><a href="demo-insight-en.html">Open live demo →</a></div><img src="assets/shot-insight-en.png" alt="T0 Data Insight panoramic board: health score 100/100, six ring meters at 100%, SHA-256 audit chain verified 2/2, security risk LOW" width="1440" height="900"></figure><p class="caption">Real run on the bundled finance fixture (synthetic data, no real ledger): health score 100/100, six ring meters at 100%, audit chain 2/2, security risk LOW.</p>
+</section>
 
-  <section id="install">
-    <div class="wrap">
-      <div class="kicker">Install</div>
-      <h2>Four ecosystems, one repository</h2>
-      <p class="sub">The repo root carries manifests for each client. Whichever agent you use, the same local engine and the same 13 MCP tools come along.</p>
+<section class="section" id="boundaries" aria-labelledby="boundaries-title">
+  <div class="section-head">
+    <span class="kicker">Boundaries</span>
+    <h2 class="section-title" id="boundaries-title">Read this before you install</h2>
+  </div>
+  <div class="callout">
+    <strong>Honest boundary</strong>
+    <p>This is a local, bounded reconciliation and hygiene toolkit — not a penetration test, legal advice, an audit opinion or a compliance certificate. Mappings to PRC Cybersecurity / Data Security Law, PIPL, GDPR Art. 5/25 and OWASP ASVS are references only. A clean scan does not prove the absence of a leak, reconciliation only describes files inside the workspace you pass in, and the 16 vendor packages are distributed from GitHub Releases without vendor endorsement or marketplace approval.</p>
+  </div>
+</section>
 
-      <div class="grid g2">
-        <div class="install">
-          <div class="label">Claude Code <span class="tag">plugin marketplace</span></div>
-          <div class="cmd"><pre>/plugin marketplace add Songsong13667288759/six-way-reconcile
-/plugin install allways-reconcile-board@allways-reconcile</pre></div>
-          <div class="hint">Or: <code>claude plugin marketplace add Songsong13667288759/six-way-reconcile</code></div>
-        </div>
-        <div class="install">
-          <div class="label">Gemini CLI <span class="tag">extension</span></div>
-          <div class="cmd"><pre>gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile</pre></div>
-          <div class="hint">Exposes the <code>reconcile</code> MCP server and loads <code>GEMINI.md</code> context.</div>
-        </div>
-        <div class="install">
-          <div class="label">WorkBuddy / CodeBuddy <span class="tag">plugin marketplace</span></div>
-          <div class="cmd"><pre>/plugin marketplace add https://github.com/Songsong13667288759/six-way-reconcile
-/plugin install six-way-reconcile@allways-reconcile</pre></div>
-          <div class="hint">Plugin identifier <code>six-way-reconcile</code>; display name “T0数据洞察 / T0 Data Insight”.</div>
-        </div>
-        <div class="install">
-          <div class="label">Any MCP client <span class="tag">stdio</span></div>
-          <div class="cmd"><pre>{
-  "mcpServers": {
-    "reconcile": {
-      "command": "python3",
-      "args": ["/path/to/six-way-reconcile/mcp/server.py"]
+<section class="section" id="install" aria-labelledby="install-title">
+  <div class="section-head">
+    <span class="kicker">Install</span>
+    <h2 class="section-title" id="install-title">Four ecosystems, one repository</h2>
+    <p class="section-lede">The repo root carries manifests for each client. Whichever agent you use, the same local engine and the same 13 MCP tools come along.</p>
+  </div>
+  <div class="grid grid-2">
+    <div class="card"><h3>Claude Code <code>plugin marketplace</code></h3><div class="code has-copy"><button class="copy-btn" type="button" data-copied="Copied" data-fail="Copy failed">Copy</button><pre><code>/plugin marketplace add Songsong13667288759/six-way-reconcile
+/plugin install allways-reconcile-board@allways-reconcile</code></pre></div><p>Or: <code>claude plugin marketplace add Songsong13667288759/six-way-reconcile</code></p></div><div class="card"><h3>Gemini CLI <code>extension</code></h3><div class="code has-copy"><button class="copy-btn" type="button" data-copied="Copied" data-fail="Copy failed">Copy</button><pre><code>gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile</code></pre></div><p>Exposes the <code>reconcile</code> MCP server and loads <code>GEMINI.md</code> context.</p></div><div class="card"><h3>WorkBuddy / CodeBuddy <code>plugin marketplace</code></h3><div class="code has-copy"><button class="copy-btn" type="button" data-copied="Copied" data-fail="Copy failed">Copy</button><pre><code>/plugin marketplace add https://github.com/Songsong13667288759/six-way-reconcile
+/plugin install six-way-reconcile@allways-reconcile</code></pre></div><p>Plugin identifier <code>six-way-reconcile</code>; display name “T0数据洞察 / T0 Data Insight”.</p></div><div class="card"><h3>Any MCP client <code>stdio</code></h3><div class="code has-copy"><button class="copy-btn" type="button" data-copied="Copied" data-fail="Copy failed">Copy</button><pre><code>{
+  &quot;mcpServers&quot;: {
+    &quot;reconcile&quot;: {
+      &quot;command&quot;: &quot;python3&quot;,
+      &quot;args&quot;: [&quot;/path/to/six-way-reconcile/mcp/server.py&quot;]
     }
   }
-}</pre></div>
-          <div class="hint">No API key, no account, no outbound connection is needed or used.</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="tools">
-    <div class="wrap">
-      <div class="kicker">MCP surface</div>
-      <h2>Thirteen read-mostly tools over stdio</h2>
-      <p class="sub">Zero-auth, zero-network, workspace-bounded paths, explicit annotations on every tool.</p>
-      <div class="g5">
-        <div class="tool"><code class="t">six_way_reconcile</code><p>Run the six-dimension reconciliation; writes summary and audit event.</p></div>
-        <div class="tool"><code class="t">render_dashboard</code><p>Self-contained HTML board in zh / en / bilingual.</p></div>
-        <div class="tool"><code class="t">verify_audit_chain</code><p>Recompute the SHA-256 chain event by event; detect tampering.</p></div>
-        <div class="tool"><code class="t">security_audit</code><p>Source baseline + masked workspace scan; risk high / medium / low.</p></div>
-        <div class="tool"><code class="t">t0_ledger</code><p>T0 clear / T0 settle, six Token-named data-insight ledgers (Token Consumption / Breakdown / Cost Settlement / Quota Position / Call Voucher / Unattributed Variance) and four six-ledger groups.</p></div>
-        <div class="tool"><code class="t">variance_attribution</code><p>Root-cause attribution (nine structural causes + explicit residuals) and a bounded OLS trend forecast with 90% interval.</p></div>
-        <div class="tool"><code class="t">release_readiness</code><p>Nine weighted readiness checks (score / grade) plus an optional deterministic compliance evidence ZIP.</p></div>
-        <div class="tool"><code class="t">capability_catalog</code><p>Search the 15-capability catalog and market feed.</p></div>
-        <div class="tool"><code class="t">list_industry_profiles</code><p>Industry profiles with maturity status.</p></div>
-        <div class="tool"><code class="t">context_ledger</code><p>Layered context ledger with exact originals kept.</p></div>
-        <div class="tool"><code class="t">context_fold</code><p>Reversible fold / refold / unfold / search / status.</p></div>
-        <div class="tool"><code class="t">inspect_context</code><p>Composition and trend inspection (track / trend).</p></div>
-        <div class="tool"><code class="t">render_workbench</code><p>Offline sidebar workbench HTML, 7 tabs, dark mode.</p></div>
-      </div>
-      <p class="hint" style="margin-top:14px">The v8.5.1 "Aurora Glass" panoramic insight board is generated by the bundled script <code>render_insight.py</code>: animated health gauge, six ring meters, verdict trend chart, 26-week activity heat-map, a <strong>T0 clear / settle</strong> section with six Token-named data-insight ledgers (Token Consumption · Token Breakdown · Cost Settlement · Quota Position · Call Voucher · Unattributed Variance) and four six-slot groups (Token mix · Latency · Invocation · Cost), dark/light themes — zero external assets, zero network. v8.5.1 also bundles <code>variance_attrib.py</code> (attribution + forecast) and <code>release_readiness.py</code> (readiness + evidence pack), completing all eight function pillars.</p>
-    </div>
-  </section>
-
-  <section id="demo">
-    <div class="wrap">
-      <div class="kicker">Live demo</div>
-      <h2>See a real run before installing</h2>
-      <p class="sub">Synthetic finance fixture built by the plugin's own test builder — no real ledger, account or personal data. One command, 0.02 s, PASS 6 / WARN 0 / FAIL 0.</p>
-      <div class="shot-grid">
-        <figure class="hero-shot">
-          <div class="bar"><i></i><i></i><i></i><em>demo-insight-zh.html · 中文界面</em><a href="demo-insight-zh.html">打开 →</a></div>
-          <img src="assets/shot-insight-zh.png" alt="T0 数据洞察全景洞察看板（中文）：健康分 100、六维环形仪表 100%、审计链 2/2、安全风险 LOW" width="1440" height="900" loading="lazy">
-        </figure>
-        <figure class="hero-shot">
-          <div class="bar"><i></i><i></i><i></i><em>demo-dashboard-en.html · classic board</em><a href="demo-dashboard-en.html">打开 →</a></div>
-          <img src="assets/shot-dashboard-en.png" alt="Six-way reconciliation dashboard: verdict banner, six dimensions, ledgers and layers" width="1440" height="900" loading="lazy">
-        </figure>
-      </div>
-      <div class="grid g3">
-        <div class="card">
-          <h3><a href="demo-insight-en.html">Panoramic insight board →</a></h3>
-          <p><strong>v8.5.1 — eight pillars complete.</strong> Health score 100/100 · six ring meters at 100% · SHA-256 audit chain verified 2/2 · T0 six ledgers 6/6 PASS · four six-ledger groups 24/24 slots PASS · security risk LOW · dark / light theme toggle. <a href="demo-insight-zh.html">中文预览 →</a></p>
-        </div>
-        <div class="card">
-          <h3><a href="demo-dashboard-en.html">Six-way dashboard →</a></h3>
-          <p>Verdict, six dimensions with measured values and notes, four ledgers × four layers, P0–P2 platform interfaces, and the explicit boundaries.</p>
-        </div>
-        <div class="card">
-          <h3>Reproduce locally</h3>
-          <p>Clone, then run on the bundled fixture:</p>
-          <pre>python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en
-python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html</pre>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section id="how">
-    <div class="wrap">
-      <div class="kicker">How it works</div>
-      <h2>Four ledgers × four layers × six dimensions</h2>
-      <p class="sub">Reconciliation control logic, applied to whatever ledgers you point it at. Music is the first verified profile — not a prerequisite. Any of the 360 lines can be added through <code>profiles/industries.json</code>.</p>
-      <div class="flow">
-        <div><b>Real-time clear</b><span>Idempotent event aggregation and exception reversals</span></div>
-        <div><b>Reconcile</b><span>Six-dimension cross-verification with evidence gating</span></div>
-        <div><b>Real-time settle</b><span>Second-level write-back to the settlement ledger</span></div>
-        <div><b>Evidence</b><span>100% explainable variances, chained in the audit log</span></div>
-      </div>
-      <div class="grid g3" style="margin-top:18px">
-        <div class="card"><h3>Evidence gating</h3><p>Missing inventory, manifest or ownership evidence produces <code>WARN — cannot confirm</code>. An empty workspace returns <code>0 PASS / 6 WARN / 0 FAIL</code>. No fabricated passes.</p></div>
-        <div class="card"><h3>Real ledger formats</h3><p>CSV, JSON, XLSX (stdlib reader), OFD, XML, EML and more — 20 file types, 14 magic-header families. Zero-byte files fail.</p></div>
-        <div class="card"><h3>Declarative tie-out</h3><p>Amount rules (amount or qty × unit, with tolerance) and date-limit rules with business-day math. Variance CSV included.</p></div>
-        <div class="card"><h3>Audit chain</h3><p>Every run appends a SHA-256-chained event. Trend charts, 12-week activity heatmap, pass / warn / fail and risk trend on the board.</p></div>
-        <div class="card"><h3>Baseline drift</h3><p>Save a baseline and compare later runs: new FAIL, new WARN, resolved, <code>drift_count</code>.</p></div>
-        <div class="card"><h3>Reversible context folds</h3><p>Extractive digest blocks with exact originals in a content-addressed store; <code>unfold</code> verifies integrity and exits 3 on tampering.</p></div>
-        <div class="card"><h3>Variance attribution &amp; forecast</h3><p><code>variance_attrib.py</code> maps variances to nine structural causes (duplicate, missing side, timing, rounding, unit scale, billing/cache, data quality, rule error) with explicit residuals; the daily series gets an OLS trend, holdout backtest and 90% interval — never a fabricated forecast.</p></div>
-        <div class="card"><h3>Release readiness &amp; evidence pack</h3><p><code>release_readiness.py</code> scores nine weighted checks (manifest, editions, catalog, MCP contract, docs, offline baseline, checksums, tests, hygiene). Missing evidence yields WARN, never a fake PASS; export a deterministic evidence ZIP.</p></div>
-      </div>
-    </div>
-  </section>
-
-  <section id="security">
-    <div class="wrap">
-      <div class="kicker">Security model</div>
-      <h2>Local-first, masked by design</h2>
-      <p class="sub">The bundled <code>modules/netsec_guard.py</code> audits the plugin itself and the workspace it inspects.</p>
-      <div class="grid g2">
-        <div class="card">
-          <h3>Source baseline</h3>
-          <ul class="clean">
-            <li>0 network client imports in bundled runtime scripts</li>
-            <li>0 dynamic code execution (<code>eval</code>, <code>exec</code>, <code>os.system</code>, <code>popen</code>)</li>
-            <li><code>subprocess</code> only in a disclosed allowlist, fixed argv, no shell</li>
-            <li>0 hard-coded credential literals, 0 sensitive filenames</li>
-          </ul>
-        </div>
-        <div class="card">
-          <h3>Workspace scan</h3>
-          <ul class="clean">
-            <li>Private keys, cloud / API tokens, JWTs, password assignments, resident IDs, bank cards, phones, e-mails, <code>.env</code> / key files</li>
-            <li>Every hit is masked as <code>••••[length]</code> — raw values are never printed, written or stored</li>
-            <li>Bounded scan (default 400 files / 200 KB per file), masked findings only</li>
-            <li>Risk levels <code>high</code> / <code>medium</code> / <code>low</code>; exit 1 on high</li>
-          </ul>
-        </div>
-      </div>
-      <p class="note" style="margin-top:18px">This is a hygiene checklist, not a penetration test, legal advice or a compliance certificate. Mappings to PRC Cybersecurity / Data Security Law, PIPL, GDPR Art. 5/25 and OWASP ASVS are references only.</p>
-    </div>
-  </section>
-
-  <section id="status">
-    <div class="wrap">
-      <div class="kicker">Release status</div>
-      <h2>What is live, what is pending</h2>
-      <p class="sub">No listing, approval, download count or endorsement is claimed anywhere it has not been verified.</p>
-      <table>
-        <thead><tr><th>Channel</th><th>Status</th><th>Notes</th></tr></thead>
-        <tbody>
-          <tr><td>GitHub source &amp; Release v8.5.1</td><td><span class="dot ok"></span>Live</td><td>Plugin source, CN / global edition ZIPs, 16-vendor bundle</td></tr>
-          <tr><td>GitHub Pages (this site)</td><td><span class="dot ok"></span>Live</td><td>Static, no trackers, no external assets</td></tr>
-          <tr><td>Claude Code marketplace (via Git URL)</td><td><span class="dot ok"></span>Installable</td><td><code>.claude-plugin/marketplace.json</code> in repo root</td></tr>
-          <tr><td>Gemini CLI extension (via Git URL)</td><td><span class="dot ok"></span>Installable</td><td><code>gemini-extension.json</code> in repo root</td></tr>
-          <tr><td>WorkBuddy / CodeBuddy plugin marketplace</td><td><span class="dot ok"></span>Installable</td><td>Repository doubles as plugin marketplace</td></tr>
-          <tr><td>Anthropic · OpenAI · Google · Amazon marketplaces</td><td><span class="dot wait"></span>Not submitted</td><td>Per-vendor packages built and marked <code>distribution-package-ready</code>; no endorsement claimed</td></tr>
-          <tr><td>TensorBlock MCP Index (community directory)</td><td><span class="dot wait"></span>Submitted</td><td>Issue #12509 → automated PR #12510, awaiting maintainer merge</td></tr>
-          <tr><td>Awesome-MCP-ZH (community list, zh)</td><td><span class="dot wait"></span>Submitted</td><td>PR #1971, awaiting maintainer merge</td></tr>
-          <tr><td>MCP registry namespace</td><td><span class="dot no"></span>Not listed</td><td>Requires a verified namespace and a hosted package or remote endpoint</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-</main>
-
-<footer>
-  <div class="wrap foot-in">
-    <div>
-      <a href="https://github.com/Songsong13667288759/six-way-reconcile">Source</a> ·
-      <a href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.1">Release v8.5.1</a> ·
-      <a href="https://github.com/Songsong13667288759/six-way-reconcile/blob/main/README_EN.md">Docs</a> ·
-      <a href="https://github.com/Songsong13667288759/six-way-reconcile/blob/main/LICENSE">MIT License</a>
-    </div>
-    <div>AllWays Reconcile Board · T0 Data Insight — zero network, zero credentials, zero telemetry.</div>
+}</code></pre></div><p>No API key, no account, no outbound connection is needed or used.</p></div>
   </div>
-</footer>
+</section>
+
+<section class="section" id="demo" aria-labelledby="demo-title">
+  <div class="section-head">
+    <span class="kicker">Live demo</span>
+    <h2 class="section-title" id="demo-title">See a real run before installing</h2>
+    <p class="section-lede">Synthetic finance fixture built by the plugin's own test builder — no real ledger, account or personal data. One command, 0.02 s, PASS 6 / WARN 0 / FAIL 0.</p>
+  </div>
+  <div class="shots-2">
+    <figure class="shot"><div class="shot-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><em>demo-insight-en.html · panoramic insight board</em><a href="demo-insight-en.html">Open →</a></div><img src="assets/shot-insight-en.png" alt="Panoramic T0 Data Insight board in English: health score 100, six ring meters, trend and heatmap" width="1440" height="900" loading="lazy"></figure>
+    <figure class="shot"><div class="shot-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><em>demo-dashboard-en.html · classic six-way board</em><a href="demo-dashboard-en.html">Open →</a></div><img src="assets/shot-dashboard-en.png" alt="Six-way reconciliation dashboard: verdict, six dimensions, ledgers and layers" width="1440" height="900" loading="lazy"></figure>
+  </div>
+  <div class="grid grid-3">
+    <div class="card">
+      <h3><a href="demo-insight-en.html">Panoramic insight board →</a></h3>
+      <p><strong>v8.5.1 — eight pillars complete.</strong> Health score 100/100 · six ring meters at 100% · SHA-256 audit chain verified 2/2 · T0 six ledgers 6/6 PASS · four six-ledger groups 24/24 slots PASS · security risk LOW · dark / light theme toggle. <a href="demo-insight-zh.html">中文预览 →</a></p>
+    </div>
+    <div class="card">
+      <h3><a href="demo-dashboard-en.html">Six-way dashboard →</a></h3>
+      <p>Verdict, six dimensions with measured values and notes, four ledgers × four layers, P0–P2 platform interfaces, and the explicit boundaries.</p>
+    </div>
+    <div class="card">
+      <h3>Reproduce locally</h3>
+      <p>Clone, then run on the bundled fixture:</p>
+      <div class="code has-copy"><button class="copy-btn" type="button" data-copied="Copied" data-fail="Copy failed">Copy</button><pre><code>python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en
+python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html</code></pre></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="motion" aria-labelledby="motion-title">
+  <div class="section-head">
+    <span class="kicker">Motion &amp; video</span>
+    <h2 class="section-title" id="motion-title">Watch the board, then the quick start</h2>
+    <p class="section-lede">Two self-hosted recordings, no external player or CDN: a 9.9-second auto-tour of the panoramic board (animated WebP, 1.5 MB) and a 14-second quick start from the landing page to the light theme (H.264 MP4, 1.7 MB, no audio track, static poster).</p>
+  </div>
+  <div class="media-grid">
+    <div class="media-item"><figure class="shot"><div class="shot-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><em>demo-insight-en.html · 9.9 s auto-tour (animated WebP)</em><a href="demo-insight-en.html">Open full demo →</a></div><img class="anim" src="assets/demo-tour-en.webp" alt="Animated tour of the English T0 Data Insight board: dimensions, trend, checks, security, T0 and actions sections, then the light theme" width="960" height="540" loading="lazy" decoding="async"></figure><p class="caption">Recorded from demo-insight-en.html (synthetic fixture): scrolls through dimensions, trend, checks, security, T0 and actions, then switches to the light theme.</p></div>
+    <div class="media-item"><figure class="shot"><div class="shot-bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><em>quickstart-en.mp4 · 14 s quick start (no audio)</em></div><video aria-label="quickstart-en.mp4 · 14 s quick start (no audio)" width="1280" height="720" poster="assets/quickstart-en-poster.jpg" controls preload="none" playsinline><source src="assets/quickstart-en.mp4" type="video/mp4"><p><a href="assets/quickstart-en.mp4">quickstart-en.mp4 · 14 s quick start (no audio)</a></p></video></figure><p class="caption">Recording: landing page → copy the install command → open the embedded board → tour and switch to the light theme. MP4 / H.264 yuv420p, 1,722,895 B.</p></div>
+  </div>
+</section>
+
+<section class="section" id="tools" aria-labelledby="tools-title">
+  <div class="section-head">
+    <span class="kicker">MCP surface</span>
+    <h2 class="section-title" id="tools-title">Thirteen read-mostly tools over stdio</h2>
+    <p class="section-lede">Zero-auth, zero-network, workspace-bounded paths, explicit annotations on every tool.</p>
+  </div>
+  <div class="grid grid-5">
+    <div class="card cap"><div class="cap-top"><h3><code>six_way_reconcile</code></h3></div><p>Run the six-dimension reconciliation; writes summary and audit event.</p></div><div class="card cap"><div class="cap-top"><h3><code>render_dashboard</code></h3></div><p>Self-contained HTML board in zh / en / bilingual.</p></div><div class="card cap"><div class="cap-top"><h3><code>verify_audit_chain</code></h3></div><p>Recompute the SHA-256 chain event by event; detect tampering.</p></div><div class="card cap"><div class="cap-top"><h3><code>security_audit</code></h3></div><p>Source baseline + masked workspace scan; risk high / medium / low.</p></div><div class="card cap"><div class="cap-top"><h3><code>t0_ledger</code></h3></div><p>T0 clear / T0 settle, six Token-named data-insight ledgers and four six-ledger groups.</p></div><div class="card cap"><div class="cap-top"><h3><code>variance_attribution</code></h3></div><p>Root-cause attribution (nine structural causes + explicit residuals) and a bounded OLS trend forecast with 90% interval.</p></div><div class="card cap"><div class="cap-top"><h3><code>release_readiness</code></h3></div><p>Nine weighted readiness checks (score / grade) plus an optional deterministic compliance evidence ZIP.</p></div><div class="card cap"><div class="cap-top"><h3><code>capability_catalog</code></h3></div><p>Search the 15-capability catalog and market feed.</p></div><div class="card cap"><div class="cap-top"><h3><code>list_industry_profiles</code></h3></div><p>Industry profiles with maturity status.</p></div><div class="card cap"><div class="cap-top"><h3><code>context_ledger</code></h3></div><p>Layered context ledger with exact originals kept.</p></div><div class="card cap"><div class="cap-top"><h3><code>context_fold</code></h3></div><p>Reversible fold / refold / unfold / search / status.</p></div><div class="card cap"><div class="cap-top"><h3><code>inspect_context</code></h3></div><p>Composition and trend inspection (track / trend).</p></div><div class="card cap"><div class="cap-top"><h3><code>render_workbench</code></h3></div><p>Offline sidebar workbench HTML, 7 tabs, dark mode.</p></div>
+  </div>
+  <p class="caption">The v8.5.1 “Aurora Glass” panoramic insight board is generated by the bundled script <code>render_insight.py</code>: animated health gauge, six ring meters, verdict trend chart, 26-week activity heat-map, a T0 clear / settle section with six Token-named data-insight ledgers (Token Consumption · Token Breakdown · Cost Settlement · Quota Position · Call Voucher · Unattributed Variance) and four six-slot groups (Token mix · Latency · Invocation · Cost), dark/light themes — zero external assets, zero network. v8.5.1 also bundles <code>variance_attrib.py</code> (attribution + forecast) and <code>release_readiness.py</code> (readiness + evidence pack), completing all eight function pillars.</p>
+</section>
+
+<section class="section" id="how" aria-labelledby="how-title">
+  <div class="section-head">
+    <span class="kicker">How it works</span>
+    <h2 class="section-title" id="how-title">Four ledgers × four layers × six dimensions</h2>
+    <p class="section-lede">Reconciliation control logic, applied to whatever ledgers you point it at. Music is the first verified profile — not a prerequisite. Any of the 360 lines can be added through <code>profiles/industries.json</code>.</p>
+  </div>
+  <div class="flow">
+    <div><b>Real-time clear</b><span>Idempotent event aggregation and exception reversals</span></div>
+    <div><b>Reconcile</b><span>Six-dimension cross-verification with evidence gating</span></div>
+    <div><b>Real-time settle</b><span>Second-level write-back to the settlement ledger</span></div>
+    <div><b>Evidence</b><span>100% explainable variances, chained in the audit log</span></div>
+  </div>
+  <div class="grid grid-3">
+    <div class="card"><h3>Evidence gating</h3><p>Missing inventory, manifest or ownership evidence produces <code>WARN — cannot confirm</code>. An empty workspace returns <code>0 PASS / 6 WARN / 0 FAIL</code>. No fabricated passes.</p></div><div class="card"><h3>Real ledger formats</h3><p>CSV, JSON, XLSX (stdlib reader), OFD, XML, EML and more — 20 file types, 14 magic-header families. Zero-byte files fail.</p></div><div class="card"><h3>Declarative tie-out</h3><p>Amount rules (amount or qty × unit price, with tolerance) and date-limit rules with business-day math. Variance CSV included.</p></div><div class="card"><h3>Audit chain</h3><p>Every run appends a SHA-256-chained event. Trend charts, 12-week activity heatmap, pass / warn / fail and risk trend on the board.</p></div><div class="card"><h3>Baseline drift</h3><p>Save a baseline and compare later runs: new FAIL, new WARN, resolved, <code>drift_count</code>.</p></div><div class="card"><h3>Reversible context folds</h3><p>Extractive digest blocks with exact originals in a content-addressed store; <code>unfold</code> verifies integrity and exits 3 on tampering.</p></div><div class="card"><h3>Variance attribution &amp; forecast</h3><p><code>variance_attrib.py</code> maps variances to nine structural causes with explicit residuals; the daily series gets an OLS trend, holdout backtest and 90% interval — never a fabricated forecast.</p></div><div class="card"><h3>Release readiness &amp; evidence pack</h3><p><code>release_readiness.py</code> scores nine weighted checks; missing evidence yields WARN, never a fake PASS; export a deterministic evidence ZIP.</p></div>
+  </div>
+</section>
+
+<section class="section" id="security" aria-labelledby="security-title">
+  <div class="section-head">
+    <span class="kicker">Security model</span>
+    <h2 class="section-title" id="security-title">Local-first, masked by design</h2>
+    <p class="section-lede">The bundled <code>modules/netsec_guard.py</code> audits the plugin itself and the workspace it inspects.</p>
+  </div>
+  <div class="grid grid-2">
+    <div class="card">
+      <h3>Source baseline</h3>
+      <ul>
+        <li>0 network client imports in bundled runtime scripts</li>
+        <li>0 dynamic code execution (<code>eval</code>, <code>exec</code>, <code>os.system</code>, <code>popen</code>)</li>
+        <li><code>subprocess</code> only in a disclosed allowlist, fixed argv, no shell</li>
+        <li>0 hard-coded credential literals, 0 sensitive filenames</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Workspace scan</h3>
+      <ul>
+        <li>Private keys, cloud / API tokens, JWTs, password assignments, resident IDs, bank cards, phones, e-mails, <code>.env</code> / key files</li>
+        <li>Every hit is masked as <code>••••[length]</code> — raw values are never printed, written or stored</li>
+        <li>Bounded scan (default 400 files / 200 KB per file), masked findings only</li>
+        <li>Risk levels <code>high</code> / <code>medium</code> / <code>low</code>; exit 1 on high</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="status" aria-labelledby="status-title">
+  <div class="section-head">
+    <span class="kicker">Release status</span>
+    <h2 class="section-title" id="status-title">What is live, what is pending</h2>
+    <p class="section-lede">No listing, approval, download count or endorsement is claimed anywhere it has not been verified. Snapshot: 2026-12-27.</p>
+  </div>
+  <div class="table-wrap"><table><thead><tr><th>Channel</th><th>Status</th><th>Notes</th></tr></thead><tbody><tr><td>GitHub source &amp; Release v8.5.1</td><td><span class="dot dot-ok"></span>Live</td><td>Plugin source, CN / global edition ZIPs and the 16-vendor bundle (13 release assets)</td></tr><tr><td>GitHub Pages (this site)</td><td><span class="dot dot-ok"></span>Live</td><td>Static, no trackers, no external assets</td></tr><tr><td>Claude Code marketplace (via Git URL)</td><td><span class="dot dot-ok"></span>Installable</td><td><code>.claude-plugin/marketplace.json</code> in repo root</td></tr><tr><td>Gemini CLI extension (via Git URL)</td><td><span class="dot dot-ok"></span>Installable</td><td><code>gemini-extension.json</code> in repo root</td></tr><tr><td>WorkBuddy / CodeBuddy plugin marketplace</td><td><span class="dot dot-ok"></span>Installable</td><td>Repository doubles as plugin marketplace; official listing PR #54 is open for review</td></tr><tr><td>SkillHub skill marketplace</td><td><span class="dot dot-ok"></span>Listed · v8.5.1</td><td>Public skill page refreshed to 8.5.1 (2026-12-27)</td></tr><tr><td>npm (3 packages)</td><td><span class="dot dot-ok"></span>Published · v8.5.1</td><td><code>dsh-allways-reconcile-board</code> · <code>allways-six-way-reconcile-mcp</code> · <code>allways-reconcile-board-gemini</code></td></tr><tr><td>Official MCP Registry</td><td><span class="dot dot-ok"></span>Listed · v8.5.1</td><td><code>io.github.Songsong13667288759/six-way-reconcile</code> — active, latest</td></tr><tr><td>Glama MCP directory</td><td><span class="dot dot-ok"></span>Claimed &amp; released</td><td>Profile claimed; Dockerfile build green</td></tr><tr><td>mcpservers.org</td><td><span class="dot dot-ok"></span>Listed</td><td>Detail page published under Finance</td></tr><tr><td>TensorBlock MCP Index</td><td><span class="dot dot-ok"></span>Listed</td><td>Automated PR merged</td></tr><tr><td>AllMCPs directory</td><td><span class="dot dot-ok"></span>Listed</td><td>Auto-indexed server page</td></tr><tr><td>awesome-mcp-servers (community)</td><td><span class="dot dot-wait"></span>PR open</td><td>PR #24944 awaiting maintainer merge</td></tr><tr><td>MCP.Directory</td><td><span class="dot dot-wait"></span>Submitted</td><td>Submitted 2026-12-26; 24-hour review window</td></tr><tr><td>Anthropic · OpenAI · Google · Amazon marketplaces</td><td><span class="dot dot-no"></span>Not submitted</td><td>Per-vendor packages built and marked <code>distribution-package-ready</code>; no endorsement claimed</td></tr></tbody></table></div>
+</section>
+
+<section class="section" id="faq" aria-labelledby="faq-title">
+  <div class="section-head">
+    <span class="kicker">FAQ</span>
+    <h2 class="section-title" id="faq-title">Common questions</h2>
+  </div>
+  <div class="faq"><details><summary>Does the plugin send any data anywhere?</summary><div class="answer"><p>No. It makes no network requests, collects no telemetry and needs no account, API key or login. It reads only files inside the workspace you pass on the command line or through MCP.</p></div></details><details><summary>Can I run it without an AI client?</summary><div class="answer"><p>Yes. Every capability is a plain Python 3.9+ script that uses only the standard library — run <code>six_check.py</code> or <code>render_insight.py</code> directly. The MCP stdio server is optional and also local.</p></div></details><details><summary>Is the security audit a compliance certificate?</summary><div class="answer"><p>No. It is a bounded local static and text-scan checklist. It is not a penetration test, legal opinion, audit assurance or certification, and a clean result does not prove the absence of a leak.</p></div></details><details><summary>Can the output be used for statutory audits?</summary><div class="answer"><p>Not as a substitute. Treat boards, CSVs and manifests as internal workspace evidence and review them independently before external use.</p></div></details></div>
+</section>
+
+<section class="section" id="docs" aria-labelledby="docs-title">
+  <div class="section-head">
+    <span class="kicker">Docs &amp; legal</span>
+    <h2 class="section-title" id="docs-title">Policies, support and review materials</h2>
+  </div>
+  <div class="grid grid-4">
+    <a class="tile" href="support.html"><b>Support</b><span>System requirements, FAQ, reporting and disclosure.</span></a>
+    <a class="tile" href="privacy.html"><b>Privacy Policy</b><span>No collection, no telemetry, no network.</span></a>
+    <a class="tile" href="terms.html"><b>Terms of Service</b><span>MIT license, responsibilities and limitations.</span></a>
+    <a class="tile" href="vendors.html"><b>Vendor packages</b><span>Eight global vendor distribution packages with checksums.</span></a>
+  </div>
+</section>
+
+</main>
+<footer class="site-footer"><div class="container"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="index.html"><img src="assets/icon.svg" alt="" width="28" height="28"><span>AllWays Reconcile Board</span></a><p>Offline, audit-grade six-way reconciliation and T0 data insight for AI agents. Zero network, zero credentials, zero telemetry.</p></div><div class="footer-col"><h2>Product</h2><a href="index.html#install">Install</a><a href="index.html#demo">Demo</a><a href="index.html#tools">MCP tools</a><a href="index.html#how">How it works</a><a href="index.html#status">Status</a></div><div class="footer-col"><h2>Resources</h2><a href="https://github.com/Songsong13667288759/six-way-reconcile">GitHub source</a><a href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.5.1">Release v8.5.1</a><a href="https://github.com/Songsong13667288759/six-way-reconcile/blob/main/README_EN.md">README</a><a href="https://github.com/Songsong13667288759/six-way-reconcile/blob/main/CHANGELOG.md">Changelog</a><a href="https://github.com/Songsong13667288759/six-way-reconcile/blob/main/LICENSE">MIT License</a></div><div class="footer-col"><h2>Legal &amp;amp; support</h2><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a><a href="support.html">Support</a><a href="https://github.com/Songsong13667288759/six-way-reconcile/blob/main/SECURITY.md">Security policy</a></div><div class="footer-col"><h2>Vendors &amp;amp; registries</h2><a href="vendors.html">8 global vendor packages</a><a href="https://registry.modelcontextprotocol.io">Official MCP Registry</a><a href="https://www.npmjs.com/package/allways-six-way-reconcile-mcp">npm package</a><a href="https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile">Glama profile</a></div></div><div class="footer-bottom"><div>AllWays Reconcile Board · T0 Data Insight · MIT License · Plugin ID <code>six-way-reconcile</code> · v8.5.1 · Updated 2026-12-27</div><div><a href="https://github.com/Songsong13667288759/six-way-reconcile">GitHub</a> · <a href="sitemap.xml">Sitemap</a></div></div></div></footer>
+<script>
+(function(){
+  var doc=document.documentElement;
+  function isDark(){return doc.getAttribute('data-theme')==='dark';}
+  var tt=document.getElementById('theme-toggle');
+  function syncLabel(){
+    if(!tt)return;
+    var label=tt.getAttribute(isDark()?'data-label-light':'data-label-dark');
+    if(label){tt.setAttribute('aria-label',label);tt.setAttribute('title',label);}
+  }
+  if(tt){
+    tt.addEventListener('click',function(){
+      var next=isDark()?'light':'dark';
+      doc.setAttribute('data-theme',next);
+      try{localStorage.setItem('arb-theme',next);}catch(e){}
+      syncLabel();
+    });
+    syncLabel();
+  }
+  var nt=document.getElementById('nav-toggle'),nav=document.getElementById('site-nav');
+  if(nt&&nav){
+    nt.addEventListener('click',function(){
+      var open=nav.classList.toggle('open');
+      nt.setAttribute('aria-expanded',open?'true':'false');
+    });
+    nav.addEventListener('click',function(e){
+      if(e.target.closest&&e.target.closest('a')){nav.classList.remove('open');nt.setAttribute('aria-expanded','false');}
+    });
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&nav.classList.contains('open')){nav.classList.remove('open');nt.setAttribute('aria-expanded','false');nt.focus();}
+    });
+  }
+  var copyBtns=document.querySelectorAll('.copy-btn');
+  Array.prototype.forEach.call(copyBtns,function(btn){
+    var box=btn.closest('.code'),pre=box?box.querySelector('pre'):null;
+    if(!pre)return;
+    var orig=btn.textContent;
+    btn.addEventListener('click',function(){
+      var txt=(pre.querySelector('code')||pre).innerText;
+      function done(ok){
+        btn.textContent=ok?(btn.getAttribute('data-copied')||'Copied'):(btn.getAttribute('data-fail')||'Copy failed');
+        setTimeout(function(){btn.textContent=orig;},1600);
+      }
+      if(navigator.clipboard&&window.isSecureContext){
+        navigator.clipboard.writeText(txt).then(function(){done(true);},function(){done(false);});
+      }else{
+        var ta=document.createElement('textarea');
+        ta.value=txt;ta.setAttribute('readonly','');ta.style.position='fixed';ta.style.opacity='0';
+        document.body.appendChild(ta);ta.select();
+        var ok=false;try{ok=document.execCommand('copy');}catch(e){}
+        document.body.removeChild(ta);done(ok);
+      }
+    });
+  });
+  var links=Array.prototype.slice.call(document.querySelectorAll('.site-nav a[href^="#"]'));
+  if(links.length&&'IntersectionObserver' in window){
+    var map={};
+    links.forEach(function(a){map[a.getAttribute('href').slice(1)]=a;});
+    var secs=Array.prototype.slice.call(document.querySelectorAll('main section[id]')).filter(function(s){return map[s.id];});
+    if(secs.length){
+      var io=new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if(en.isIntersecting){
+            links.forEach(function(a){if(a.getAttribute('aria-current')==='true')a.removeAttribute('aria-current');});
+            var a=map[en.target.id];if(a)a.setAttribute('aria-current','true');
+          }
+        });
+      },{rootMargin:'-42% 0px -52% 0px',threshold:0});
+      secs.forEach(function(s){io.observe(s);});
+    }
+  }
+  var revs=Array.prototype.slice.call(document.querySelectorAll('main section.section[id]'));
+  if(revs.length&&'IntersectionObserver' in window){
+    revs.forEach(function(s){s.classList.add('reveal');});
+    var rio=new IntersectionObserver(function(entries){
+      entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');rio.unobserve(en.target);}});
+    },{rootMargin:'0px 0px -6% 0px',threshold:.05});
+    revs.forEach(function(s){rio.observe(s);});
+  }else{
+    revs.forEach(function(s){s.classList.add('in');});
+  }
+})();
+</script>
 </body>
 </html>
