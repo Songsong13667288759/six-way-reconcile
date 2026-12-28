@@ -4,6 +4,18 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.6.0 — 2026-12-28 (全景洞察看板 allways-insight/3.2：P0→P4 质量闭环 — 防破版 / 结论先行 / 图表降噪 / 导出闭环 / 术语表与移动端)
+
+不改变对账结果、审计链、13 个 MCP 工具与任何输出文件名：
+
+- **P0 防破版**：网格与卡片子项 `min-width:0`；卡片与表格单元格 `overflow-wrap:anywhere`；`td.dim` 取消 `nowrap`；表格 `table-layout:fixed` + 固定列宽（第 1 列 96px、第 2 列 132px、第 3 列 24%）；长文本单元格 `mono-path` 与 `title` 全文。长串注入回归 1440 / 768 / 390 三视口 0 压卡 0 溢出；72 组视口 × 主题 0 溢出。
+- **P1 结论先行 + 口径**：首屏新增 `#conclusion` 一句话结论（有提示 / 不符时按 `(-fail, -warn, 名称)` 追加前 2 个优先关注维度）；6 张 KPI 卡全部加口径脚注 `.kpi-basis`（短口径展示 + 完整 `title`，可换行不截断；中英 × 7 视口截断 0）。
+- **P2 图表降噪与交互**：趋势图纵轴按数据自适应 `nice_ceiling`，满配参考线仅当不超过纵轴上限时绘制并可用 `#refBtn` 开关（`aria-pressed` + `svg.hide-ref`）；标记改色 + 形双编码（pass 圆 / warn 菱形 / fail 三角）并同步图例；每点 `data-tip` + `<title>`，共享 `#chartTip` tooltip，热力图单元格 tooltip；趋势图可聚焦（`tabindex="0"`），← → ↑ ↓ Home End Esc 键盘读数写入 `#trendReadout`（`aria-live="polite"`）。
+- **P3 导出闭环 + 表格搜索排序**：`#downloadBtn` 下载完整 HTML 报告（`T0-insight_<report_id>_<locale>.html`）；`#copyJsonBtn` 复制内嵌机器可读 JSON `#reportPayload`（11 键：report_id、generated、engine、locale、score、grade、checks、evidence、security_risk、audit_chain、t0）；`#checksSearch` 与状态筛选叠加并含空态；检查表 4 列表头 `data-sort` 点击 / Enter / Space 排序并维护 `aria-sort`；打印前保存 / 恢复筛选并展开 `<details>`。
+- **P4 术语表与移动端**：`#glossary` 中英各 9 条术语（六相符、PASS/WARN/FAIL、综合健康分、证据覆盖、审计链、满配、T0清/T0结、脱敏摘要、报告 ID）；`@media (max-width:520px)` 两列 KPI、图表 / 热力图横滚、搜索整行、表格内边距 7px / 列宽 78px·104px；打印隐藏 tooltip 与读数；最小字号 11px、浅色对比度最低 4.81:1 与 v3.1 持平。
+- **测试**：`tests/test_plugin.py` 更新为 v3.2 断言（`allways-insight/3.2` 存在且 `3.1` 不存在，结论条、KPI 口径、搜索、排序、参考线开关、tooltip、复制 JSON、下载、术语表、520px 媒体查询等）；源仓库 67/67 + 九行业固件 5/5 = 72/72；Playwright `verify_v32.mjs` 72 组 0 溢出、长串 3 视口 0 压卡、console / pageerror 0。
+- **发行**：版本 8.6.0（`+cn` / `+global`），构建日期与 ZIP 时间戳 2026-12-28。
+
 ## 8.5.5 — 2026-12-28 (全景洞察看板 allways-insight/3.1 报告级与美工升级；渲染产物不再误报漏登)
 
 不改变对账结果、审计链、13 个 MCP 工具与任何输出文件名：

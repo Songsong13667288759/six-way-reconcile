@@ -7,7 +7,7 @@
 <p align="center"><b>T0 Data Insight · <code>six-way-reconcile</code> · 本地离线、可审计的跨行业六相符对账引擎</b></p>
 
 <p align="center">
-  <img alt="version 8.5.5" src="https://img.shields.io/badge/version-8.5.5-22d3ee?style=flat-square">
+  <img alt="version 8.6.0" src="https://img.shields.io/badge/version-8.6.0-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
   <img alt="tests 72/72 OK" src="https://img.shields.io/badge/tests-72%2F72%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
@@ -42,7 +42,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin
   "mcpServers": {
     "six-way-reconcile": {
       "command": "npx",
-      "args": ["-y", "allways-six-way-reconcile-mcp@8.5.5"]
+      "args": ["-y", "allways-six-way-reconcile-mcp@8.6.0"]
     }
   }
 }
@@ -52,7 +52,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin
 # 2) 作为插件 / 技能安装（各宿主任选其一）
 claude plugin marketplace add Songsong13667288759/six-way-reconcile
 gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile
-dsh plugin --profile web add dsh-allways-reconcile-board@8.5.5
+dsh plugin --profile web add dsh-allways-reconcile-board@8.6.0
 # Cline（MCP 市场自动安装）与其他 MCP stdio 客户端：见 llms-install.md（python3 mcp/server.py，免密钥、零网络）
 ```
 
@@ -64,13 +64,13 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 
 <sub>看板截图：<a href="docs/assets/shot-insight-zh.webp">T0 数据洞察全景洞察看板（随包样例真实输出）</a> · 接入任意 MCP 客户端的 JSON 配置见上方 <code>mcpServers</code> 片段（stdio，无需密钥）</sub>
 
-**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.5.5** (Cross-Industry · Dual Edition: Domestic CN + Global)
+**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.6.0** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
 [![Glama MCP server](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile/badges/score.svg)](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)
 
-> **目录收录**：Glama（13 个只读 MCP 工具 schema、TDQS 质量评分与在线 MCP Inspector 试用）见 [Glama MCP Server listing](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)（页面由 Glama 运营，不在本地离线运行范围内）；MCP 官方注册表 `io.github.Songsong13667288759/six-way-reconcile` v8.5.5（active）；TensorBlock MCP Index 见 [条目页](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)；mcpservers.org 见 [AllWays Reconcile Board — mcpservers.org](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)（第三方目录，页面由 mcpservers.org 运营，不在本地离线运行范围内）。
+> **目录收录**：Glama（13 个只读 MCP 工具 schema、TDQS 质量评分与在线 MCP Inspector 试用）见 [Glama MCP Server listing](https://glama.ai/mcp/servers/Songsong13667288759/six-way-reconcile)（页面由 Glama 运营，不在本地离线运行范围内）；MCP 官方注册表 `io.github.Songsong13667288759/six-way-reconcile` v8.6.0（active）；TensorBlock MCP Index 见 [条目页](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)；mcpservers.org 见 [AllWays Reconcile Board — mcpservers.org](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)（第三方目录，页面由 mcpservers.org 运营，不在本地离线运行范围内）。
 
 > **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 >
@@ -84,6 +84,7 @@ the first verified category, not a prerequisite.** 中文说明见下半部分�
 <summary><b>目录</b></summary>
 
 - [What it does](#what-it-does)
+- [What v8.6.0 adds — insight board P0–P4 quality pass (allways-insight/3.2)](#what-v860-adds--insight-board-p0p4-quality-pass-allways-insight32)
 - [What v8.5.5 adds — report-grade insight board (allways-insight/3.1) & renderer-artifact fix](#what-v855-adds--report-grade-insight-board-allways-insight31--renderer-artifact-fix)
 - [What v8.5.3 adds — version-drift guard & preset counts in feature gate](#what-v853-adds--version-drift-guard--preset-counts-in-feature-gate)
 - [What v8.5.2 adds — feature gate & metadata consistency](#what-v852-adds-feature-gate--metadata-consistency)
@@ -117,9 +118,22 @@ tamper-evident chained SHA-256 audit log.
 </p>
 <p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
+## What v8.6.0 adds — insight board P0–P4 quality pass (allways-insight/3.2)
+
+v8.6.0 is a quality pass on the panoramic insight board (`render_insight.py`), driven by a vendor-client screenshot review against top-10 plugin benchmarks. Reconciliation results, the audit chain, the 13 MCP tools and every output file name are unchanged.
+
+| Upgrade | Detail |
+|---|---|
+| **P0 — anti-break layout** | Grid and card children get `min-width:0`; cards and table cells wrap with `overflow-wrap:anywhere`; `td.dim` drops `nowrap`; tables switch to `table-layout:fixed` with fixed column widths (96px / 132px / 24%); long measured values get `mono-path` + full-text `title`. Injected long-path / hash / long-name regression: 0 KPI overlaps and 0 cell overflows at 1440 / 768 / 390; 72 viewport × theme combinations show 0 overflow. |
+| **P1 — conclusion first + transparent basis** | New `#conclusion` bar above the hero states the verdict in one sentence (appending the top two focus dimensions when warnings or failures exist). All six KPI cards carry a basis footnote `.kpi-basis` — a short visible line plus the full explanation in `title`; the line wraps so it is never clipped. |
+| **P2 — calm charts & interaction** | The trend chart picks an adaptive `nice_ceiling` y-axis; the full-marks reference line is drawn only when it fits and can be toggled with `#refBtn`; markers use shape + colour dual encoding (circle / diamond / triangle) with a matching legend; every point has `data-tip` + `<title>`, a shared `#chartTip` tooltip serves trend and heatmap cells; the chart is focusable and reads points with arrow keys into `#trendReadout` (`aria-live`). |
+| **P3 — export loop + table search/sort** | `#downloadBtn` saves the full report as `T0-insight_<report_id>_<locale>.html`; `#copyJsonBtn` copies the embedded machine-readable `#reportPayload` (11 keys); `#checksSearch` combines with the status filter and shows an empty state; four sortable `th[data-sort]` headers work by click or keyboard and maintain `aria-sort`; print saves and restores filter/search state and opens `<details>`. |
+| **P4 — glossary & mobile** | `<details id="glossary">` ships 9 terms in zh/en; `@media (max-width:520px)` gives two-column KPIs, scrollable chart and heatmap, a full-width search field and tighter table padding / widths; print hides tooltips and the readout. Minimum font size stays 11px and the light theme stays at WCAG AA (lowest 4.81:1). |
+| **Tests & release** | `tests/test_plugin.py` asserts the v3.2 contract; source suite 67/67 + 9-industry fixture 5/5 = 72/72; Playwright pass: 72 combinations 0 overflow, long-string 3 viewports clean, 0 console errors. Version 8.6.0 (`+cn` / `+global`), built 2026-12-28. |
+
 ## What v8.5.5 adds — report-grade insight board (allways-insight/3.1) & renderer-artifact fix
 
-v8.5.5 upgrades the panoramic insight board (`render_insight.py`) and fixes a false "index gap" after re-rendering. Reconciliation results, the audit chain, the 13 MCP tools and every output file name are unchanged. (v8.5.4 was a SkillHub-only presentation patch — brand icon + display version; its kernel is identical to v8.5.3.)
+v8.6.0 upgrades the panoramic insight board (`render_insight.py`) and fixes a false "index gap" after re-rendering. Reconciliation results, the audit chain, the 13 MCP tools and every output file name are unchanged. (v8.5.4 was a SkillHub-only presentation patch — brand icon + display version; its kernel is identical to v8.5.3.)
 
 | Upgrade | Detail |
 |---|---|
@@ -141,7 +155,7 @@ v8.5.3 is a consistency patch: it adds the drift guards that were still missing 
 
 ```bash
 python3 modules/feature_gate.py check
-# feature gate check: PASS … version: manifest 8.5.5 / plugin.json 8.5.5 (in sync)
+# feature gate check: PASS … version: manifest 8.6.0 / plugin.json 8.6.0 (in sync)
 # presets resolved (features/tools/catalog): minimal 11/4/5 · standard 15/7/9 · full 21/13/16 · publisher 15/7/9
 ```
 
@@ -388,7 +402,7 @@ python3 modules/variance_attrib.py <workspace> --series 差异归因_序列.csv 
 python3 modules/release_readiness.py <plugin-root> --out-dir dist --checksums CHECKSUMS.sha256 --tests tests.json --zip
 python3 modules/feature_gate.py presets && python3 modules/feature_gate.py resolve --preset standard
 python3 modules/feature_gate.py resolve --preset minimal --enable context-suite --save .allways_features.json
-python3 tools/build_vendors.py --out dist/v8.5.5   # 16 vendor packages
+python3 tools/build_vendors.py --out dist/v8.6.0   # 16 vendor packages
 ```
 
 Boundaries stated up front: compression and folding are extractive (not
@@ -514,9 +528,9 @@ unverified sync or industry claims, no data leaving the machine.
 | 形态 | 技能 + 本地脚本，零本地进程连接器 | 技能 + 本地脚本 + 零授权只读 MCP 服务 |
 | 上架元数据 | `listing.json`（CN） | `listing.json`（EN） |
 | 合规文档 | `references/境内合规与上架说明.md` | `TERMS.md` + `SECURITY.md` + `PRIVACY.md` |
-| 内核 | v8.5.5 | v8.5.5 |
+| 内核 | v8.6.0 | v8.6.0 |
 
-**已注册**：本地 `workbuddy-plugins-local` 市场 v8.5.5；国内公开市场与海外公开市场
+**已注册**：本地 `workbuddy-plugins-local` 市场 v8.6.0；国内公开市场与海外公开市场
 均需发布主体完成开发者身份验证、提供真实 HTTPS 链接并通过门户提审，**不声称已公开上架**。
 
 **迭代**：修改后必须提升 `version` 并重新校验、注册；`name` 与目录名不可修改。

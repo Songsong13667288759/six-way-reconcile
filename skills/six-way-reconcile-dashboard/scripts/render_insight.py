@@ -40,6 +40,27 @@ change, measured against the TOP10 visual benchmark:
   - Motion (all disabled under prefers-reduced-motion): page-head rise,
     card fade-in, dialog pop, button press feedback, anchor scroll-margin.
 
+Design v3.2 (allways-insight/3.2) — P0–P4 quality pass (visual + controls,
+reconciliation results untouched):
+  - P0 anti-break hardening: min-width:0 on every grid/flex child, overflow-wrap
+    anywhere on cards and table cells, fixed table layout with bounded columns,
+    tabular numerals, ellipsis + native title on long values; long unbreakable
+    identifiers (paths, hashes) can never overflow a card or cover a neighbour.
+  - P1 conclusion first: one auto-generated bottom-line sentence (pass/warn/fail,
+    score, security risk, audit chain, top focus dimensions) above the hero,
+    plus a visible "口径" basis line on every KPI card.
+  - P2 chart noise reduction and interaction: data-driven y-axis ceiling, line
+    series with distinct markers (circle / diamond / triangle), toggleable
+    full-suite reference line, shared hover tooltip, keyboard readout on the
+    trend chart (← → Home End Esc), heat-map cell tooltips.
+  - P3 export loop: download the full offline report (self-contained HTML),
+    copy a machine-readable aggregate JSON, keep copy-redacted-summary and
+    print/PDF; check registry gains search plus sortable columns (mouse and
+    keyboard); empty states explain themselves.
+  - P4 glossary, mobile pass and copy: bilingual glossary of key terms,
+    <=520px refinements (2-column KPIs, scrollable charts, single-column
+    glossary), print-safe.
+
 Usage:
     python3 render_insight.py <workspace> [--out T0数据洞察_全景洞察.html] [--locale zh|en]
 Exit codes: 0 ok; 2 workspace/summary missing or output outside workspace.
@@ -278,6 +299,8 @@ ICONS = {
     "moon": '<path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/>',
     "copy": '<rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15V6a2.5 2.5 0 0 1 2.5-2.5h9"/>',
     "print": '<path d="M7 9V3.5h10V9"/><rect x="3.5" y="9" width="17" height="8" rx="2"/><path d="M7 14.5h10V20.5H7z"/>',
+    "download": '<path d="M12 3.5v11.5"/><path d="m7.2 10.4 4.8 4.8 4.8-4.8"/><path d="M4.5 20.5h15"/>',
+    "json": '<path d="M8.5 4H7a2 2 0 0 0-2 2v3.6c0 .8-.6 1.4-1.4 1.4.8 0 1.4.6 1.4 1.4V16a2 2 0 0 0 2 2h1.5"/><path d="M15.5 4H17a2 2 0 0 1 2 2v3.6c0 .8.6 1.4 1.4 1.4-.8 0-1.4.6-1.4 1.4V16a2 2 0 0 1-2 2h-1.5"/>',
 }
 
 LOGO_SVG = (
@@ -327,13 +350,20 @@ def trend_svg(trend, L, total_checks=None):
 
     ``total_checks`` draws a dashed full-suite reference line (current suite
     size) so each run can be read against "all checks present" at a glance.
+    v3.2: data-driven y-axis ceiling (a far reference line can never flatten
+    the curve), distinct markers per series (circle / diamond / triangle),
+    per-point ``data-tip`` for the shared tooltip, keyboard-focusable SVG.
     """
     W, H = 760, 252
     Lp, Rp, Tp, Bp = 44, 14, 16, 34
     n = len(trend)
     totals = [t["pass"] + t["warn"] + t["fail"] for t in trend]
     ref_n = int(total_checks or 0)
-    ymax = nice_ceiling(max(totals + [1, ref_n]))
+    data_max = max(totals + [1])
+    srt = sorted(totals)
+    p95 = srt[min(len(srt) - 1, int(round(0.95 * (len(srt) - 1))))] if srt else 1
+    bounded_ref = min(ref_n, int(p95 * 1.35 + 0.999)) if ref_n else 0
+    ymax = nice_ceiling(max(data_max, bounded_ref, 1))
     pw, ph = W - Lp - Rp, H - Tp - Bp
 
     def X(i):
@@ -357,7 +387,7 @@ def trend_svg(trend, L, total_checks=None):
     for i in idx:
         parts.append(f'<text x="{X(i):.1f}" y="{H - 9}" text-anchor="middle" class="ax">#{esc(trend[i]["seq"])}</text>')
 
-    if ref_n > 0 and Tp <= Y(ref_n) <= Tp + ph + 0.5:
+    if ref_n > 0 and ref_n <= ymax and Tp <= Y(ref_n) <= Tp + ph + 0.5:
         yr = Y(ref_n)
         parts.append(f'<line class="ref" x1="{Lp}" y1="{yr:.1f}" x2="{W - Rp}" y2="{yr:.1f}" '
                      'stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="2 5" opacity=".85"/>')
@@ -367,8 +397,9 @@ def trend_svg(trend, L, total_checks=None):
     if n == 1:
         t0 = trend[0]
         y = Y(t0["pass"])
+        tip0 = f'{t0["date"]} · pass {t0["pass"]} · warn {t0["warn"]} · fail {t0["fail"]} · risk {t0["risk"]}'
         parts.append(f'<line x1="{Lp}" y1="{y:.1f}" x2="{W - Rp}" y2="{y:.1f}" stroke="var(--ok)" stroke-width="1.5" stroke-dasharray="4 6" opacity=".55"/>')
-        parts.append(f'<circle cx="{X(0):.1f}" cy="{y:.1f}" r="6" fill="var(--ok)"/>')
+        parts.append(f'<circle cx="{X(0):.1f}" cy="{y:.1f}" r="6" fill="var(--ok)" data-tip="{esc(tip0)}"><title>{esc(tip0)}</title></circle>')
         parts.append(f'<circle cx="{X(0):.1f}" cy="{y:.1f}" r="12" fill="none" stroke="var(--ok)" stroke-opacity=".35"/>')
     else:
         pass_pts = [(X(i), Y(t["pass"])) for i, t in enumerate(trend)]
@@ -379,6 +410,7 @@ def trend_svg(trend, L, total_checks=None):
         line = " ".join(f"{x:.1f},{y:.1f}" for x, y in pass_pts)
         parts.append(f'<polyline points="{line}" fill="none" stroke="var(--ok)" stroke-width="2.4" '
                      'stroke-linejoin="round" stroke-linecap="round"/>')
+        # v3.2: dashed warn line + triangle fail line; markers differ by shape too
         warn_pts = [(X(i), Y(t["warn"])) for i, t in enumerate(trend)]
         fail_pts = [(X(i), Y(t["fail"])) for i, t in enumerate(trend)]
         if any(t["warn"] for t in trend):
@@ -392,14 +424,21 @@ def trend_svg(trend, L, total_checks=None):
         for i, t in enumerate(trend):
             x, y = pass_pts[i]
             tip = f'{t["date"]} · pass {t["pass"]} · warn {t["warn"]} · fail {t["fail"]} · risk {t["risk"]}'
-            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2">'
-                         f'<title>{esc(tip)}</title></circle>')
-            for key, col, pts in (("warn", "var(--warn)", warn_pts), ("fail", "var(--bad)", fail_pts)):
-                if t[key]:
-                    parts.append(f'<circle cx="{pts[i][0]:.1f}" cy="{pts[i][1]:.1f}" r="3.2" fill="{col}">'
-                                 f'<title>{esc(t["date"])} · {key} {t[key]}</title></circle>')
+            parts.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" '
+                         f'data-tip="{esc(tip)}"><title>{esc(tip)}</title></circle>')
+            if t["warn"]:
+                wx, wy = warn_pts[i]
+                parts.append(f'<path d="M {wx:.1f} {wy - 4.2:.1f} L {wx + 4.2:.1f} {wy:.1f} L {wx:.1f} {wy + 4.2:.1f} '
+                             f'L {wx - 4.2:.1f} {wy:.1f} Z" fill="var(--warn)" data-tip="{esc(tip)}">'
+                             f'<title>{esc(tip)}</title></path>')
+            if t["fail"]:
+                fx, fy = fail_pts[i]
+                parts.append(f'<path d="M {fx:.1f} {fy - 4.4:.1f} L {fx + 4.4:.1f} {fy + 3.4:.1f} '
+                             f'L {fx - 4.4:.1f} {fy + 3.4:.1f} Z" fill="var(--bad)" data-tip="{esc(tip)}">'
+                             f'<title>{esc(tip)}</title></path>')
     label = L["trend"]
-    return (f'<svg class="trend-svg" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}">'
+    return (f'<svg class="trend-svg" viewBox="0 0 {W} {H}" role="img" aria-label="{esc(label)}" '
+            f'tabindex="0" data-trend="1" data-hint="{esc(L.get("chart_hint", ""))}">'
             + "".join(parts) + "</svg>")
 
 
@@ -430,11 +469,11 @@ def heatmap_html(heat, zh, L):
         for (dt, n, lv) in col:
             total += n
             tip = f"{dt.isoformat()} · {n} {unit}"
-            cells.append(f'<i class="hc lv{lv}" title="{esc(tip)}"></i>')
+            cells.append(f'<i class="hc lv{lv}" data-tip="{esc(tip)}" title="{esc(tip)}"></i>')
         cols_html += '<div class="heat-col">' + "".join(cells) + "</div>"
     grid_style = f"grid-template-columns:repeat({weeks},minmax(0,1fr))"
     return (
-        '<div class="heat">'
+        f'<div class="heat" role="group" aria-label="{esc(L["activity"])}">'
         f'<div class="heat-days">{day_html}</div>'
         '<div class="heat-body">'
         f'<div class="heat-months" style="{grid_style}">{month_html}</div>'
@@ -657,7 +696,7 @@ tbody tr{transition:background .15s}
 tbody tr:hover{background:var(--chip-bg)}
 tbody tr.is-warn{background:color-mix(in srgb,var(--warn) 5%,transparent)}
 tbody tr.is-fail{background:color-mix(in srgb,var(--bad) 6%,transparent)}
-td.dim{color:var(--ink-2);font-weight:640;white-space:nowrap}
+td.dim{color:var(--ink-2);font-weight:640;overflow-wrap:anywhere}
 td.item{color:var(--ink-2);min-width:180px}
 td.measured{font-family:var(--mono);font-size:12.5px;color:var(--muted);word-break:break-word;line-height:1.55}
 .pill{display:inline-flex;align-items:center;padding:2px 9px;border-radius:99px;font-size:12px;font-weight:750;
@@ -779,6 +818,51 @@ section[id],main[id]{scroll-margin-top:92px}
 .foot{position:relative;z-index:1;text-align:center;padding:22px 20px 40px;color:var(--faint);font-size:12px;letter-spacing:.03em}
 .foot .sep{margin:0 8px;opacity:.5}
 
+/* ---------- v3.2: anti-break hardening, conclusion, export, glossary ---------- */
+.hero-grid>*,.duo>*,.kpi-grid>*,.dim-grid>*,.tiles>*,.t0-grid>*,.t0-split>*,.t0-slots>*,.advice-grid>*,.kpi-top>*,.card-head>*,.flist li>*,.stack-legend>*,.dim-counts>*{min-width:0}
+.card,.kpi,.dim-tile,.tile,.t0-led,.t0-panel,.t0-grp,.t0-slot,.advice,.flist li{overflow-wrap:anywhere}
+.kpi-val,.gauge-center b,.dim-ring span,.tile b,.t0-kv b,.chip .v,.filter-info,.heat-total,.dim-counts,.kpi-sub,.kpi-lab,.kpi-basis,.t0-led-foot,.t0-flow b{font-variant-numeric:tabular-nums}
+.mono-path,td.item,td.measured,.flist .mono,.t0-led-foot,.t0-flow b,.chip .v{overflow-wrap:anywhere;word-break:break-word}
+table{table-layout:fixed}
+thead th:nth-child(1){width:96px}
+thead th:nth-child(2){width:132px}
+thead th:nth-child(3){width:24%}
+th,td{overflow-wrap:anywhere}
+td.item{min-width:0}
+.conclusion{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;margin:0 0 16px;border-radius:14px;
+  background:var(--card);border:1px solid var(--border-strong);box-shadow:var(--shadow);font-size:14px;line-height:1.55;
+  color:var(--ink-2);animation:fadeIn .45s ease both}
+.conclusion .c-ico{flex:0 0 auto;width:22px;height:22px;color:var(--accent);margin-top:2px}
+.conclusion .c-body{min-width:0}
+.conclusion b{color:var(--ink);font-weight:730;font-variant-numeric:tabular-nums}
+.conclusion .c-lab{display:block;font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);font-weight:720;margin-bottom:2px}
+.kpi-basis{font-size:11px;color:var(--faint);margin-top:4px;white-space:normal;overflow-wrap:anywhere;line-height:1.35;letter-spacing:.01em}
+.mk{display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:middle;background:var(--muted)}
+.mk.ok{border-radius:50%;background:var(--ok)}
+.mk.warn{background:var(--warn);border-radius:1px;transform:rotate(45deg)}
+.mk.bad{background:var(--bad);border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%)}
+.refbtn{padding:3px 10px;font-size:12px}
+.hide-ref .ref,.hide-ref .ref-lab{display:none}
+.trend-svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}
+.trend-readout{margin-top:6px;font-size:12px;color:var(--muted);min-height:18px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.chart-tip{position:fixed;z-index:70;pointer-events:none;max-width:min(320px,86vw);padding:6px 10px;border-radius:9px;
+  border:1px solid var(--border-strong);background:var(--bg);color:var(--ink);font-size:12px;line-height:1.45;
+  box-shadow:0 12px 30px -12px rgba(0,0,0,.5);opacity:0;transition:opacity .12s}
+.chart-tip.show{opacity:1}
+.search{display:inline-flex;align-items:center;gap:6px;margin-left:8px;max-width:100%}
+.search input{font:inherit;font-size:13px;color:var(--ink);background:var(--chip-bg);border:1px solid var(--chip-border);
+  border-radius:99px;padding:5px 12px;min-width:170px;max-width:100%}
+.search input::placeholder{color:var(--faint)}
+th[data-sort]{cursor:pointer;user-select:none}
+th[data-sort]:hover{color:var(--ink-2)}
+th[data-sort] .sarr{opacity:.5;margin-left:4px;font-family:var(--mono);font-size:11px}
+th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--ink-2)}
+th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color:var(--accent)}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.glossary-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:10px 0 0;padding:0;list-style:none}
+.glossary-list li{font-size:13px;color:var(--muted);line-height:1.5}
+.glossary-list b{color:var(--ink-2);font-weight:650}
+
 /* ---------- responsive ---------- */
 @media (max-width:1280px){
   .topbar-in{flex-wrap:wrap;row-gap:2px}
@@ -804,12 +888,31 @@ section[id],main[id]{scroll-margin-top:92px}
   .page-head{align-items:flex-start}
   .filter-info{flex-basis:100%;margin-left:0}
   .brand-txt span{display:none}
+  .top-right{flex-wrap:wrap;justify-content:flex-end}
+}
+@media (max-width:520px){
+  .wrap{padding:16px 12px 14px}
+  .topbar-in{padding:9px 12px}
+  .card{padding:16px 14px}
+  .kpi-grid,.dim-grid,.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .chart-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}
+  .trend-svg{min-width:520px}
+  .heat{overflow-x:auto;padding-bottom:4px}
+  .heat-body{min-width:320px}
+  .glossary-list{grid-template-columns:1fr}
+  .top-right .chip.live,.top-right .chip.mono{display:none}
+  .search{margin-left:0;flex:1 0 100%}
+  .search input{width:100%}
+  .filter-info{font-size:11px}
+  th,td{padding-left:7px;padding-right:7px}
+  thead th:nth-child(1){width:78px}
+  thead th:nth-child(2){width:104px}
 }
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 @media print{
   body{background:#fff}
   body::before,body::after{display:none}
-  .skip,.toast,.dlg,.filters,.filter-info,.top-right .icon-btn{display:none!important}
+  .skip,.toast,.dlg,.filters,.filter-info,.chart-tip,.trend-readout,.top-right .icon-btn{display:none!important}
   .topbar{position:static;backdrop-filter:none;-webkit-backdrop-filter:none}
   .card,.kpi{box-shadow:none;break-inside:avoid;backdrop-filter:none;-webkit-backdrop-filter:none}
   .card-head{break-after:avoid}
@@ -851,18 +954,21 @@ REPORT_JS = r"""
   var info=document.getElementById('checksCount');
   var emptyRow=document.getElementById('checksEmpty');
   var btns=bar?[].slice.call(bar.querySelectorAll('button[data-filter]')):[];
-  var curFilter='all', savedFilter=null;
+  var search=document.getElementById('checksSearch');
+  var curFilter='all', curQuery='', savedFilter=null, savedQuery='';
 
   function apply(f){
-    curFilter=f;
+    if(typeof f==='string'){ curFilter=f; }
+    var q=(curQuery||'').trim().toLowerCase();
     var shown=0;
     bodyRows.forEach(function(r){
       var st=r.getAttribute('data-st');
-      var ok=(f==='all') || (f==='issue' ? (st==='warn'||st==='fail') : st===f);
+      var ok=(curFilter==='all') || (curFilter==='issue' ? (st==='warn'||st==='fail') : st===curFilter);
+      if(ok && q){ ok=(r.textContent||'').toLowerCase().indexOf(q)!==-1; }
       if(ok){ r.removeAttribute('hidden'); shown++; } else { r.setAttribute('hidden',''); }
     });
     btns.forEach(function(b){
-      b.setAttribute('aria-pressed', b.getAttribute('data-filter')===f ? 'true':'false');
+      b.setAttribute('aria-pressed', b.getAttribute('data-filter')===curFilter ? 'true':'false');
     });
     if(emptyRow) emptyRow.hidden = shown!==0;
     if(info && info.getAttribute('data-tpl')){
@@ -876,6 +982,48 @@ REPORT_JS = r"""
       if(t) apply(t.getAttribute('data-filter'));
     });
   }
+  if(search && bodyRows.length){
+    search.addEventListener('input', function(){ curQuery=search.value || ''; apply(); });
+  }
+
+  /* v3.2: sortable check registry (mouse + keyboard) */
+  var checksTable=document.getElementById('checksTable');
+  var checksBody=document.getElementById('checksBody');
+  if(checksTable && checksBody && bodyRows.length){
+    var ths=[].slice.call(checksTable.querySelectorAll('thead th[data-sort]'));
+    var sortKey=null, sortDir=1;
+    var sortRows=function(th){
+      var key=th.getAttribute('data-sort');
+      var idx=ths.indexOf(th);
+      if(sortKey===key){ sortDir=-sortDir; } else { sortKey=key; sortDir=1; }
+      ths.forEach(function(t){
+        t.setAttribute('aria-sort','none');
+        var a=t.querySelector('.sarr'); if(a) a.textContent='\u2195';
+      });
+      th.setAttribute('aria-sort', sortDir===1?'ascending':'descending');
+      var arr=th.querySelector('.sarr'); if(arr) arr.textContent=sortDir===1?'\u2191':'\u2193';
+      var rows=bodyRows.slice();
+      var ord={fail:0,warn:1,pass:2};
+      rows.sort(function(x,y){
+        if(key==='status'){
+          return ((ord[x.getAttribute('data-st')]||9)-(ord[y.getAttribute('data-st')]||9))*sortDir;
+        }
+        var ax=(x.cells[idx]?x.cells[idx].textContent:'').trim();
+        var bx=(y.cells[idx]?y.cells[idx].textContent:'').trim();
+        var nx=parseFloat(ax.replace(/[^0-9.\-]/g,'')), ny=parseFloat(bx.replace(/[^0-9.\-]/g,''));
+        if(!isNaN(nx) && !isNaN(ny) && /^[0-9]/.test(ax) && /^[0-9]/.test(bx)){ return (nx-ny)*sortDir; }
+        return ax.localeCompare(bx, (main && main.getAttribute('data-locale')==='en') ? 'en' : 'zh')*sortDir;
+      });
+      rows.forEach(function(r){ checksBody.appendChild(r); });
+      if(emptyRow) checksBody.appendChild(emptyRow);
+    };
+    ths.forEach(function(th){
+      th.addEventListener('click', function(){ sortRows(th); });
+      th.addEventListener('keydown', function(e){
+        if(e.key==='Enter' || e.key===' '){ e.preventDefault(); sortRows(th); }
+      });
+    });
+  }
 
   var toast=document.getElementById('toast'), toastTimer=null;
   function showToast(msg){
@@ -883,6 +1031,17 @@ REPORT_JS = r"""
     toast.textContent=msg; toast.classList.add('show');
     if(toastTimer) clearTimeout(toastTimer);
     toastTimer=setTimeout(function(){ toast.classList.remove('show'); }, 2800);
+  }
+  function legacyCopy(text){
+    try{
+      var tmp=document.createElement('textarea');
+      tmp.value=text; tmp.setAttribute('readonly','');
+      tmp.style.position='fixed'; tmp.style.top='-1000px'; tmp.style.opacity='0';
+      document.body.appendChild(tmp); tmp.select();
+      var done=document.execCommand('copy');
+      document.body.removeChild(tmp);
+      return !!done;
+    }catch(e){ return false; }
   }
 
   var copyBtn=document.getElementById('copyBtn');
@@ -904,15 +1063,44 @@ REPORT_JS = r"""
       if(navigator.clipboard && navigator.clipboard.writeText){
         navigator.clipboard.writeText(summary).then(ok, fail);
       }else{
-        try{
-          var tmp=document.createElement('textarea');
-          tmp.value=summary; tmp.setAttribute('readonly','');
-          tmp.style.position='fixed'; tmp.style.top='-1000px'; tmp.style.opacity='0';
-          document.body.appendChild(tmp); tmp.select();
-          var done=document.execCommand('copy');
-          document.body.removeChild(tmp);
-          if(done){ ok(); }else{ fail(); }
-        }catch(e){ fail(); }
+        if(legacyCopy(summary)){ ok(); }else{ fail(); }
+      }
+    });
+  }
+
+  /* v3.2: copy machine-readable aggregate JSON */
+  var jsonBtn=document.getElementById('copyJsonBtn');
+  var payloadEl=document.getElementById('reportPayload');
+  if(jsonBtn && payloadEl){
+    jsonBtn.addEventListener('click', function(){
+      var txt=payloadEl.textContent || '';
+      var ok=function(){ showToast(jsonBtn.getAttribute('data-ok')||''); };
+      var fail=function(){ showToast(jsonBtn.getAttribute('data-manual')||''); };
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(ok, function(){ if(legacyCopy(txt)){ ok(); }else{ fail(); } });
+      }else{
+        if(legacyCopy(txt)){ ok(); }else{ fail(); }
+      }
+    });
+  }
+
+  /* v3.2: download the full offline report as one self-contained HTML file */
+  var dlBtn=document.getElementById('downloadBtn');
+  if(dlBtn){
+    dlBtn.addEventListener('click', function(){
+      try{
+        var htmlStr='<!DOCTYPE html>\n'+document.documentElement.outerHTML;
+        var blob=new Blob([htmlStr], {type:'text/html;charset=utf-8'});
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        var rid=(main && main.getAttribute('data-report-id')) || 'report';
+        var loc=(main && main.getAttribute('data-locale')) || 'zh';
+        a.href=url; a.download='T0-insight_'+rid+'_'+loc+'.html';
+        document.body.appendChild(a); a.click(); document.body.removeChild(a);
+        setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 1500);
+        showToast(dlBtn.getAttribute('data-ok')||'');
+      }catch(e){
+        showToast(dlBtn.getAttribute('data-fail')||'');
       }
     });
   }
@@ -920,19 +1108,88 @@ REPORT_JS = r"""
   var printBtn=document.getElementById('printBtn');
   if(printBtn){ printBtn.addEventListener('click', function(){ window.print(); }); }
 
+  /* v3.2: shared chart tooltip (trend points + heat-map cells) */
+  var tip=document.getElementById('chartTip');
+  var readout=document.getElementById('trendReadout');
+  function showTip(txt, x, y){
+    if(!tip || !txt) return;
+    tip.textContent=txt; tip.classList.add('show');
+    var pad=10, w=tip.offsetWidth, h=tip.offsetHeight;
+    var vw=window.innerWidth || 1024, vh=window.innerHeight || 768;
+    var left=Math.min(Math.max(pad, x - w/2), Math.max(pad, vw - w - pad));
+    var top=y - h - 14; if(top < pad){ top=Math.min(vh - h - pad, y + 16); }
+    tip.style.left=left+'px'; tip.style.top=top+'px';
+  }
+  function hideTip(){ if(tip) tip.classList.remove('show'); }
+  if(tip){
+    document.addEventListener('pointerover', function(e){
+      var t=e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if(t){ showTip(t.getAttribute('data-tip'), e.clientX, e.clientY); }
+    });
+    document.addEventListener('pointermove', function(e){
+      if(!tip.classList.contains('show')) return;
+      var t=e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if(t){ showTip(t.getAttribute('data-tip'), e.clientX, e.clientY); } else { hideTip(); }
+    });
+    document.addEventListener('pointerout', function(e){
+      var t=e.target && e.target.closest ? e.target.closest('[data-tip]') : null;
+      if(t && !(e.relatedTarget && t.contains && t.contains(e.relatedTarget))){ hideTip(); }
+    });
+  }
+
+  /* v3.2: reference-line toggle + keyboard readout on the trend chart */
+  var refBtn=document.getElementById('refBtn');
+  var tsvg=document.querySelector('svg.trend-svg[data-trend]');
+  if(refBtn && tsvg){
+    refBtn.addEventListener('click', function(){
+      var on=refBtn.getAttribute('aria-pressed')==='true';
+      refBtn.setAttribute('aria-pressed', on ? 'false' : 'true');
+      if(on){ tsvg.classList.add('hide-ref'); } else { tsvg.classList.remove('hide-ref'); }
+    });
+  }
+  if(tsvg){
+    var pts=[].slice.call(tsvg.querySelectorAll('[data-tip]'));
+    var ti=-1;
+    var defaultReadout=(readout && readout.getAttribute('data-default')) || '';
+    var setActive=function(i){
+      if(!pts.length) return;
+      ti=(i + pts.length) % pts.length;
+      var p=pts[ti];
+      var txt=p.getAttribute('data-tip') || '';
+      var r=p.getBoundingClientRect();
+      showTip(txt, r.left + r.width/2, r.top);
+      if(readout) readout.textContent=txt;
+    };
+    tsvg.addEventListener('keydown', function(e){
+      if(e.key==='ArrowRight' || e.key==='ArrowDown'){ e.preventDefault(); setActive(ti+1); }
+      else if(e.key==='ArrowLeft' || e.key==='ArrowUp'){ e.preventDefault(); setActive(ti-1); }
+      else if(e.key==='Home'){ e.preventDefault(); setActive(0); }
+      else if(e.key==='End'){ e.preventDefault(); setActive(pts.length-1); }
+      else if(e.key==='Escape'){ hideTip(); if(readout) readout.textContent=defaultReadout; ti=-1; }
+    });
+    tsvg.addEventListener('blur', function(){
+      hideTip();
+      if(readout) readout.textContent=defaultReadout;
+      ti=-1;
+    });
+  }
+
   window.addEventListener('beforeprint', function(){
     savedFilter=curFilter;
+    savedQuery=curQuery;
     [].slice.call(document.querySelectorAll('details')).forEach(function(d){
       if(!d.open){ d.setAttribute('data-was-closed','1'); d.open=true; }
     });
-    if(bar && bodyRows.length && curFilter!=='all'){ apply('all'); }
+    if(curQuery){ curQuery=''; if(search) search.value=''; }
+    if(bar && bodyRows.length && curFilter!=='all'){ apply('all'); } else if(bodyRows.length){ apply(); }
   });
   window.addEventListener('afterprint', function(){
     [].slice.call(document.querySelectorAll('details[data-was-closed]')).forEach(function(d){
       d.open=false; d.removeAttribute('data-was-closed');
     });
-    if(savedFilter && savedFilter!=='all'){ apply(savedFilter); }
-    savedFilter=null;
+    if(savedQuery){ curQuery=savedQuery; if(search) search.value=savedQuery; }
+    if(savedFilter && savedFilter!=='all'){ apply(savedFilter); } else if(bodyRows.length){ apply(); }
+    savedFilter=null; savedQuery='';
   });
 })();
 """
@@ -968,10 +1225,43 @@ def render(d, locale):
         "f_pass": "通过" if zh else "Pass",
         "f_warn": "提示" if zh else "Warn",
         "f_fail": "不符" if zh else "Fail",
-        "f_empty": "当前筛选下没有记录" if zh else "No rows match the current filter",
         "f_info": "显示 {shown} / {total} 项" if zh else "Showing {shown} / {total} rows",
         "trend_ref": "满配 {n}" if zh else "Full suite {n}",
         "method": "口径与评分说明" if zh else "Methodology & scoring",
+        "glossary": "术语表" if zh else "Glossary",
+        "conclusion_lab": "一句话结论" if zh else "Bottom line",
+        "search_lab": "搜索检查项" if zh else "Search checks",
+        "search_ph": "搜索检查项 / 实测值…" if zh else "Search checks / measured…",
+        "copy_json": "复制 JSON（汇总指标）" if zh else "Copy JSON (aggregate)",
+        "copy_json_ok": "已复制机器可读 JSON（仅汇总指标）" if zh else "Machine-readable JSON copied (aggregate only)",
+        "copy_json_manual": "无法自动复制 JSON" if zh else "Auto-copy unavailable for JSON",
+        "download_btn": "下载完整报告（HTML）" if zh else "Download full report (HTML)",
+        "download_ok": "已生成离线报告文件" if zh else "Offline report file saved",
+        "download_fail": "当前环境不支持下载，请用打印 / 导出 PDF" if zh else "Download unsupported here — use Print / save as PDF",
+        "aux_toggle": "满配参考线" if zh else "Full-suite line",
+        "chart_hint": "悬停或聚焦图表后按 ← → 逐点读数" if zh else "Hover the chart, or focus it and press ← → to read points",
+        "f_empty": "当前筛选或搜索下没有记录" if zh else "No rows match the current filter or search",
+        "glossary_items": ([
+            ("六相符", "账号连接、实体索引、资产实物、清单报表、口径分层、内容权属六个维度的相互印证"),
+            ("PASS / WARN / FAIL", "通过 / 非阻断提示 / 阻断不符；缺证据只记提示，不判通过"),
+            ("综合健康分", "通过占比 45% + 审计链 15% + 安全风险 20% + 证据覆盖 20%"),
+            ("证据覆盖", "证据目录中已就绪的证据来源占比"),
+            ("审计链", "逐条哈希串联的审计事件，任一条被改动即校验异常"),
+            ("满配", "当前口径下的检查项总数，趋势图中的参考线"),
+            ("T0清 / T0结", "按事件号幂等清分、重复拦截与冲正；当日结算勾稽与哈希链凭证（本地留痕，不移动资金）"),
+            ("脱敏摘要", "仅含汇总指标的分享文本，不含实体、金额、文件路径或检查项明细"),
+            ("报告 ID", "报告输入的 SHA-256 指纹前 12 位，用于对齐同一份报告"),
+        ] if zh else [
+            ("Six-way tie-out", "Mutual verification across account linkage, entity index, assets, inventory & reports, scope layers and content ownership"),
+            ("PASS / WARN / FAIL", "Passed / non-blocking note / blocking variance; missing evidence only warns, never passes"),
+            ("Composite health score", "Pass share 45% + audit chain 15% + security risk 20% + evidence coverage 20%"),
+            ("Evidence coverage", "Share of evidence sources ready in the evidence directory"),
+            ("Audit chain", "Hash-chained audit events; any edited event fails verification"),
+            ("Full suite", "Total checks under the current profile, drawn as the trend reference line"),
+            ("T0 Clear / T0 Settle", "Idempotent clearing by event id, duplicate blocking and reversals; same-day settlement tie-out with hash-chained vouchers (local evidence only, no funds move)"),
+            ("Redacted summary", "Shareable text with aggregate metrics only — no entities, amounts, paths or check details"),
+            ("Report ID", "First 12 hex chars of the SHA-256 fingerprint of report inputs, to align the same report"),
+        ]),
         "title": "全景洞察 · 一屏看懂六相符" if zh else "Panoramic insight, one screen",
         "lede": ("六维互证 × 证据门控 × 哈希链审计 × 安全体检，全部离线融合为一张洞察看板。"
                  if zh else
@@ -1147,6 +1437,42 @@ def render(d, locale):
         "Scope: local offline static and text scan — not a penetration test, compliance or audit attestation; missing evidence is only a warning and never a pass.",
     ])
 
+    # ---------- v3.2: machine-readable aggregate payload + bottom-line conclusion ----------
+    payload = {
+        "report_id": report_id, "generated": raw_checked, "engine": "v" + raw_ver,
+        "locale": "zh" if zh else "en", "score": d["score"], "grade": grade,
+        "checks": {"pass": d["pass"], "warn": d["warn"], "fail": d["fail"]},
+        "evidence": {"ready": d["ev_ok"], "total": d["ev_total"]},
+        "security_risk": d["risk"],
+        "audit_chain": {"ok": d["chain_ok"], "total": d["chain_total"], "verified": bool(d["chain_good"])},
+    }
+    _t0_payload = d.get("t0")
+    if isinstance(_t0_payload, dict):
+        payload["t0"] = {"verdict": _t0_payload.get("verdict")}
+    payload_json = json.dumps(payload, ensure_ascii=False).replace("</", "<\\/")
+
+    focus_dims = []
+    for m in sorted(d["dims"], key=lambda x: (-(x["fail"]), -(x["warn"]), x["name"])):
+        if m["fail"] or m["warn"]:
+            focus_dims.append(m["name"])
+    focus_txt = ("、".join(focus_dims[:2]) if zh else ", ".join(focus_dims[:2]))
+    if zh:
+        concl_txt = (
+            f"本次六相符体检：<b>{d['pass']}</b> 项通过、<b>{d['warn']}</b> 项提示、<b>{d['fail']}</b> 项不符，"
+            f"综合健康分 <b>{d['score']}</b>（{esc(grade)}）；安全风险 <b>{esc(d['risk'].upper())}</b>，"
+            f"审计链{esc(chain_txt)}" + (f"；需优先关注 <b>{esc(focus_txt)}</b>。" if focus_txt else "。")
+        )
+    else:
+        concl_txt = (
+            f"<b>{d['pass']}</b> pass / <b>{d['warn']}</b> warn / <b>{d['fail']}</b> fail · health score "
+            f"<b>{d['score']}</b> ({esc(grade)}) · security risk <b>{esc(d['risk'].upper())}</b> · "
+            f"audit chain {esc(chain_txt)}" + (f"; focus on <b>{esc(focus_txt)}</b>." if focus_txt else ".")
+        )
+    conclusion_html = (
+        f'<div class="conclusion" id="conclusion" role="note">{icon("check", "c-ico")}'
+        f'<div class="c-body"><span class="c-lab">{esc(L["conclusion_lab"])}</span>{concl_txt}</div></div>'
+    )
+
     # ---------- page head ----------
     page_head = f"""
     <div class="page-head">
@@ -1196,12 +1522,24 @@ def render(d, locale):
         </div>
       </article>
       <div class="kpi-grid">
-        {kpi_card('ok', 'pass', L['pass'], f"{d['pass']}<small>/{total_checks}</small>", L['kpi_pass_sub'], pass_w)}
-        {kpi_card('warn', 'warn', L['warn'], f"{d['warn']}<small>/{total_checks}</small>", L['kpi_warn_sub'], warn_w)}
-        {kpi_card('bad', 'fail', L['fail'], f"{d['fail']}<small>/{total_checks}</small>", L['kpi_fail_sub'], fail_w)}
-        {kpi_card('blue', 'evidence', L['evidence'], f"{d['ev_ok']}<small>/{d['ev_total']}</small>", L['kpi_ev_sub'], 100.0 * d['ev_ok'] / max(1, d['ev_total']))}
-        {kpi_card(risk_cls, 'risk', L['risk'], esc(d['risk'].upper()), L['kpi_risk_sub'].format(files=ws.get('filesScanned', '-')), risk_pct)}
-        {kpi_card(chain_cls if chain_cls != 'warn' else 'cyan', 'chain', L['chain'], f"{d['chain_ok']}<small>/{d['chain_total']}</small>", chain_txt, 100.0 * d['chain_ok'] / max(1, d['chain_total']))}
+        {kpi_card('ok', 'pass', L['pass'], f"{d['pass']}<small>/{total_checks}</small>", L['kpi_pass_sub'], pass_w,
+                  "口径：通过 / 总数 · 权重 45%" if zh else "Basis: passed / total · 45%",
+                  "口径：通过项数 ÷ 检查总数；通过率占综合健康分 45% 权重" if zh else "Basis: passed checks ÷ total checks; pass rate carries 45% of the health score")}
+        {kpi_card('warn', 'warn', L['warn'], f"{d['warn']}<small>/{total_checks}</small>", L['kpi_warn_sub'], warn_w,
+                  "口径：非阻断提示" if zh else "Basis: non-blocking",
+                  "口径：非阻断提示，不直接扣分" if zh else "Basis: non-blocking warnings, no direct deduction")}
+        {kpi_card('bad', 'fail', L['fail'], f"{d['fail']}<small>/{total_checks}</small>", L['kpi_fail_sub'], fail_w,
+                  "口径：阻断不符" if zh else "Basis: blocking",
+                  "口径：阻断不符，拉低通过占比" if zh else "Basis: blocking mismatch, lowers the pass share")}
+        {kpi_card('blue', 'evidence', L['evidence'], f"{d['ev_ok']}<small>/{d['ev_total']}</small>", L['kpi_ev_sub'], 100.0 * d['ev_ok'] / max(1, d['ev_total']),
+                  "口径：就绪 / 总数 · 权重 20%" if zh else "Basis: ready / total · 20%",
+                  "口径：已就绪证据 ÷ 证据总数；就绪率占综合健康分 20% 权重" if zh else "Basis: ready evidence ÷ total evidence; readiness carries 20% of the health score")}
+        {kpi_card(risk_cls, 'risk', L['risk'], esc(d['risk'].upper()), L['kpi_risk_sub'].format(files=ws.get('filesScanned', '-')), risk_pct,
+                  "口径：风险分级 · 权重 20%" if zh else "Basis: risk tier · 20%",
+                  (f"口径：风险分级（LOW/MED/HIGH）；权重 20%；已扫描 {ws.get('filesScanned', '-')} 个文件" if zh else f"Basis: risk tier (LOW/MED/HIGH); 20% weight; {ws.get('filesScanned', '-')} files scanned"))}
+        {kpi_card(chain_cls if chain_cls != 'warn' else 'cyan', 'chain', L['chain'], f"{d['chain_ok']}<small>/{d['chain_total']}</small>", chain_txt, 100.0 * d['chain_ok'] / max(1, d['chain_total']),
+                  "口径：通过 / 总数 · 权重 15%" if zh else "Basis: verified / total · 15%",
+                  "口径：校验通过事件 ÷ 事件总数；通过率占综合健康分 15% 权重" if zh else "Basis: verified events ÷ total events; pass rate carries 15% of the health score")}
       </div>
     </section>"""
 
@@ -1236,10 +1574,14 @@ def render(d, locale):
     # ---------- trend + heat ----------
     if d["trend"]:
         trend_body = trend_svg(d["trend"], L, total_checks)
-        trend_extra = ""
+        trend_extra = (f'<button id="refBtn" class="fbtn refbtn" type="button" aria-pressed="true">'
+                       f'{esc(L["aux_toggle"])}</button>')
+        readout_html = (f'<div class="trend-readout" id="trendReadout" aria-live="polite" '
+                        f'data-default="{esc(L["chart_hint"])}">{esc(L["chart_hint"])}</div>')
     else:
         trend_body = empty_state(L["trend_empty"], L["trend_empty_sub"])
         trend_extra = ""
+        readout_html = ""
     heat_body, _heat_total = heatmap_html(d["heat"], zh, L)
     trend_section = f"""
     <section class="duo" id="trend">
@@ -1247,12 +1589,14 @@ def render(d, locale):
         <div class="card-head">
           <div><div class="eyebrow">03 · Trend</div><h2>{esc(L['trend'])}</h2></div>
           <div class="legend">
-            <span><i class="dot ok"></i>{esc(L['pass'])}</span>
-            <span><i class="dot warn"></i>{esc(L['warn'])}</span>
-            <span><i class="dot bad"></i>{esc(L['fail'])}</span>
+            <span><i class="mk ok"></i>{esc(L['pass'])}</span>
+            <span><i class="mk warn"></i>{esc(L['warn'])}</span>
+            <span><i class="mk bad"></i>{esc(L['fail'])}</span>
+            {trend_extra}
           </div>
         </div>
         <div class="chart-wrap">{trend_body}</div>
+        {readout_html}
       </article>
       <article class="card">
         <div class="card-head">
@@ -1276,12 +1620,14 @@ def render(d, locale):
         stx = _st(r)
         cnt[stx] += 1
         tr_cls = " is-warn" if stx == "warn" else (" is-fail" if stx == "fail" else "")
+        measured = str(r.get("measured") or r.get("detail") or "")
+        m_title = f' title="{esc(measured)}"' if len(measured) > 48 else ""
         rows_html += (
             f'<tr class="{tr_cls.strip()}" data-st="{stx}">'
             f'<td><span class="pill {stx}">{esc(str(r.get("status") or "-").upper())}</span></td>'
             f'<td class="dim">{esc(r.get("dimension") or "")}</td>'
             f'<td class="item">{esc(r.get("item") or r.get("name") or "")}</td>'
-            f'<td class="measured">{esc(r.get("measured") or r.get("detail") or "")}</td></tr>'
+            f'<td class="measured mono-path"{m_title}>{esc(measured)}</td></tr>'
         )
     total_rows = len(sorted_rows)
     if total_rows:
@@ -1295,6 +1641,8 @@ def render(d, locale):
         )
         filters_html = (
             f'<div class="filters" id="filterBar" role="group" aria-label="{esc(L["filters_lab"])}">{filter_btns}'
+            f'<span class="search" id="searchWrap"><label class="vh" for="checksSearch">{esc(L["search_lab"])}</label>'
+            f'<input id="checksSearch" type="search" autocomplete="off" placeholder="{esc(L["search_ph"])}"></span>'
             f'<span class="filter-info" id="checksCount" aria-live="polite" data-tpl="{esc(L["f_info"])}">'
             f'{esc(L["f_info"].format(shown=total_rows, total=total_rows))}</span></div>'
         )
@@ -1311,8 +1659,13 @@ def render(d, locale):
       </div>
       {filters_html}
       <div class="table-wrap">
-        <table>
-          <thead><tr><th>{esc(L['th_status'])}</th><th>{esc(L['th_dim'])}</th><th>{esc(L['th_item'])}</th><th>{esc(L['th_measured'])}</th></tr></thead>
+        <table id="checksTable">
+          <thead><tr>
+            <th scope="col" data-sort="status" tabindex="0" aria-sort="none">{esc(L['th_status'])}<span class="sarr">↕</span></th>
+            <th scope="col" data-sort="dim" tabindex="0" aria-sort="none">{esc(L['th_dim'])}<span class="sarr">↕</span></th>
+            <th scope="col" data-sort="item" tabindex="0" aria-sort="none">{esc(L['th_item'])}<span class="sarr">↕</span></th>
+            <th scope="col" data-sort="measured" tabindex="0" aria-sort="none">{esc(L['th_measured'])}<span class="sarr">↕</span></th>
+          </tr></thead>
           <tbody id="checksBody">{rows_html}{empty_row}</tbody>
         </table>
       </div>
@@ -1512,6 +1865,7 @@ def render(d, locale):
             f'<p>{esc(a["zh"] if zh else a["en"])}</p></div>'
         )
     method_li = "".join(f"<li>{esc(x)}</li>" for x in method_items)
+    gloss_li = "".join(f"<li><b>{esc(term)}</b> — {esc(desc)}</li>" for term, desc in L["glossary_items"])
     actions_section = f"""
     <section class="card" id="actions">
       <div class="card-head">
@@ -1522,6 +1876,10 @@ def render(d, locale):
       <details class="method" id="methodology">
         <summary>{esc(L['method'])}</summary>
         <ul>{method_li}</ul>
+      </details>
+      <details class="method" id="glossary">
+        <summary>{esc(L['glossary'])}</summary>
+        <ul class="glossary-list">{gloss_li}</ul>
       </details>
     </section>"""
 
@@ -1546,6 +1904,10 @@ def render(d, locale):
           <span class="chip mono">v{ver}</span>
           <button id="copyBtn" class="icon-btn" type="button" title="{esc(L['copy_summary'])}" aria-label="{esc(L['copy_summary'])}"
             data-ok="{esc(L['copy_ok'])}" data-manual="{esc(L['copy_manual'])}">{icon('copy')}</button>
+          <button id="copyJsonBtn" class="icon-btn" type="button" title="{esc(L['copy_json'])}" aria-label="{esc(L['copy_json'])}"
+            data-ok="{esc(L['copy_json_ok'])}" data-manual="{esc(L['copy_json_manual'])}">{icon('json')}</button>
+          <button id="downloadBtn" class="icon-btn" type="button" title="{esc(L['download_btn'])}" aria-label="{esc(L['download_btn'])}"
+            data-ok="{esc(L['download_ok'])}" data-fail="{esc(L['download_fail'])}">{icon('download')}</button>
           <button id="printBtn" class="icon-btn" type="button" title="{esc(L['print_btn'])}" aria-label="{esc(L['print_btn'])}">{icon('print')}</button>
           <button id="themeBtn" class="icon-btn" type="button" aria-pressed="false"
             data-title-dark="{esc(L['theme_to_light'])}" data-title-light="{esc(L['theme_to_dark'])}" title="{esc(L['theme_to_light'])}">
@@ -1575,7 +1937,8 @@ def render(d, locale):
     <div class="dlg-foot"><button class="btn" type="submit">{esc(L['dlg_close'])}</button></div>
   </form>
 </dialog>
-<div id="toast" class="toast" role="status" aria-live="polite"></div>"""
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="chartTip" class="chart-tip" role="tooltip"></div>"""
 
     return f"""<!DOCTYPE html>
 <html lang="{'zh-CN' if zh else 'en'}" data-theme="dark">
@@ -1583,7 +1946,7 @@ def render(d, locale):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="generator" content="render_insight.py / allways-insight/3.1">
+<meta name="generator" content="render_insight.py / allways-insight/3.2">
 <meta name="description" content="{esc(meta_desc)}">
 <meta property="og:title" content="{esc(meta_title)}">
 <meta property="og:description" content="{esc(meta_desc)}">
@@ -1596,6 +1959,7 @@ def render(d, locale):
 {topbar}
 <main class="wrap" {main_attrs}>
 {page_head}
+{conclusion_html}
 {hero}
 {dims_section}
 {trend_section}
@@ -1606,6 +1970,7 @@ def render(d, locale):
 </main>
 {footer}
 <script type="application/json" id="reportSummary">{summary_json}</script>
+<script type="application/json" id="reportPayload">{payload_json}</script>
 <script>{THEME_JS}</script>
 <script>{REPORT_JS}</script>
 </body>
@@ -1613,13 +1978,15 @@ def render(d, locale):
 """
 
 
-def kpi_card(cls, icon_name, label, val_html, sub, pct):
+def kpi_card(cls, icon_name, label, val_html, sub, pct, basis="", basis_full=""):
     pct = max(0.0, min(100.0, float(pct)))
+    basis_html = f'<div class="kpi-basis" title="{esc(basis_full or basis)}">{esc(basis)}</div>' if basis else ""
     return (
         f'<div class="kpi {cls}">'
         f'<div class="kpi-top"><span class="kpi-ico">{icon(icon_name)}</span><span class="kpi-lab">{esc(label)}</span></div>'
         f'<div class="kpi-val">{val_html}</div>'
         f'<div class="kpi-sub">{esc(sub)}</div>'
+        f'{basis_html}'
         f'<div class="kpi-meter"><i style="width:{pct:.1f}%"></i></div>'
         '</div>'
     )
