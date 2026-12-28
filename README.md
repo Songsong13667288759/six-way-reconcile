@@ -22,6 +22,10 @@
 
 **Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.6.2** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
+本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
+
+This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display plugin information on that site.
+
 > **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 >
 > **上线产品定位**：AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。
