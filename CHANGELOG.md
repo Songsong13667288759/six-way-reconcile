@@ -4,6 +4,17 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.6.2 — 2026-12-28 (全景洞察看板 allways-insight/3.3：运行明细对照表、术语表 17 条、KPI 不截断；公开视觉资产重制)
+
+只改看板呈现与公开文档/资产，不改变对账结果、审计链、13 个 MCP 工具与任何输出文件名：
+
+- **运行明细对照表**：趋势图下新增可折叠 `<details id="runsDetail">`（表 `#runsTable`），列出与趋势图同一批审计事件的 `# / 时间 / 通过 / 提示 / 不符 / 风险 / 耗时 (s)`，含中英标签与脚注（「—」表示旧事件未记录风险等级）。
+- **术语表 9 → 17 条**（中英各 17）：新增六维逐条定义（账号连接 / 实体索引 / 资产实物 / 清单报表 / 口径分层 / 内容权属）、「T0 清分批次 / 凭证链」、「安全风险等级」；原「六相符」条目改为产品口号条目。
+- **KPI 文案不截断**：`.kpi-lab` / `.kpi-sub` 由 `nowrap + ellipsis` 改为 `white-space:normal; overflow-wrap:anywhere`，1280 px 与窄卡片下主指标标签不再被省略号切断。
+- **公开资产与文档**：README 首图断链修复（`shot-insight-zh.png` → `.webp`）、v8.6.0 历史段版本号错位修正；截图 / og 卡 / 动态导览 / quickstart 视频按 8.6.1 页面重拍；示例与演示页用 8.6.2 引擎重跑（6 PASS / 0 WARN / 0 FAIL，健康分 100 / A+，审计链 9/9，T0 PASS）。
+- **测试**：`tests/test_plugin.py` 为 v3.3 断言；源仓库 67/67 + 九行业固件 5/5 = 72/72。
+- **发行**：版本 8.6.2（`+cn` / `+global`），CN / Global / 16 家厂商包与 npm 三包、SkillHub 技能包重新打包发布；ZIP 时间戳与构建日期 2026-12-28。
+
 ## 8.6.1 — 2026-12-28 (全量可见文案统一为「T0结清，T0结算，T0数据六维互证数据洞察」；安装包重建)
 
 纯文案与发行版修补，不改变对账结果、审计链、13 个 MCP 工具、输出文件名与任何数据结构：

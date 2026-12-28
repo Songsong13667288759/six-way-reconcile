@@ -7,7 +7,7 @@
 <p align="center"><b>T0 Data Insight · <code>six-way-reconcile</code> · 本地离线、可审计的跨行业T0结清，T0结算，T0数据六维互证数据洞察对账引擎</b></p>
 
 <p align="center">
-  <img alt="version 8.6.1" src="https://img.shields.io/badge/version-8.6.1-22d3ee?style=flat-square">
+  <img alt="version 8.6.2" src="https://img.shields.io/badge/version-8.6.2-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
   <img alt="tests 72/72 OK" src="https://img.shields.io/badge/tests-72%2F72%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
@@ -16,11 +16,11 @@
 </p>
 
 <p align="center">
-  <img src="docs/assets/shot-insight-zh.png" width="880" alt="T0 数据洞察全景洞察看板：健康分 100、六维环形仪表 100%、审计链 2/2、安全风险 LOW">
+  <img src="docs/assets/shot-insight-zh.webp" width="880" alt="T0 数据洞察全景洞察看板：一句话结论、综合健康分 100（A+）、六维仪表 100%、证据覆盖 9/9、审计链校验通过、安全风险 LOW">
 </p>
 <p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
-**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.6.1** (Cross-Industry · Dual Edition: Domestic CN + Global)
+**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.6.2** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
 > **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 >
@@ -34,6 +34,7 @@ the first verified category, not a prerequisite.** 中文说明见下半部分�
 <summary><b>目录</b></summary>
 
 - [What it does](#what-it-does)
+- [What v8.6.2 changes — insight board v3.3 (run-detail table, 17-term glossary, unclipped KPI labels)](#what-v862-changes--insight-board-v33-run-detail-table-17-term-glossary-unclipped-kpi-labels)
 - [What v8.6.1 changes — unified product copy](#what-v861-changes--unified-product-copy)
 - [What v8.6.0 adds — insight board P0–P4 quality pass (allways-insight/3.2)](#what-v860-adds--insight-board-p0p4-quality-pass-allways-insight32)
 - [What v8.5.5 adds — report-grade insight board (allways-insight/3.1) & renderer-artifact fix](#what-v855-adds--report-grade-insight-board-allways-insight31--renderer-artifact-fix)
@@ -64,6 +65,16 @@ layers** (Real-Time Clear → Reconcile → Real-Time Settle → Evidence). Prod
 reproducible Markdown, CSV, JSON and self-contained HTML dashboards, plus a
 tamper-evident chained SHA-256 audit log.
 
+## What v8.6.2 changes — insight board v3.3 (run-detail table, 17-term glossary, unclipped KPI labels)
+
+A presentation + docs patch for the panoramic insight board (`allways-insight/3.3`). Reconciliation results, the audit chain, the 13 MCP tools and every output file name are unchanged.
+
+- **Run-detail table**: under the trend chart, a collapsible `<details id="runsDetail">` (`#runsTable`) lists the same audit events as the chart — `# / time / pass / warn / fail / risk / elapsed (s)` — with zh/en labels and a footnote (`—` marks older events without a recorded risk tier).
+- **Glossary 9 → 17 terms** (zh/en): six per-dimension definitions (connection, entity index, asset integrity, reports, scope layers, ownership), T0 clearing batch / voucher chain and security risk tier; the old "six-way tie-out" entry now reads the product slogan.
+- **No clipped KPI labels**: `.kpi-lab` / `.kpi-sub` wrap (`white-space:normal; overflow-wrap:anywhere`) instead of ellipsizing at 1280 px or on narrow cards.
+- **Public assets & docs**: README hero image link fixed (`.png` → `.webp`), v8.6.0 historical section version corrected; screenshots, og card, animated tour and quickstart video recaptured from the 8.6.1 pages; examples and demo pages re-run with the 8.6.2 engine (6 PASS / 0 WARN / 0 FAIL, score 100 / A+, audit chain 9/9, T0 PASS).
+- **Release**: version 8.6.2 (`+cn` / `+global`); CN / Global / 16-vendor packages, the three npm packages and the SkillHub skill package rebuilt and republished, built 2026-12-28.
+
 ## What v8.6.1 changes — unified product copy
 
 A pure copy + packaging patch: reconciliation results, the audit chain, the 13 MCP tools, every output file name and every data structure are unchanged.
@@ -83,7 +94,7 @@ v8.6.0 is a quality pass on the panoramic insight board (`render_insight.py`), d
 | **P2 — calm charts & interaction** | The trend chart picks an adaptive `nice_ceiling` y-axis; the full-marks reference line is drawn only when it fits and can be toggled with `#refBtn`; markers use shape + colour dual encoding (circle / diamond / triangle) with a matching legend; every point has `data-tip` + `<title>`, a shared `#chartTip` tooltip serves trend and heatmap cells; the chart is focusable and reads points with arrow keys into `#trendReadout` (`aria-live`). |
 | **P3 — export loop + table search/sort** | `#downloadBtn` saves the full report as `T0-insight_<report_id>_<locale>.html`; `#copyJsonBtn` copies the embedded machine-readable `#reportPayload` (11 keys); `#checksSearch` combines with the status filter and shows an empty state; four sortable `th[data-sort]` headers work by click or keyboard and maintain `aria-sort`; print saves and restores filter/search state and opens `<details>`. |
 | **P4 — glossary & mobile** | `<details id="glossary">` ships 9 terms in zh/en; `@media (max-width:520px)` gives two-column KPIs, scrollable chart and heatmap, a full-width search field and tighter table padding / widths; print hides tooltips and the readout. Minimum font size stays 11px and the light theme stays at WCAG AA (lowest 4.81:1). |
-| **Tests & release** | `tests/test_plugin.py` asserts the v3.2 contract; source suite 67/67 + 9-industry fixture 5/5 = 72/72; Playwright pass: 72 combinations 0 overflow, long-string 3 viewports clean, 0 console errors. Version 8.6.1 (`+cn` / `+global`), built 2026-12-28. |
+| **Tests & release** | `tests/test_plugin.py` asserts the v3.2 contract; source suite 67/67 + 9-industry fixture 5/5 = 72/72; Playwright pass: 72 combinations 0 overflow, long-string 3 viewports clean, 0 console errors. Version 8.6.0 (`+cn` / `+global`), built 2026-12-28. |
 
 ## What v8.5.5 adds — report-grade insight board (allways-insight/3.1) & renderer-artifact fix
 
@@ -109,7 +120,7 @@ v8.5.3 is a consistency patch: it adds the drift guards that were still missing 
 
 ```bash
 python3 modules/feature_gate.py check
-# feature gate check: PASS … version: manifest 8.6.1 / plugin.json 8.6.1 (in sync)
+# feature gate check: PASS … version: manifest 8.6.2 / plugin.json 8.6.2 (in sync)
 # presets resolved (features/tools/catalog): minimal 11/4/5 · standard 15/7/9 · full 21/13/16 · publisher 15/7/9
 ```
 
@@ -356,7 +367,7 @@ python3 modules/variance_attrib.py <workspace> --series 差异归因_序列.csv 
 python3 modules/release_readiness.py <plugin-root> --out-dir dist --checksums CHECKSUMS.sha256 --tests tests.json --zip
 python3 modules/feature_gate.py presets && python3 modules/feature_gate.py resolve --preset standard
 python3 modules/feature_gate.py resolve --preset minimal --enable context-suite --save .allways_features.json
-python3 tools/build_vendors.py --out dist/v8.6.1   # 16 vendor packages
+python3 tools/build_vendors.py --out dist/v8.6.2   # 16 vendor packages
 ```
 
 Boundaries stated up front: compression and folding are extractive (not
@@ -408,13 +419,20 @@ unverified sync or industry claims, no data leaving the machine.
 
 **上线产品定位**：AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。
 
+**v8.6.2 新增（全景洞察看板 allways-insight/3.3：运行明细对照表、术语表 17 条、KPI 不截断）**：
+① 趋势图下新增可折叠「运行明细」表 `<details id="runsDetail">`（表 `#runsTable`），列出与趋势图同一批审计事件的 `# / 时间 / 通过 / 提示 / 不符 / 风险 / 耗时 (s)`，中英标签与脚注（「—」表示旧事件未记录风险等级）。
+② 中英术语表由 9 条扩至 17 条：新增六维逐条定义（账号连接 / 实体索引 / 资产实物 / 清单报表 / 口径分层 / 内容权属）、「T0 清分批次 / 凭证链」、「安全风险等级」，原「六相符」条目改为产品口号条目。
+③ KPI 标签与副行 `.kpi-lab` / `.kpi-sub` 由 `nowrap + ellipsis` 改为 `white-space:normal; overflow-wrap:anywhere`，1280 px 与窄卡片下主指标标签不再被省略号切断。
+④ 公开资产与文档：README 首图断链修复（`shot-insight-zh.png` → `.webp`）、v8.6.0 历史段版本号错位修正；截图 / og 卡 / 动态导览 / quickstart 视频按 8.6.1 页面重拍；示例与演示页用 8.6.2 引擎重跑（6 PASS / 0 WARN / 0 FAIL，健康分 100 / A+，审计链 9/9，T0 PASS）。
+⑤ 测试与发行：`tests/test_plugin.py` 为 v3.3 断言（`runsDetail` / `runsTable` / 术语 17 条 / `allways-insight/3.3`），源仓库 67/67 + 九行业固件 5/5 = 72/72；版本 8.6.2（`+cn` / `+global`），构建日期 2026-12-28。
+
 **v8.6.0 新增（全景洞察看板 allways-insight/3.2：P0→P4 质量闭环）**：
 ① P0 防破版：网格/卡片子项 `min-width:0`、卡片与表格单元格 `overflow-wrap:anywhere`、`td.dim` 取消 `nowrap`、表格 `table-layout:fixed` + 列宽 96px / 132px / 24%、长文本 `mono-path` 与 `title` 全文；长串注入回归 1440 / 768 / 390 三视口 0 压卡 0 溢出，72 组视口 × 主题 0 溢出。
 ② P1 结论先行 + 口径：首屏 `#conclusion` 一句话结论（有提示/不符时追加前 2 个优先关注维度）；6 张 KPI 卡口径脚注 `.kpi-basis`（短口径展示 + 完整 `title`，可换行不截断）。
 ③ P2 图表降噪与交互：趋势图自适应纵轴 `nice_ceiling`、满配参考线仅在不超过上限时绘制并可用 `#refBtn` 开关、色 + 形双编码（圆/菱形/三角）同步图例、每点 `data-tip` + `<title>`、共享 `#chartTip` tooltip 与热力图 tooltip、趋势图可聚焦并用 ← → ↑ ↓ Home End Esc 键盘读数写入 `#trendReadout`（`aria-live`）。
 ④ P3 导出闭环 + 搜索排序：`#downloadBtn` 下载完整 HTML 报告、`#copyJsonBtn` 复制内嵌机器可读 JSON `#reportPayload`（11 键）、`#checksSearch` 与状态筛选叠加并含空态、4 列表头 `data-sort` 点击/键盘排序维护 `aria-sort`、打印前保存/恢复筛选并展开 `<details>`。
 ⑤ P4 术语表与移动端：`#glossary` 中英各 9 条术语、`@media (max-width:520px)` 两列 KPI / 图表与热力图横滚 / 搜索整行 / 表格内边距 7px 与列宽 78px·104px、打印隐藏 tooltip 与读数；最小字号 11px、浅色对比度最低 4.81:1 与 v3.1 持平。
-⑥ 测试与发行：`tests/test_plugin.py` 更新为 v3.2 断言，67/67 + 九行业固件 5/5 = 72/72；Playwright 72 组 0 溢出、长串 3 视口 0 压卡、console/pageerror 0；版本 8.6.1（`+cn` / `+global`），构建日期 2026-12-28。
+⑥ 测试与发行：`tests/test_plugin.py` 更新为 v3.2 断言，67/67 + 九行业固件 5/5 = 72/72；Playwright 72 组 0 溢出、长串 3 视口 0 压卡、console/pageerror 0；版本 8.6.0（`+cn` / `+global`），构建日期 2026-12-28。
 
 **v8.5.0 新增（补齐第八大功能：差异根因归因与预测 + 发行就绪度与合规证据包，八项功能全部落地）**：
 ① 第 7 项功能 `modules/variance_attrib.py`（MCP 第 12 个工具 `variance_attribution`，能力目录 `variance-attrib`）：读取声明式勾稽差异与 T0 其他账本差异 CSV、T0 摘要（拦截重复扣费与已说明差异）及按日差异序列，按确定性规则归因为重复入账/重复扣费、右表漏记、左表漏记、时间性/时限、舍入尾差、数量级/单位错配、计费口径/缓存归类、数据质量、规则配置错误；`amount_mismatch` 与 `unclassified` 明确保留为**未归因残差**，不冒充已解释；每行带置信度、绝对差额与证据码，根因按绝对金额汇总占比/置信度/建议动作，归因率分金额口径与笔数口径。
@@ -490,9 +508,9 @@ unverified sync or industry claims, no data leaving the machine.
 | 形态 | 技能 + 本地脚本，零本地进程连接器 | 技能 + 本地脚本 + 零授权只读 MCP 服务 |
 | 上架元数据 | `listing.json`（CN） | `listing.json`（EN） |
 | 合规文档 | `references/境内合规与上架说明.md` | `TERMS.md` + `SECURITY.md` + `PRIVACY.md` |
-| 内核 | v8.6.1 | v8.6.1 |
+| 内核 | v8.6.2 | v8.6.2 |
 
-**已注册**：本地 `workbuddy-plugins-local` 市场 v8.6.1；国内公开市场与海外公开市场
+**已注册**：本地 `workbuddy-plugins-local` 市场 v8.6.2；国内公开市场与海外公开市场
 均需发布主体完成开发者身份验证、提供真实 HTTPS 链接并通过门户提审，**不声称已公开上架**。
 
 **迭代**：修改后必须提升 `version` 并重新校验、注册；`name` 与目录名不可修改。

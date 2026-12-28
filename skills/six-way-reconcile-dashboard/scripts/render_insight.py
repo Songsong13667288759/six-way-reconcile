@@ -61,6 +61,17 @@ reconciliation results untouched):
     <=520px refinements (2-column KPIs, scrollable charts, single-column
     glossary), print-safe.
 
+Design v3.3 (allways-insight/3.3) — data-to-detail traceability:
+  - Trend run details: a collapsible table (#runsDetail / #runsTable) lists the
+    same audit events as the trend chart (seq, time, pass / warn / fail, risk,
+    elapsed), so every chart point can be read as a row and cross-checked.
+  - KPI labels and sub-lines wrap instead of ellipsizing: no primary metric
+    label is cut off at 1280 px or on narrow cards.
+  - Glossary expanded from 9 to 17 bilingual terms: six dimension definitions,
+    T0 clearing batch / voucher chain and security risk tier on top of the
+    v3.2 set (slogan, PASS/WARN/FAIL, score, evidence, chain, full suite, T0,
+    redacted summary, report ID).
+
 Usage:
     python3 render_insight.py <workspace> [--out T0数据洞察_全景洞察.html] [--locale zh|en]
 Exit codes: 0 ok; 2 workspace/summary missing or output outside workspace.
@@ -661,10 +672,10 @@ section{margin-bottom:16px}
 .kpi-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;color:var(--k-accent);
   background:color-mix(in srgb,var(--k-accent) 15%,transparent)}
 .kpi-ico svg{width:14px;height:14px}
-.kpi-lab{font-size:12.5px;color:var(--muted);font-weight:650;letter-spacing:.03em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-lab{font-size:12.5px;color:var(--muted);font-weight:650;letter-spacing:.03em;white-space:normal;overflow-wrap:anywhere;line-height:1.3}
 .kpi-val{font-size:clamp(26px,2.1vw,30px);line-height:1;font-weight:750;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
 .kpi-val small{font-size:13px;font-weight:500;color:var(--faint);margin-left:2px;letter-spacing:0}
-.kpi-sub{font-size:12px;color:var(--faint);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-sub{font-size:12px;color:var(--faint);margin-top:6px;white-space:normal;overflow-wrap:anywhere;line-height:1.35}
 .kpi-meter{height:4px;border-radius:99px;background:var(--track);margin-top:10px;overflow:hidden}
 .kpi-meter i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--k-accent),color-mix(in srgb,var(--k-accent) 55%,#fff));animation:grow 1s .15s cubic-bezier(.22,1,.36,1) both}
 @keyframes grow{from{width:0}}
@@ -886,6 +897,16 @@ th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color
 .glossary-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;margin:10px 0 0;padding:0;list-style:none}
 .glossary-list li{font-size:13px;color:var(--muted);line-height:1.5}
 .glossary-list b{color:var(--ink-2);font-weight:650}
+.runs-table{width:100%;border-collapse:collapse;margin-top:8px;font-size:13px}
+.runs-table thead th{width:auto;font-size:12px;font-weight:650;color:var(--faint);text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);white-space:nowrap}
+.runs-table td{padding:6px 8px;border-bottom:1px solid var(--border);color:var(--ink-2);white-space:nowrap}
+.runs-table tbody tr:last-child td{border-bottom:0}
+.runs-table th.num,.runs-table td.num{text-align:right;font-variant-numeric:tabular-nums}
+.runs-table td.mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.runs-table td.ok-t{color:var(--ok)}
+.runs-table td.warn-t{color:var(--warn)}
+.runs-table td.bad-t{color:var(--bad)}
+.runs-foot{margin-top:6px;font-size:12px;color:var(--faint);line-height:1.5}
 
 /* ---------- responsive ---------- */
 @media (max-width:1280px){
@@ -1264,25 +1285,48 @@ def render(d, locale):
         "download_fail": "当前环境不支持下载，请用打印 / 导出 PDF" if zh else "Download unsupported here — use Print / save as PDF",
         "aux_toggle": "满配参考线" if zh else "Full-suite line",
         "chart_hint": "悬停或聚焦图表后按 ← → 逐点读数" if zh else "Hover the chart, or focus it and press ← → to read points",
+        "runs_title": "运行明细（最近 {n} 次）" if zh else "Run details (last {n} runs)",
+        "runs_seq": "#",
+        "runs_time": "时间" if zh else "Time",
+        "runs_risk": "风险" if zh else "Risk",
+        "runs_elapsed": "耗时 (s)" if zh else "Elapsed (s)",
+        "runs_note": ("与上方趋势图同一批审计事件；风险为当次安全体检等级，— 表示旧事件未记录。" if zh
+                      else "Same audit events as the trend chart above; risk is that run's security tier, — means the older event did not record it."),
         "f_empty": "当前筛选或搜索下没有记录" if zh else "No rows match the current filter or search",
         "glossary_items": ([
             ("T0结清，T0结算，T0数据六维互证数据洞察", "账号连接、实体索引、资产实物、清单报表、口径分层、内容权属六个维度的相互印证"),
+            ("六维 · ① 账号连接", "凭证、身份与余额快照可读且一致"),
+            ("六维 · ② 实体索引", "业务对象/实体主键唯一，与清单逐条对上"),
+            ("六维 · ③ 资产实物", "同步目录与资产清单一致，文件头与大小对得上"),
+            ("六维 · ④ 清单报表", "索引、凭证清单、去重表头与规则勾稽"),
+            ("六维 · ⑤ 口径分层", "A 核心 / B 清算批次 / B3 银行回单 / C 手工凭证 / D 外部匹配，按行业可重定义"),
+            ("六维 · ⑥ 内容权属", "权属与合规证据摘要、路径唯一性"),
             ("PASS / WARN / FAIL", "通过 / 非阻断提示 / 阻断不符；缺证据只记提示，不判通过"),
             ("综合健康分", "通过占比 45% + 审计链 15% + 安全风险 20% + 证据覆盖 20%"),
             ("证据覆盖", "证据目录中已就绪的证据来源占比"),
             ("审计链", "逐条哈希串联的审计事件，任一条被改动即校验异常"),
             ("满配", "当前口径下的检查项总数，趋势图中的参考线"),
             ("T0清 / T0结", "按事件号幂等清分、重复拦截与冲正；当日结算勾稽与哈希链凭证（本地留痕，不移动资金）"),
+            ("T0 清分批次 / 凭证链", "清分批次号（如 T0C-…）与逐笔调用凭证据，用于复核当日结算"),
+            ("安全风险等级", "LOW / MEDIUM / HIGH，按工作区疑似敏感发现分级；仅为本地静态与文本扫描"),
             ("脱敏摘要", "仅含汇总指标的分享文本，不含实体、金额、文件路径或检查项明细"),
             ("报告 ID", "报告输入的 SHA-256 指纹前 12 位，用于对齐同一份报告"),
         ] if zh else [
-            ("Six-way tie-out", "Mutual verification across account linkage, entity index, assets, inventory & reports, scope layers and content ownership"),
+            ("T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified", "Mutual verification across account linkage, entity index, asset integrity, inventory & reports, scope layers and content ownership"),
+            ("Dimension 1 · Connection", "Credentials, identity and balance snapshot readable and consistent"),
+            ("Dimension 2 · Entity Index", "Unique entity keys, cross-checked line by line against the inventory"),
+            ("Dimension 3 · Asset Integrity", "Sync directory matches the asset inventory: magic headers and byte sizes tie out"),
+            ("Dimension 4 · Reports", "Index, voucher inventory, duplicate headers and rule tie-outs"),
+            ("Dimension 5 · Scope Layers", "A core / B clearing batch / B3 bank receipt / C manual voucher / D external match — redefinable per industry"),
+            ("Dimension 6 · Ownership", "Ownership & compliance evidence digest and path uniqueness"),
             ("PASS / WARN / FAIL", "Passed / non-blocking note / blocking variance; missing evidence only warns, never passes"),
             ("Composite health score", "Pass share 45% + audit chain 15% + security risk 20% + evidence coverage 20%"),
             ("Evidence coverage", "Share of evidence sources ready in the evidence directory"),
             ("Audit chain", "Hash-chained audit events; any edited event fails verification"),
             ("Full suite", "Total checks under the current profile, drawn as the trend reference line"),
             ("T0 Clear / T0 Settle", "Idempotent clearing by event id, duplicate blocking and reversals; same-day settlement tie-out with hash-chained vouchers (local evidence only, no funds move)"),
+            ("T0 clearing batch / voucher chain", "Batch id (e.g. T0C-…) and per-call voucher evidence used to re-check the day's settlement"),
+            ("Security risk tier", "LOW / MEDIUM / HIGH from suspected sensitive findings in the workspace; local static and text scan only"),
             ("Redacted summary", "Shareable text with aggregate metrics only — no entities, amounts, paths or check details"),
             ("Report ID", "First 12 hex chars of the SHA-256 fingerprint of report inputs, to align the same report"),
         ]),
@@ -1602,10 +1646,38 @@ def render(d, locale):
                        f'{esc(L["aux_toggle"])}</button>')
         readout_html = (f'<div class="trend-readout" id="trendReadout" aria-live="polite" '
                         f'data-default="{esc(L["chart_hint"])}">{esc(L["chart_hint"])}</div>')
+        # v3.3: chart <-> table cross-check — the same audit events as a readable table
+        _run_rows = ""
+        for _t in d["trend"]:
+            _risk = str(_t.get("risk") or "-")
+            _risk = "-" if _risk == "-" else _risk
+            _run_rows += (
+                f'<tr><td class="num">{esc(str(_t.get("seq", "")))}</td>'
+                f'<td class="mono">{esc(str(_t.get("date") or "-"))}</td>'
+                f'<td class="num ok-t">{esc(str(_t.get("pass", 0)))}</td>'
+                f'<td class="num warn-t">{esc(str(_t.get("warn", 0)))}</td>'
+                f'<td class="num bad-t">{esc(str(_t.get("fail", 0)))}</td>'
+                f'<td class="mono">{esc(_risk)}</td>'
+                f'<td class="num mono">{esc(str(_t.get("elapsed") or "-"))}</td></tr>'
+            )
+        runs_html = (
+            f'<details class="method" id="runsDetail">'
+            f'<summary>{esc(L["runs_title"].format(n=len(d["trend"])))}</summary>'
+            f'<div class="table-wrap"><table class="runs-table" id="runsTable">'
+            f'<colgroup><col style="width:56px"><col><col style="width:60px"><col style="width:60px">'
+            f'<col style="width:60px"><col style="width:76px"><col style="width:88px"></colgroup>'
+            f'<thead><tr><th class="num">{esc(L["runs_seq"])}</th><th>{esc(L["runs_time"])}</th>'
+            f'<th class="num">{esc(L["pass"])}</th><th class="num">{esc(L["warn"])}</th>'
+            f'<th class="num">{esc(L["fail"])}</th><th>{esc(L["runs_risk"])}</th>'
+            f'<th class="num">{esc(L["runs_elapsed"])}</th></tr></thead>'
+            f'<tbody>{_run_rows}</tbody></table></div>'
+            f'<div class="runs-foot">{esc(L["runs_note"])}</div>'
+            f'</details>')
     else:
         trend_body = empty_state(L["trend_empty"], L["trend_empty_sub"])
         trend_extra = ""
         readout_html = ""
+        runs_html = ""
     heat_body, _heat_total = heatmap_html(d["heat"], zh, L)
     trend_section = f"""
     <section class="duo" id="trend">
@@ -1621,6 +1693,7 @@ def render(d, locale):
         </div>
         <div class="chart-wrap">{trend_body}</div>
         {readout_html}
+        {runs_html}
       </article>
       <article class="card">
         <div class="card-head">
@@ -1970,7 +2043,7 @@ def render(d, locale):
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<meta name="generator" content="render_insight.py / allways-insight/3.2">
+<meta name="generator" content="render_insight.py / allways-insight/3.3">
 <meta name="description" content="{esc(meta_desc)}">
 <meta property="og:title" content="{esc(meta_title)}">
 <meta property="og:description" content="{esc(meta_desc)}">

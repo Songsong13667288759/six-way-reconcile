@@ -1,14 +1,14 @@
 {
   "plugin": "AllWays Reconcile Board",
-  "plugin_version": "8.6.1",
+  "plugin_version": "8.6.2",
   "policy_version": "six-way-2.0",
   "industry": "finance",
   "industry_label": "Finance & Payments",
   "industry_status": "tested",
-  "base": "/tmp/allways_demo_v861",
-  "checked_at": "2026-12-28 13:30:31",
-  "now": "2026-12-28 13:30",
-  "elapsed": 0.025,
+  "base": "/tmp/allways_demo_v862/examples/quickstart-finance",
+  "checked_at": "2026-12-28 14:58:34",
+  "now": "2026-12-28 14:58",
+  "elapsed": 0.022,
   "summary": "T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified",
   "pass": 6,
   "warn": 0,
@@ -63,8 +63,8 @@
       "note": "Ownership evidence cross-checked; unauthorized content never reported as synced"
     }
   ],
-  "file_total": 41,
-  "size_mb": 0.26,
+  "file_total": 13,
+  "size_mb": 0.0,
   "audio_total": 5,
   "asset_total": 5,
   "layers": {
@@ -86,20 +86,10 @@
       {
         "key": "finance",
         "score": 5
-      },
-      {
-        "key": "ecommerce",
-        "score": 2
-      },
-      {
-        "key": "saas",
-        "score": 1
       }
     ],
     "scores": {
-      "finance": 5,
-      "ecommerce": 2,
-      "saas": 1
+      "finance": 5
     }
   },
   "redacted": false,
@@ -235,10 +225,10 @@
   "rules_file": null,
   "security": {
     "schema": "allways-netsec/1",
-    "generatedAt": "2026-12-28 13:30:31",
+    "generatedAt": "2026-12-28 14:58:35",
     "source": {
       "schema": "allways-netsec-source/1",
-      "root": "/Users/maca/WorkBuddy/2026-12-20-21-34-34/github_repo_six-way-reconcile",
+      "root": "/tmp/allways_demo_v862/plugin",
       "filesScanned": 18,
       "networkImports": 0,
       "dynamicCalls": 0,
@@ -264,10 +254,10 @@
       "ok": true
     },
     "workspace": {
-      "base": "/tmp/allways_demo_v861",
-      "filesScanned": 42,
+      "base": "/tmp/allways_demo_v862/examples/quickstart-finance",
+      "filesScanned": 13,
       "filesSkipped": 4,
-      "bytesScanned": 304959,
+      "bytesScanned": 28690,
       "findings": [],
       "findingCount": 0,
       "bySeverity": {
