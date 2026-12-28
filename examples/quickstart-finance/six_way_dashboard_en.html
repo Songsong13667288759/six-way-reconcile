@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Real-Time Six-Way Reconcile Board · 2026-12-28 17:27</title>
+<title>Real-Time Six-Way Reconcile Board · 2026-12-28 20:08</title>
 <style>
 :root{--ink:#0F172A;--muted:#64748B;--line:#E5E7EB;--blue:#2563EB;--green:#00A87A;--bg:#F8F9FA}
 *{box-sizing:border-box}
@@ -41,13 +41,29 @@ h3{margin:0 0 16px;font-size:19px}
 .foot{margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;color:var(--muted);font-size:12px;line-height:20px}
 .foot strong{color:var(--ink)}
 .banner{margin-top:10px;padding:8px 12px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:600}
+
+/* one-click update (opt-in network, only on click) */
+.head-r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.upd-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--blue);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap}
+.upd-btn svg{width:13px;height:13px;flex:none}
+.upd-btn:hover{border-color:var(--blue)}
+.upd-btn:disabled{opacity:.6;cursor:progress}
+.upd-dlg{border:1px solid var(--line);border-radius:14px;padding:18px 20px;color:var(--ink);background:#fff;width:min(560px,92vw);box-shadow:0 30px 80px -30px rgba(15,23,42,.45)}
+.upd-dlg::backdrop{background:rgba(15,23,42,.5)}
+.upd-dlg h3{margin:0 0 6px;font-size:16px}
+.upd-dlg p{margin:0 0 10px;font-size:13px;line-height:1.6;color:var(--muted)}
+.upd-dlg .upd-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap}
+.upd-dlg button{padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font-size:13px;font-weight:700;cursor:pointer;font-family:inherit}
+.upd-dlg button.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.upd-dlg .upd-cmd{margin:8px 0 0;padding:9px 11px;border-radius:10px;background:#F8F9FA;border:1px solid var(--line);font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.6;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.upd-dlg [hidden]{display:none!important}
 </style></head><body><div class="wrap">
 <div class="head">
   <div><h1>Real-Time Six-Way Reconcile Board</h1>
   <div class="sub">AllWays Reconcile Board v8.6.2 · Cross-Industry Overseas Release Grade · Industry profile: finance · profile status: tested · detected by auto (score —) · security posture: low</div>
-  <div class="sub">Check at 2026-12-28 17:27:17 · <code>examples/quickstart-finance</code></div>
+  <div class="sub">Check at 2026-12-28 20:08:26 · <code>examples/quickstart-finance</code></div>
   <span class="ind">Industry: finance · 金融与支付</span></div>
-  <div class="badge">T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified · PASS 6 / WARN 0 / FAIL 0</div>
+  <div class="head-r"><div class="badge">T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified · PASS 6 / WARN 0 / FAIL 0</div><button id="updateBtn" class="upd-btn" type="button" title="One-click update: check the latest release; network only on click, zero telemetry"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4.5v4.6h-4.6"/></svg><span>One-click update</span></button></div>
 </div>
 <div class="hero">
   <div><div class="big">0.02</div><div class="unit">s / one-command check</div></div>
@@ -102,4 +118,196 @@ h3{margin:0 0 16px;font-size:19px}
 <section><h3>Platform Interface Recommendations (P0–P2, industry-agnostic)</h3><div class="api-row"><span class="tag">P0-1</span><span>Transaction flow and GL voucher API keyed by transaction_id + account_id with D/C direction, amount and reversal</span></div><div class="api-row"><span class="tag">P0-2</span><span>Clearing batch and end-of-day reconciliation file API: clearing date, batch number, fees and net settlement</span></div><div class="api-row"><span class="tag">P0-3</span><span>Regulatory reporting and dual-recording evidence API: report ID, status and tamper-evident proof</span></div><div class="api-row"><span class="tag">P1-1</span><span>Transaction mapping: transaction_id &lt;-&gt; clearing batch &lt;-&gt; GL voucher &lt;-&gt; regulatory report</span></div><div class="api-row"><span class="tag">P1-2</span><span>Pre-release compliance check: dual recording, suitability and sensitive-field masking</span></div><div class="api-row"><span class="tag">P1-3</span><span>Amount reconciliation: transaction amount &lt;-&gt; clearing amount &lt;-&gt; GL amount with debit/credit direction and tolerance</span></div><div class="api-row"><span class="tag">P2-1</span><span>Debit/credit direction recorded: sign always matches the D/C flag; reversals leave red-letter vouchers</span></div><div class="api-row"><span class="tag">P2-2</span><span>Tolerances and rounding differences shown separately, never hidden by rounding</span></div></section>
 <div class="foot"><strong>Acceptance: six-way PASS 100% · event-to-persist P95 &lt; 1s · duplicate charges 0 · variances 0 or 100% evidenced.</strong><br>
 Boundary: one-command second-level verification is supported locally; event-driven auto-persistence requires platform event stream, inventory and entitlement ledger APIs. Every industry shares the same honest boundary statement.<br>Tamper-evident chained SHA-256 audit log · offline verifiable via verify_audit.py</div>
-</div></body></html>
+</div><dialog id="updateDialog" class="dlg upd-dlg" aria-labelledby="updateTitle" data-current="v8.6.2" data-registry="https://registry.npmjs.org/allways-six-way-reconcile-mcp/latest" data-bridge-port="47653" data-cmd="python3 skills/six-way-reconcile-dashboard/scripts/six_check.py --update" data-go="Update to v{latest}" data-msg-checking="Checking the latest version..." data-msg-latest="You are on the latest version v{v}" data-msg-avail="New version v{latest} available (current v{current})" data-msg-applying="Downloading, verifying and updating..." data-msg-done="Updated to v{to} ({files} files, backup: {backup}). Regenerate the board and restart the MCP server." data-msg-bridge="Local update bridge (127.0.0.1) not detected. Either copy the command below into a terminal (one step), or run python3 skills/six-way-reconcile-dashboard/scripts/six_check.py --update-bridge and press Retry." data-msg-fail="Update not completed: {msg}" data-msg-copied="Update command copied" data-msg-no-copy="Copy failed - select the command manually">
+  <h3 id="updateTitle">One-click update</h3>
+  <p id="updateMsg" role="status" aria-live="polite">Network is used only when you click: npm registry for the latest version, GitHub Releases / npm package for the download with SHA-256 verification. No telemetry, no credentials; a backup is kept and a failed update is rolled back.</p>
+  <pre id="updateCmd" class="upd-cmd" hidden><code>python3 skills/six-way-reconcile-dashboard/scripts/six_check.py --update</code></pre>
+  <div class="upd-foot">
+    <button id="updateCloseBtn" class="btn" type="button">Close</button>
+    <button id="updateCopyBtn" class="btn" type="button" hidden>Copy update command</button>
+    <button id="updateRetryBtn" class="btn" type="button" hidden>Retry</button>
+    <button id="updateGoBtn" class="btn primary" type="button" hidden>Update to v{latest}</button>
+  </div>
+</dialog>
+<script>
+/* one-click update: browser-side version check (npm registry, on click) +
+   local update bridge (127.0.0.1) for download / verify / back up / replace.
+   All labels come from data-* attributes on #updateDialog. Zero telemetry. */
+(function () {
+  var btn = document.getElementById('updateBtn');
+  var dlg = document.getElementById('updateDialog');
+  if (!btn || !dlg) { return; }
+  var msg = document.getElementById('updateMsg');
+  var cmdPre = document.getElementById('updateCmd');
+  var goBtn = document.getElementById('updateGoBtn');
+  var copyBtn = document.getElementById('updateCopyBtn');
+  var retryBtn = document.getElementById('updateRetryBtn');
+  var closeBtn = document.getElementById('updateCloseBtn');
+  var D = dlg.dataset || {};
+  var state = { latest: null };
+
+  function fill(tpl, map) {
+    var out = String(tpl || '');
+    for (var key in map) {
+      if (Object.prototype.hasOwnProperty.call(map, key)) {
+        out = out.split('{' + key + '}').join(String(map[key]));
+      }
+    }
+    return out;
+  }
+  function setMsg(text) { if (msg) { msg.textContent = text; } }
+  function openDlg() {
+    if (dlg.showModal) { try { dlg.showModal(); return; } catch (e) {} }
+    dlg.setAttribute('open', '');
+  }
+  function closeDlg() {
+    if (dlg.close) { try { dlg.close(); return; } catch (e) {} }
+    dlg.removeAttribute('open');
+  }
+  function toast(text) {
+    var t = document.getElementById('toast');
+    if (!t) { return; }
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(t._updTimer);
+    t._updTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function hideAll() {
+    [goBtn, copyBtn, retryBtn, cmdPre].forEach(function (el) { if (el) { el.hidden = true; } });
+  }
+  function parts(v) {
+    var s = String(v || '').replace(/^v/i, '').split('+')[0];
+    var seg = s.split('-');
+    var n = seg[0].split('.').map(function (x) { return parseInt(x, 10) || 0; });
+    while (n.length < 3) { n.push(0); }
+    return { n: n, pre: seg.length > 1 };
+  }
+  function cmp(a, b) {
+    var A = parts(a), B = parts(b);
+    for (var i = 0; i < 3; i++) {
+      if (A.n[i] !== B.n[i]) { return A.n[i] > B.n[i] ? 1 : -1; }
+    }
+    if (A.pre !== B.pre) { return A.pre ? -1 : 1; }
+    return 0;
+  }
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject(new Error('timeout')); }, ms);
+      promise.then(function (v) { clearTimeout(timer); resolve(v); },
+                   function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+  function bridgeBase() {
+    return 'http:' + '//127.0.0.1:' + (D.bridgePort || '47653');
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function checkLatest() {
+    var opts = { cache: 'no-store', headers: { 'Accept': 'application/json' } };
+    if (typeof AbortController !== 'undefined') { opts.signal = new AbortController().signal; }
+    var p = fetch(D.registry, opts).then(function (r) {
+      if (!r.ok) { throw new Error('HTTP ' + r.status); }
+      return r.json();
+    });
+    return withTimeout(p, 8000).then(function (j) {
+      if (!j || !j.version) { throw new Error('bad metadata'); }
+      return String(j.version);
+    });
+  }
+  function bridgePost(action) {
+    return fetch(bridgeBase() + '/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-AllWays-Update': '1' },
+      body: JSON.stringify({ action: action })
+    }).then(function (r) { return r.json(); });
+  }
+  function showFallback() {
+    setMsg(D.msgBridge || '');
+    if (cmdPre) { cmdPre.hidden = false; }
+    if (copyBtn) { copyBtn.hidden = false; }
+    if (retryBtn) { retryBtn.hidden = false; }
+    if (goBtn) { goBtn.hidden = true; }
+  }
+  btn.addEventListener('click', function () {
+    state.latest = null;
+    hideAll();
+    if (goBtn) { goBtn.disabled = false; }
+    openDlg();
+    setMsg(D.msgChecking || '');
+    checkLatest().then(function (latest) {
+      state.latest = latest;
+      var cur = String(D.current || '').replace(/^v/i, '');
+      if (cmp(latest, cur) <= 0) {
+        setMsg(fill(D.msgLatest, { v: latest }));
+        return;
+      }
+      setMsg(fill(D.msgAvail, { latest: latest, current: cur }));
+      if (goBtn) {
+        goBtn.textContent = fill(D.go, { latest: latest });
+        goBtn.hidden = false;
+      }
+    }).catch(function (e) {
+      setMsg(fill(D.msgFail, { msg: (e && e.message) || 'network' }));
+      if (retryBtn) { retryBtn.hidden = false; }
+    });
+  });
+  if (goBtn) {
+    goBtn.addEventListener('click', function () {
+      goBtn.disabled = true;
+      setMsg(D.msgApplying || '');
+      withTimeout(bridgePost('update'), 120000).then(function (res) {
+        if (res && res.ok && res.updated) {
+          setMsg(fill(D.msgDone, {
+            to: String(res.to || state.latest), from: String(res.from || D.current || ''),
+            backup: String(res.backup || '-'), files: String(res.files || '')
+          }));
+          hideAll();
+        } else if (res && res.ok && res.reason === 'up_to_date') {
+          setMsg(fill(D.msgLatest, { v: String(res.current || D.current || '') }));
+          hideAll();
+        } else {
+          setMsg(fill(D.msgFail, { msg: String((res && (res.error || res.message)) || 'failed') }));
+          if (retryBtn) { retryBtn.hidden = false; }
+          goBtn.disabled = false;
+        }
+      }).catch(function () { showFallback(); });
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = D.cmd || '';
+      var done = function () { toast(D.msgCopied || 'copied'); };
+      var fail = function () { toast(D.msgNoCopy || 'copy failed'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text) ? done() : fail(); });
+      } else {
+        legacyCopy(text) ? done() : fail();
+      }
+    });
+  }
+  if (retryBtn) {
+    retryBtn.addEventListener('click', function () {
+      if (state.latest && goBtn) {
+        hideAll();
+        goBtn.disabled = false;
+        goBtn.hidden = false;
+        goBtn.click();
+      } else {
+        btn.click();
+      }
+    });
+  }
+  if (closeBtn) { closeBtn.addEventListener('click', closeDlg); }
+})();
+</script></body></html>

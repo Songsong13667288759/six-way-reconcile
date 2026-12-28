@@ -451,6 +451,19 @@ th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color
   .method{border-top-color:#c9d2de}
   .method summary::before{display:none}
 }
+
+/* one-click update (opt-in network, only on click) */
+.chip.upd{cursor:pointer;font-family:inherit;font-size:12.5px;line-height:1;color:var(--ink-2);transition:border-color .2s,color .2s}
+.chip.upd:hover{border-color:var(--accent);color:var(--ink)}
+.chip.upd:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chip.upd[disabled]{opacity:.65;cursor:progress}
+.chip.upd svg{width:13px;height:13px}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.primary:hover{color:var(--on-accent);filter:brightness(1.06)}
+.upd-cmd{margin:8px 0 0;padding:9px 11px;border-radius:10px;background:var(--card-2);border:1px solid var(--border);font-family:var(--mono);font-size:12.5px;line-height:1.6;color:var(--ink-2);white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}
+.upd-dlg [hidden]{display:none!important}
+.upd-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:10px;flex-wrap:wrap}
+@media print{.top-right .chip.upd{display:none!important}}
 </style>
 </head>
 <body>
@@ -466,6 +479,17 @@ th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color
 </dialog>
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
 <div id="chartTip" class="chart-tip" role="tooltip"></div>
+<dialog id="updateDialog" class="dlg upd-dlg" aria-labelledby="updateTitle" data-current="v8.6.2" data-registry="https://registry.npmjs.org/allways-six-way-reconcile-mcp/latest" data-bridge-port="47653" data-cmd="python3 skills/six-way-reconcile-dashboard/scripts/six_check.py --update" data-go="Update to v{latest}" data-msg-checking="Checking the latest version..." data-msg-latest="You are on the latest version v{v}" data-msg-avail="New version v{latest} available (current v{current})" data-msg-applying="Downloading, verifying and updating..." data-msg-done="Updated to v{to} ({files} files, backup: {backup}). Regenerate the board and restart the MCP server." data-msg-bridge="Local update bridge (127.0.0.1) not detected. Either copy the command below into a terminal (one step), or run python3 skills/six-way-reconcile-dashboard/scripts/six_check.py --update-bridge and press Retry." data-msg-fail="Update not completed: {msg}" data-msg-copied="Update command copied" data-msg-no-copy="Copy failed - select the command manually">
+  <h3 id="updateTitle">One-click update</h3>
+  <p id="updateMsg" role="status" aria-live="polite">Network is used only when you click: npm registry for the latest version, GitHub Releases / npm package for the download with SHA-256 verification. No telemetry, no credentials; a backup is kept and a failed update is rolled back.</p>
+  <pre id="updateCmd" class="upd-cmd" hidden><code>python3 skills/six-way-reconcile-dashboard/scripts/six_check.py --update</code></pre>
+  <div class="upd-foot">
+    <button id="updateCloseBtn" class="btn" type="button">Close</button>
+    <button id="updateCopyBtn" class="btn" type="button" hidden>Copy update command</button>
+    <button id="updateRetryBtn" class="btn" type="button" hidden>Retry</button>
+    <button id="updateGoBtn" class="btn primary" type="button" hidden>Update to v{latest}</button>
+  </div>
+</dialog>
 
     <header class="topbar">
       <div class="topbar-in">
@@ -484,6 +508,7 @@ th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color
         <div class="top-right">
           <span class="chip live"><i></i><span>Offline · zero telemetry</span></span>
           <span class="chip mono">v8.6.2</span>
+          <button id="updateBtn" class="chip upd" type="button" title="One-click update: check the latest release; network only on click, zero telemetry"><svg class="ico" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4.5v4.6h-4.6"/></svg><span>One-click update</span></button>
           <button id="copyBtn" class="icon-btn" type="button" title="Copy redacted summary" aria-label="Copy redacted summary"
             data-ok="Redacted summary copied (no entities, amounts or paths)" data-manual="Auto-copy unavailable — summary opened, please select and copy"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5.5 15V6a2.5 2.5 0 0 1 2.5-2.5h9"/></svg></button>
           <button id="copyJsonBtn" class="icon-btn" type="button" title="Copy JSON (aggregate)" aria-label="Copy JSON (aggregate)"
@@ -498,7 +523,7 @@ th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color
         </div>
       </div>
     </header>
-<main class="wrap" id="main" data-report-id="e6bb2050200f" data-score="100" data-grade="A+" data-pass="6" data-warn="0" data-fail="0" data-ev="9/9" data-risk="LOW" data-chain="9/9" data-chain-good="1" data-version="8.6.2" data-locale="en" data-generated="2026-12-28 17:27:24">
+<main class="wrap" id="main" data-report-id="c5667aa42cad" data-score="100" data-grade="A+" data-pass="6" data-warn="0" data-fail="0" data-ev="9/9" data-risk="LOW" data-chain="9/9" data-chain-good="1" data-version="8.6.2" data-locale="en" data-generated="2026-12-28 20:08:32">
 
     <div class="page-head">
       <div>
@@ -508,9 +533,9 @@ th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color
       </div>
       <div class="page-meta">
         <span class="chip">Finance &amp; Payments · tested</span>
-        <span class="chip mono">Generated 2026-12-28 17:27:24</span>
-        <span class="chip mono">0.02s</span>
-        <span class="chip mono">Report ID e6bb2050200f</span>
+        <span class="chip mono">Generated 2026-12-28 20:08:32</span>
+        <span class="chip mono">0.021s</span>
+        <span class="chip mono">Report ID c5667aa42cad</span>
       </div>
     </div>
 <div class="conclusion" id="conclusion" role="note"><svg class="c-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/></svg><div class="c-body"><span class="c-lab">Bottom line</span><b>6</b> pass / <b>0</b> warn / <b>0</b> fail · health score <b>100</b> (A+) · security risk <b>LOW</b> · audit chain verified.</div></div>
@@ -625,9 +650,9 @@ th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color
             <button id="refBtn" class="fbtn refbtn" type="button" aria-pressed="true">Full-suite line</button>
           </div>
         </div>
-        <div class="chart-wrap"><svg class="trend-svg" viewBox="0 0 760 252" role="img" aria-label="Verdict trend (last 30 runs)" tabindex="0" data-trend="1" data-hint="Hover the chart, or focus it and press ← → to read points"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399" stop-opacity=".30"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></linearGradient></defs><line x1="44" y1="218.0" x2="746" y2="218.0" stroke="var(--grid)" stroke-width="1"/><text x="34" y="221.5" text-anchor="end" class="ax">0</text><line x1="44" y1="167.5" x2="746" y2="167.5" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="171.0" text-anchor="end" class="ax">2</text><line x1="44" y1="117.0" x2="746" y2="117.0" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="120.5" text-anchor="end" class="ax">4</text><line x1="44" y1="66.5" x2="746" y2="66.5" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="70.0" text-anchor="end" class="ax">6</text><line x1="44" y1="16.0" x2="746" y2="16.0" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="19.5" text-anchor="end" class="ax">8</text><text x="44.0" y="243" text-anchor="middle" class="ax">#1</text><text x="395.0" y="243" text-anchor="middle" class="ax">#5</text><text x="746.0" y="243" text-anchor="middle" class="ax">#9</text><line class="ref" x1="44" y1="66.5" x2="746" y2="66.5" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="2 5" opacity=".85"/><text x="746" y="61.5" text-anchor="end" class="ax ref-lab">Full suite 6</text><path d="M 44.0 218.0 L 44.0 66.5 L 131.8 66.5 L 219.5 66.5 L 307.2 66.5 L 395.0 66.5 L 482.8 66.5 L 570.5 66.5 L 658.2 66.5 L 746.0 66.5 L 746.0 218.0 Z" fill="url(#gArea)"/><polyline points="44.0,66.5 131.8,66.5 219.5,66.5 307.2,66.5 395.0,66.5 482.8,66.5 570.5,66.5 658.2,66.5 746.0,66.5" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="44.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="131.8" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="219.5" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="307.2" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="395.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="482.8" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="570.5" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="658.2" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="746.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 17:27 · pass 6 · warn 0 · fail 0 · risk low</title></circle></svg></div>
+        <div class="chart-wrap"><svg class="trend-svg" viewBox="0 0 760 252" role="img" aria-label="Verdict trend (last 30 runs)" tabindex="0" data-trend="1" data-hint="Hover the chart, or focus it and press ← → to read points"><defs><linearGradient id="gArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#34d399" stop-opacity=".30"/><stop offset="1" stop-color="#34d399" stop-opacity="0"/></linearGradient></defs><line x1="44" y1="218.0" x2="746" y2="218.0" stroke="var(--grid)" stroke-width="1"/><text x="34" y="221.5" text-anchor="end" class="ax">0</text><line x1="44" y1="167.5" x2="746" y2="167.5" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="171.0" text-anchor="end" class="ax">2</text><line x1="44" y1="117.0" x2="746" y2="117.0" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="120.5" text-anchor="end" class="ax">4</text><line x1="44" y1="66.5" x2="746" y2="66.5" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="70.0" text-anchor="end" class="ax">6</text><line x1="44" y1="16.0" x2="746" y2="16.0" stroke="var(--grid)" stroke-width="1" stroke-dasharray="3 5"/><text x="34" y="19.5" text-anchor="end" class="ax">8</text><text x="44.0" y="243" text-anchor="middle" class="ax">#1</text><text x="395.0" y="243" text-anchor="middle" class="ax">#5</text><text x="746.0" y="243" text-anchor="middle" class="ax">#9</text><line class="ref" x1="44" y1="66.5" x2="746" y2="66.5" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="2 5" opacity=".85"/><text x="746" y="61.5" text-anchor="end" class="ax ref-lab">Full suite 6</text><path d="M 44.0 218.0 L 44.0 66.5 L 131.8 66.5 L 219.5 66.5 L 307.2 66.5 L 395.0 66.5 L 482.8 66.5 L 570.5 66.5 L 658.2 66.5 L 746.0 66.5 L 746.0 218.0 Z" fill="url(#gArea)"/><polyline points="44.0,66.5 131.8,66.5 219.5,66.5 307.2,66.5 395.0,66.5 482.8,66.5 570.5,66.5 658.2,66.5 746.0,66.5" fill="none" stroke="var(--ok)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="44.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="131.8" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="219.5" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="307.2" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="395.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="482.8" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="570.5" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="658.2" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low</title></circle><circle cx="746.0" cy="66.5" r="3.4" fill="var(--bg-dot)" stroke="var(--ok)" stroke-width="2" data-tip="2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low"><title>2026-12-28 20:08 · pass 6 · warn 0 · fail 0 · risk low</title></circle></svg></div>
         <div class="trend-readout" id="trendReadout" aria-live="polite" data-default="Hover the chart, or focus it and press ← → to read points">Hover the chart, or focus it and press ← → to read points</div>
-        <details class="method" id="runsDetail"><summary>Run details (last 9 runs)</summary><div class="table-wrap"><table class="runs-table" id="runsTable"><colgroup><col style="width:56px"><col><col style="width:60px"><col style="width:60px"><col style="width:60px"><col style="width:76px"><col style="width:88px"></colgroup><thead><tr><th class="num">#</th><th>Time</th><th class="num">Pass</th><th class="num">Warn</th><th class="num">Fail</th><th>Risk</th><th class="num">Elapsed (s)</th></tr></thead><tbody><tr><td class="num">1</td><td class="mono">2026-12-28 17:27</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.02</td></tr><tr><td class="num">2</td><td class="mono">2026-12-28 17:27</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">3</td><td class="mono">2026-12-28 17:27</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">4</td><td class="mono">2026-12-28 17:27</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">5</td><td class="mono">2026-12-28 17:27</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">6</td><td class="mono">2026-12-28 17:27</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.02</td></tr><tr><td class="num">7</td><td class="mono">2026-12-28 17:27</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">8</td><td class="mono">2026-12-28 17:27</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.02</td></tr><tr><td class="num">9</td><td class="mono">2026-12-28 17:27</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.02</td></tr></tbody></table></div><div class="runs-foot">Same audit events as the trend chart above; risk is that run&#x27;s security tier, — means the older event did not record it.</div></details>
+        <details class="method" id="runsDetail"><summary>Run details (last 9 runs)</summary><div class="table-wrap"><table class="runs-table" id="runsTable"><colgroup><col style="width:56px"><col><col style="width:60px"><col style="width:60px"><col style="width:60px"><col style="width:76px"><col style="width:88px"></colgroup><thead><tr><th class="num">#</th><th>Time</th><th class="num">Pass</th><th class="num">Warn</th><th class="num">Fail</th><th>Risk</th><th class="num">Elapsed (s)</th></tr></thead><tbody><tr><td class="num">1</td><td class="mono">2026-12-28 20:08</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.02</td></tr><tr><td class="num">2</td><td class="mono">2026-12-28 20:08</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.023</td></tr><tr><td class="num">3</td><td class="mono">2026-12-28 20:08</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">4</td><td class="mono">2026-12-28 20:08</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">5</td><td class="mono">2026-12-28 20:08</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">6</td><td class="mono">2026-12-28 20:08</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">7</td><td class="mono">2026-12-28 20:08</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">8</td><td class="mono">2026-12-28 20:08</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr><tr><td class="num">9</td><td class="mono">2026-12-28 20:08</td><td class="num ok-t">6</td><td class="num warn-t">0</td><td class="num bad-t">0</td><td class="mono">low</td><td class="num mono">0.021</td></tr></tbody></table></div><div class="runs-foot">Same audit events as the trend chart above; risk is that run&#x27;s security tier, — means the older event did not record it.</div></details>
       </article>
       <article class="card">
         <div class="card-head">
@@ -672,8 +697,8 @@ th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color
         <div class="tiles">
           <div class="tile"><span>Suspected findings</span><b class="ok-txt">0</b></div>
           <div class="tile"><span>Files scanned</span><b>13</b></div>
-          <div class="tile"><span>Bytes scanned</span><b>28798</b></div>
-          <div class="tile"><span>Source files</span><b>18</b></div>
+          <div class="tile"><span>Bytes scanned</span><b>29815</b></div>
+          <div class="tile"><span>Source files</span><b>19</b></div>
         </div>
         <div class="chips"><span class="chip"><span class="k">Source audit</span><span class="v">true</span></span><span class="chip"><span class="k">Network imports</span><span class="v">0</span></span><span class="chip"><span class="k">Dynamic calls</span><span class="v">0</span></span><span class="chip"><span class="k">Credential literals</span><span class="v">0</span></span><span class="chip"><span class="k">Sensitive files</span><span class="v">0</span></span><span class="chip"><span class="k">Subprocess</span><span class="v">3</span></span><span class="chip"><span class="k">Outside allow-list</span><span class="v">0</span></span></div>
         <div class="empty"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="m8.2 12.3 2.6 2.6 5-5.4"/></svg><div><b>No suspected sensitive findings</b><small>Local static &amp; text-scan checklist; not a penetration test or compliance certification</small></div></div>
@@ -706,9 +731,9 @@ th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color
     </section>
 </main>
 
-    <footer class="foot">T0 Data Insight · generated offline by render_insight.py · local data · zero network · zero credentials · zero telemetry<span class="sep">·</span>v8.6.2<span class="sep">·</span>Report ID e6bb2050200f<span class="sep">·</span>Generated 2026-12-28 17:27:24</footer>
-<script type="application/json" id="reportSummary">"T0 Data Insight · redacted summary\nReport ID: e6bb2050200f\nGenerated: 2026-12-28 17:27:24\nEngine: v8.6.2 · locale: en\nHealth score: 100 / 100 (A+)\nChecks: 6 pass / 0 warn / 0 fail\nEvidence coverage: 9 / 9\nSecurity risk: LOW\nAudit chain: 9 / 9 (verified)\nBoundary: aggregate metrics only — no entity names, amounts, file paths or check details; generated offline, not a compliance attestation."</script>
-<script type="application/json" id="reportPayload">{"report_id": "e6bb2050200f", "generated": "2026-12-28 17:27:24", "engine": "v8.6.2", "locale": "en", "score": 100, "grade": "A+", "checks": {"pass": 6, "warn": 0, "fail": 0}, "evidence": {"ready": 9, "total": 9}, "security_risk": "low", "audit_chain": {"ok": 9, "total": 9, "verified": true}}</script>
+    <footer class="foot">T0 Data Insight · generated offline by render_insight.py · local data · zero network · zero credentials · zero telemetry<span class="sep">·</span>v8.6.2<span class="sep">·</span>Report ID c5667aa42cad<span class="sep">·</span>Generated 2026-12-28 20:08:32</footer>
+<script type="application/json" id="reportSummary">"T0 Data Insight · redacted summary\nReport ID: c5667aa42cad\nGenerated: 2026-12-28 20:08:32\nEngine: v8.6.2 · locale: en\nHealth score: 100 / 100 (A+)\nChecks: 6 pass / 0 warn / 0 fail\nEvidence coverage: 9 / 9\nSecurity risk: LOW\nAudit chain: 9 / 9 (verified)\nBoundary: aggregate metrics only — no entity names, amounts, file paths or check details; generated offline, not a compliance attestation."</script>
+<script type="application/json" id="reportPayload">{"report_id": "c5667aa42cad", "generated": "2026-12-28 20:08:32", "engine": "v8.6.2", "locale": "en", "score": 100, "grade": "A+", "checks": {"pass": 6, "warn": 0, "fail": 0}, "evidence": {"ready": 9, "total": 9}, "security_risk": "low", "audit_chain": {"ok": 9, "total": 9, "verified": true}}</script>
 <script>
 (function(){
   var root=document.documentElement, btn=document.getElementById('themeBtn');
@@ -973,6 +998,188 @@ th[aria-sort="ascending"] .sarr,th[aria-sort="descending"] .sarr{opacity:1;color
     if(savedFilter && savedFilter!=='all'){ apply(savedFilter); } else if(bodyRows.length){ apply(); }
     savedFilter=null; savedQuery='';
   });
+})();
+</script>
+<script>
+/* one-click update: browser-side version check (npm registry, on click) +
+   local update bridge (127.0.0.1) for download / verify / back up / replace.
+   All labels come from data-* attributes on #updateDialog. Zero telemetry. */
+(function () {
+  var btn = document.getElementById('updateBtn');
+  var dlg = document.getElementById('updateDialog');
+  if (!btn || !dlg) { return; }
+  var msg = document.getElementById('updateMsg');
+  var cmdPre = document.getElementById('updateCmd');
+  var goBtn = document.getElementById('updateGoBtn');
+  var copyBtn = document.getElementById('updateCopyBtn');
+  var retryBtn = document.getElementById('updateRetryBtn');
+  var closeBtn = document.getElementById('updateCloseBtn');
+  var D = dlg.dataset || {};
+  var state = { latest: null };
+
+  function fill(tpl, map) {
+    var out = String(tpl || '');
+    for (var key in map) {
+      if (Object.prototype.hasOwnProperty.call(map, key)) {
+        out = out.split('{' + key + '}').join(String(map[key]));
+      }
+    }
+    return out;
+  }
+  function setMsg(text) { if (msg) { msg.textContent = text; } }
+  function openDlg() {
+    if (dlg.showModal) { try { dlg.showModal(); return; } catch (e) {} }
+    dlg.setAttribute('open', '');
+  }
+  function closeDlg() {
+    if (dlg.close) { try { dlg.close(); return; } catch (e) {} }
+    dlg.removeAttribute('open');
+  }
+  function toast(text) {
+    var t = document.getElementById('toast');
+    if (!t) { return; }
+    t.textContent = text;
+    t.classList.add('show');
+    clearTimeout(t._updTimer);
+    t._updTimer = setTimeout(function () { t.classList.remove('show'); }, 2600);
+  }
+  function hideAll() {
+    [goBtn, copyBtn, retryBtn, cmdPre].forEach(function (el) { if (el) { el.hidden = true; } });
+  }
+  function parts(v) {
+    var s = String(v || '').replace(/^v/i, '').split('+')[0];
+    var seg = s.split('-');
+    var n = seg[0].split('.').map(function (x) { return parseInt(x, 10) || 0; });
+    while (n.length < 3) { n.push(0); }
+    return { n: n, pre: seg.length > 1 };
+  }
+  function cmp(a, b) {
+    var A = parts(a), B = parts(b);
+    for (var i = 0; i < 3; i++) {
+      if (A.n[i] !== B.n[i]) { return A.n[i] > B.n[i] ? 1 : -1; }
+    }
+    if (A.pre !== B.pre) { return A.pre ? -1 : 1; }
+    return 0;
+  }
+  function withTimeout(promise, ms) {
+    return new Promise(function (resolve, reject) {
+      var timer = setTimeout(function () { reject(new Error('timeout')); }, ms);
+      promise.then(function (v) { clearTimeout(timer); resolve(v); },
+                   function (e) { clearTimeout(timer); reject(e); });
+    });
+  }
+  function bridgeBase() {
+    return 'http:' + '//127.0.0.1:' + (D.bridgePort || '47653');
+  }
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch (e) { return false; }
+  }
+  function checkLatest() {
+    var opts = { cache: 'no-store', headers: { 'Accept': 'application/json' } };
+    if (typeof AbortController !== 'undefined') { opts.signal = new AbortController().signal; }
+    var p = fetch(D.registry, opts).then(function (r) {
+      if (!r.ok) { throw new Error('HTTP ' + r.status); }
+      return r.json();
+    });
+    return withTimeout(p, 8000).then(function (j) {
+      if (!j || !j.version) { throw new Error('bad metadata'); }
+      return String(j.version);
+    });
+  }
+  function bridgePost(action) {
+    return fetch(bridgeBase() + '/update', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-AllWays-Update': '1' },
+      body: JSON.stringify({ action: action })
+    }).then(function (r) { return r.json(); });
+  }
+  function showFallback() {
+    setMsg(D.msgBridge || '');
+    if (cmdPre) { cmdPre.hidden = false; }
+    if (copyBtn) { copyBtn.hidden = false; }
+    if (retryBtn) { retryBtn.hidden = false; }
+    if (goBtn) { goBtn.hidden = true; }
+  }
+  btn.addEventListener('click', function () {
+    state.latest = null;
+    hideAll();
+    if (goBtn) { goBtn.disabled = false; }
+    openDlg();
+    setMsg(D.msgChecking || '');
+    checkLatest().then(function (latest) {
+      state.latest = latest;
+      var cur = String(D.current || '').replace(/^v/i, '');
+      if (cmp(latest, cur) <= 0) {
+        setMsg(fill(D.msgLatest, { v: latest }));
+        return;
+      }
+      setMsg(fill(D.msgAvail, { latest: latest, current: cur }));
+      if (goBtn) {
+        goBtn.textContent = fill(D.go, { latest: latest });
+        goBtn.hidden = false;
+      }
+    }).catch(function (e) {
+      setMsg(fill(D.msgFail, { msg: (e && e.message) || 'network' }));
+      if (retryBtn) { retryBtn.hidden = false; }
+    });
+  });
+  if (goBtn) {
+    goBtn.addEventListener('click', function () {
+      goBtn.disabled = true;
+      setMsg(D.msgApplying || '');
+      withTimeout(bridgePost('update'), 120000).then(function (res) {
+        if (res && res.ok && res.updated) {
+          setMsg(fill(D.msgDone, {
+            to: String(res.to || state.latest), from: String(res.from || D.current || ''),
+            backup: String(res.backup || '-'), files: String(res.files || '')
+          }));
+          hideAll();
+        } else if (res && res.ok && res.reason === 'up_to_date') {
+          setMsg(fill(D.msgLatest, { v: String(res.current || D.current || '') }));
+          hideAll();
+        } else {
+          setMsg(fill(D.msgFail, { msg: String((res && (res.error || res.message)) || 'failed') }));
+          if (retryBtn) { retryBtn.hidden = false; }
+          goBtn.disabled = false;
+        }
+      }).catch(function () { showFallback(); });
+    });
+  }
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function () {
+      var text = D.cmd || '';
+      var done = function () { toast(D.msgCopied || 'copied'); };
+      var fail = function () { toast(D.msgNoCopy || 'copy failed'); };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, function () { legacyCopy(text) ? done() : fail(); });
+      } else {
+        legacyCopy(text) ? done() : fail();
+      }
+    });
+  }
+  if (retryBtn) {
+    retryBtn.addEventListener('click', function () {
+      if (state.latest && goBtn) {
+        hideAll();
+        goBtn.disabled = false;
+        goBtn.hidden = false;
+        goBtn.click();
+      } else {
+        btn.click();
+      }
+    });
+  }
+  if (closeBtn) { closeBtn.addEventListener('click', closeDlg); }
 })();
 </script>
 </body>

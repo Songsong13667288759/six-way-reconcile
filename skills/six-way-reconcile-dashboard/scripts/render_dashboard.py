@@ -12,6 +12,7 @@ import argparse
 import html
 import json
 import os
+import sys
 
 p = argparse.ArgumentParser()
 p.add_argument("workspace", nargs="?", default=".")
@@ -34,6 +35,15 @@ industry = d.get("industry", "universal")
 ind_label = d.get("industry_label", industry)
 VERSION = str(d.get("plugin_version") or "")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+# v8.6.2: optional "one-click update" control (opt-in click only; the page itself
+# stays offline). Degrades silently if updater.py is absent from this copy.
+_MODULES = os.path.join(ROOT, "modules")
+if _MODULES not in sys.path:
+    sys.path.insert(0, _MODULES)
+try:
+    import updater as UPDATER
+except Exception:  # pragma: no cover - stripped deployment
+    UPDATER = None
 try:
     with open(os.path.join(ROOT, "profiles", "industries.json"), encoding="utf-8") as _f:
         PROFILES = json.load(_f)
@@ -183,6 +193,15 @@ api_html = "".join(
     f'<div class="api-row"><span class="tag">{esc(a)}</span><span>{esc(b)}</span></div>'
     for a, b in apis)
 
+if UPDATER is not None:
+    _uloc = "en" if en_mode else "zh"
+    UPD_BTN = UPDATER.update_button_html(_uloc, "upd-btn")
+    UPD_DIALOG = UPDATER.update_dialog_html(_uloc, version=VERSION or "0.0.0")
+    UPD_CSS = UPDATER.DASH_UPDATE_CSS
+    UPD_JS = UPDATER.UPDATE_JS
+else:
+    UPD_BTN = UPD_DIALOG = UPD_CSS = UPD_JS = ""
+
 doc = f"""<!DOCTYPE html>
 <html lang="{'en' if en_mode else 'zh-CN'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{esc(TITLE)} · {esc(d['now'])}</title>
@@ -226,13 +245,13 @@ h3{{margin:0 0 16px;font-size:19px}}
 .foot{{margin-top:30px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;color:var(--muted);font-size:12px;line-height:20px}}
 .foot strong{{color:var(--ink)}}
 .banner{{margin-top:10px;padding:8px 12px;border-radius:8px;background:#FEF3C7;color:#92400E;font-size:12px;font-weight:600}}
-</style></head><body><div class="wrap">
+{UPD_CSS}</style></head><body><div class="wrap">
 <div class="head">
   <div><h1>{esc(TITLE)}</h1>
   <div class="sub">{esc(SUB)}{esc(STATUS_NOTE)}</div>
   <div class="sub">Check at {esc(d['checked_at'])} · <code>{esc(d['base'])}</code></div>
   <span class="ind">{'Industry' if en_mode else '行业'}: {esc(industry)} · {esc(ind_label)}</span></div>
-  <div class="badge">{esc(SUMMARY)} · PASS {d['pass']} / WARN {d['warn']} / FAIL {d['fail']}</div>
+  <div class="head-r"><div class="badge">{esc(SUMMARY)} · PASS {d['pass']} / WARN {d['warn']} / FAIL {d['fail']}</div>{UPD_BTN}</div>
 </div>{BANNER_HTML}
 <div class="hero">
   <div><div class="big">{d['elapsed']}</div><div class="unit">{'s / one-command check' if en_mode else '秒 / 一键六维复核'}</div></div>
@@ -251,7 +270,8 @@ h3{{margin:0 0 16px;font-size:19px}}
 <section><h3>{esc(APIS)}</h3>{api_html}</section>
 <div class="foot"><strong>{esc(ACCEPT)}</strong><br>
 {esc(BOUND)}<br>{esc(AUDIT)}</div>
-</div></body></html>"""
+</div>{UPD_DIALOG}
+<script>{UPD_JS}</script></body></html>"""
 
 out = os.path.join(BASE, os.path.basename(A.output))
 if os.path.commonpath([os.path.realpath(BASE), os.path.realpath(out)]) != os.path.realpath(BASE):

@@ -85,6 +85,20 @@ import math
 import os
 import sys
 
+# v8.6.2: the rendered board stays a single offline file (zero network at rest);
+# the optional "one-click update" control is only an opt-in click that reaches
+# out to the npm registry / the local updater bridge. If updater.py is absent
+# (e.g. a stripped copy), the board renders exactly as before.
+_MODULES_DIR = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))),
+    "modules")
+if _MODULES_DIR not in sys.path:
+    sys.path.insert(0, _MODULES_DIR)
+try:
+    import updater as UPDATER
+except Exception:  # pragma: no cover - stripped deployment
+    UPDATER = None
+
 TOOLS = ["six_way_reconcile", "render_dashboard", "verify_audit_chain", "list_industry_profiles",
          "context_ledger", "context_fold", "inspect_context", "render_workbench",
          "security_audit", "t0_ledger", "variance_attribution", "release_readiness",
@@ -261,11 +275,13 @@ def compute(summary, events, ws, ctx_info, t0=None):
         _adv(f"证据覆盖 {ev_ok}/{ev_total}：补齐未生成证据（实时/索引/清单/权属）后再签发报告。",
              f"Evidence coverage {ev_ok}/{ev_total}: generate the missing evidence (realtime / index / inventory / ownership) before signing off.")
     if risk in ("medium", "high"):
-        top = [(r.get("titleEn") or r.get("title") or "") if not zh else (r.get("title") or "") for r in (sec.get("recommendations") or [])][:2]
+        _recs = sec.get("recommendations") or []
+        top_zh = [r.get("title") or r.get("zh") or "" for r in _recs][:2]
+        top_en = [r.get("titleEn") or r.get("en") or r.get("title") or "" for r in _recs][:2]
         _adv(f"安全风险等级 {risk.upper()}：工作区发现 {sec_ws.get('findingCount', 0)} 处疑似敏感信息"
-             + ("；" + "、".join(t for t in top if t) if top else "") + "。",
+             + ("；" + "、".join(t for t in top_zh if t) if top_zh else "") + "。",
              f"Security risk {risk.upper()}: {sec_ws.get('findingCount', 0)} suspected sensitive items in the workspace"
-             + (" — " + "; ".join(t for t in top if t) if top else "") + ".")
+             + (" — " + "; ".join(t for t in top_en if t) if top_en else "") + ".")
     if len(events) >= 2:
         last = events[-1].get("output") or {}
         prev = events[-2].get("output") or {}
@@ -1981,6 +1997,15 @@ def render(d, locale):
     </section>"""
 
     t0_nav = (f'<a href="#t0">{esc(L["nav_t0"])}</a>' if t0_section else "")
+    if UPDATER is not None:
+        _uloc = "zh" if zh else "en"
+        upd_btn = UPDATER.update_button_html(_uloc, "chip upd")
+        upd_dialog = UPDATER.update_dialog_html(_uloc, version=raw_ver)
+        upd_css = UPDATER.UPDATE_CSS
+        upd_js = "<script>" + UPDATER.UPDATE_JS + "</script>"
+    else:
+        upd_btn = upd_dialog = upd_css = upd_js = ""
+
     topbar = f"""
     <header class="topbar">
       <div class="topbar-in">
@@ -1999,6 +2024,7 @@ def render(d, locale):
         <div class="top-right">
           <span class="chip live"><i></i><span>{esc(L['offline'])}</span></span>
           <span class="chip mono">v{ver}</span>
+          {upd_btn}
           <button id="copyBtn" class="icon-btn" type="button" title="{esc(L['copy_summary'])}" aria-label="{esc(L['copy_summary'])}"
             data-ok="{esc(L['copy_ok'])}" data-manual="{esc(L['copy_manual'])}">{icon('copy')}</button>
           <button id="copyJsonBtn" class="icon-btn" type="button" title="{esc(L['copy_json'])}" aria-label="{esc(L['copy_json'])}"
@@ -2049,10 +2075,11 @@ def render(d, locale):
 <meta property="og:description" content="{esc(meta_desc)}">
 <title>{esc(prof.get('key') or 'workspace')} · {esc(L['title'])}</title>
 <script>{THEME_BOOT_JS}</script>
-<style>{CSS}</style>
+<style>{CSS}{upd_css}</style>
 </head>
 <body>
 {share_dialog}
+{upd_dialog}
 {topbar}
 <main class="wrap" {main_attrs}>
 {page_head}
@@ -2070,6 +2097,7 @@ def render(d, locale):
 <script type="application/json" id="reportPayload">{payload_json}</script>
 <script>{THEME_JS}</script>
 <script>{REPORT_JS}</script>
+{upd_js}
 </body>
 </html>
 """

@@ -25,8 +25,11 @@ v7.0.0 makes the six checks evidence-backed and industry-complete:
 
 Read-only on source data. Writes only declared reports, a chained audit log and
 an optional variance CSV inside the workspace. No network access, no
-subprocesses, no credential handling. Plugin version comes from
-.codebuddy-plugin/plugin.json (single source of truth).
+subprocesses, no credential handling, EXCEPT the explicit opt-in one-click
+update actions (--check-update / --update / --rollback-update / --update-bridge),
+which run before reconciliation and are implemented in modules/updater.py
+(checked HTTPS allowlist, checksum verified, backup kept). Plugin version comes
+from .codebuddy-plugin/plugin.json (single source of truth).
 
 Exit codes: 0 ok; 1 FAIL (or WARN under --strict, or drift under
 --fail-on-drift); 2 invalid workspace / unreadable --rules path.
@@ -118,10 +121,50 @@ def parse_args():
                    help="Compare this run against _six_check_baseline.json and report drift")
     p.add_argument("--fail-on-drift", action="store_true",
                    help="Exit 1 when --compare-baseline finds new FAIL or new WARN versus the baseline")
+    p.add_argument("--check-update", action="store_true",
+                   help="One-click update (read-only step): compare the local version with the latest published release")
+    p.add_argument("--update", action="store_true",
+                   help="One-click update: check, download, verify checksum, back up, replace and re-validate the plugin")
+    p.add_argument("--rollback-update", action="store_true",
+                   help="Restore the plugin files from the most recent update backup")
+    p.add_argument("--update-bridge", action="store_true",
+                   help="Start the local-only (127.0.0.1) update bridge used by the board's one-click update button")
+    p.add_argument("--bridge-port", type=int, default=47653,
+                   help="Port for --update-bridge (default 47653)")
+    p.add_argument("--open-board", default=None,
+                   help="With --update-bridge: also open this board HTML file in the default browser")
+    p.add_argument("--update-source", choices=("auto", "github", "npm"), default="auto",
+                   help="Release source for --check-update / --update (default: auto = GitHub Releases, then npm)")
     return p.parse_args()
 
 
 A = parse_args()
+if A.check_update or A.update or A.rollback_update or A.update_bridge:
+    # Opt-in update actions short-circuit before any workspace reconciliation.
+    # Only modules/updater.py touches the network (fixed HTTPS allowlist) and
+    # only here, when the user explicitly asks for it.
+    try:
+        import updater as UPD
+    except Exception as _exc:  # pragma: no cover
+        print("ERROR: updater module unavailable: %s" % _exc, file=sys.stderr)
+        sys.exit(2)
+    if A.update_bridge:
+        sys.exit(UPD.serve_bridge(ROOT, port=A.bridge_port, open_board=A.open_board))
+    try:
+        if A.rollback_update:
+            res = UPD.rollback(ROOT)
+        elif A.update:
+            res = UPD.apply(ROOT, source=A.update_source)
+        else:
+            res = UPD.check(ROOT, source=A.update_source)
+    except Exception as _exc:
+        print("ERROR: %s" % _exc, file=sys.stderr)
+        sys.exit(1)
+    if A.format == "json":
+        print(json.dumps(res, ensure_ascii=False, indent=2))
+    else:
+        print(UPD.format_result(res, locale=A.locale))
+    sys.exit(0 if res.get("ok") else 1)
 T0 = time.perf_counter()
 BASE = os.path.abspath(A.workspace)
 BASE_DISPLAY = os.path.normpath(A.workspace) if not os.path.isabs(A.workspace) else BASE

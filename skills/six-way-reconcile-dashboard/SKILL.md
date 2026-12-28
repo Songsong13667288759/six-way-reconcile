@@ -13,8 +13,10 @@ Settle → Evidence). The six dimensions are industry-agnostic; industry profile
 only supply naming, entity keys, asset types and compliance cues. **Music is the
 first verified category, never a prerequisite.**
 
-This skill is local-only: no external connector, no CLI installer, no credentials,
-no network calls, and no access to chat history or model memory. If the user
+This skill is local-only at rest: no external connector, no CLI installer, no
+credentials, no network calls unless the user explicitly asks for a self-update
+(`--check-update` / `--update` / `--rollback-update` / `--update-bridge`), and
+no access to chat history or model memory. If the user
 mentions "authorization", "API not connected", or "auto-sync", stop retrying and
 state the platform-side boundary honestly. Never fabricate a PASS or a sync claim.
 
@@ -81,6 +83,26 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
    one self-contained offline HTML page (health score, six dimension ring
    meters, verdict trend, 26-week activity heat map, security posture scale and
    ranked remediation cards).
+5b. **One-click self-update (opt-in, v8.6.2 source tree)**: only when the user
+   explicitly asks to check for or install a newer release:
+   ```bash
+   python3 scripts/six_check.py --check-update [--update-source auto|github|npm] [--format json]
+   python3 scripts/six_check.py --update [--update-source auto|github|npm]
+   python3 scripts/six_check.py --rollback-update
+   python3 scripts/six_check.py --update-bridge [--bridge-port 47653] [--open-board T0数据洞察_全景洞察.html]
+   ```
+   `--check-update` is read-only (npm registry first, GitHub Releases fallback;
+   explicit `--update-source` queries only that source). `--update` verifies
+   sha256/sha512/sha1, extracts safely, pre-checks the candidate with its own
+   `feature_gate.py check_package`, backs up the current plugin next to itself
+   (`../.allways_update_backups/`) and swaps atomically; `--rollback-update`
+   restores the latest backup. `--update-bridge` serves the loopback update
+   bridge used by the "一键更新 / One-click update" button embedded in
+   `render_insight.py` and `render_dashboard.py` outputs; if the bridge is not
+   running the dialog only offers the copyable `--update` command. These flags
+   short-circuit before reconciliation and never write workspace files. The
+   rendered board itself stays offline; network access happens only after the
+   user clicks the button. Never run an update without the user's request.
 6. **Verify the audit chain**: `python3 scripts/verify_audit.py <workspace>`
    (exit 0 intact, exit 1 tampered).
 7. **One-command CI gate**: `python3 scripts/run_checks.py <workspace>`.
@@ -168,7 +190,9 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
     - `python3 modules/reconcile_rules.py --rules FILE [--workspace DIR] [--locale zh|en] [--json] [--out CSV]`
       — standalone declarative amount / date-limit rule evaluation;
     - `python3 modules/netsec_guard.py [<workspace>] [--json] [--locale zh|en] [--report FILE] [--strict]`
-      — offline network-security baseline (AST: no network imports, no dynamic
+      — offline network-security baseline (AST: no network imports at rest;
+      the single reviewed exception `modules/updater.py` is reported as
+      `reviewedNetworkImports`; no dynamic
       execution, subprocess allowlist) plus a bounded masked workspace scan for
       private keys, cloud/API tokens, JWTs, password assignments, resident IDs,
       bank cards, mobile numbers, e-mails and `.env`/key filenames; returns risk
@@ -177,8 +201,9 @@ state the platform-side boundary honestly. Never fabricate a PASS or a sync clai
       certificate; raw sensitive values are never emitted. Exit 1 on high risk
       (or medium with `--strict`), 2 on bad arguments;
     - `python3 modules/feature_gate.py list|show|presets|resolve|check ...` —
-      feature gate (schema `allways-features/1`): 11 fixed operations-essential
-      features (never disable-able) + 10 optional features with presets
+      feature gate (schema `allways-features/1`): 12 fixed operations-essential
+      features (never disable-able; the twelfth is the opt-in one-click
+      self-update) + 10 optional features with presets
       `minimal` / `standard` (recommended start) / `publisher` / `full`
       (default); `resolve --workspace DIR` applies `<DIR>/.allways_features.json`;
       add or remove features is done with `--enable` / `--disable`

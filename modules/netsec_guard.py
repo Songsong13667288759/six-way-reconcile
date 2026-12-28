@@ -6,7 +6,8 @@ Two independent audits, both local and read-only on sources:
 
 1. Source baseline (`scan_source`): parses every bundled .py file with `ast`
    and confirms the runtime code contains no network client imports
-   (socket/urllib/http/requests/...), no dynamic code execution
+   (socket/urllib/http/requests/...; the single reviewed opt-in exception is
+   `modules/updater.py`, see `NETWORK_ALLOW`), no dynamic code execution
    (eval/exec/__import__), and uses `subprocess` only in the documented
    allowlist (`mcp/server.py`, fixed argv, no shell). Also flags hard-coded
    credential literals and sensitive filenames in the package tree.
@@ -52,6 +53,16 @@ SUBPROCESS_ALLOW = {
     "mcp/server.py": "fixed-argv launcher for bundled scripts, shell=False",
     "modules/workbench.py": "read-only git queries with fixed argv",
     "skills/six-way-reconcile-dashboard/scripts/run_checks.py": "CI gate running tests and builds",
+}
+# Reviewed, explicit opt-in exception to the zero-network baseline: the
+# self-updater only runs when the user asks for it (--check-update / --update /
+# --rollback-update, or the board's one-click update button through the
+# 127.0.0.1-only bridge). Fixed HTTPS host allowlist, checksum verified, no
+# telemetry, no credentials. Every other runtime script stays zero-network.
+NETWORK_ALLOW = {
+    "modules/updater.py": ("opt-in self-updater: explicit user action only; fixed HTTPS allowlist "
+                           "(registry.npmjs.org, api.github.com, github.com release assets); "
+                           "checksum verified before any file is written; no telemetry, no credentials"),
 }
 NETWORK_MODULES = {"socket", "urllib", "urllib2", "urllib3", "http", "httpx",
                    "requests", "aiohttp", "ftplib", "smtplib", "telnetlib",
@@ -161,6 +172,7 @@ BOUNDARIES = {
     "zh": [
         "本体检是本地静态与文本扫描清单，不是渗透测试、不是法律意见、不构成等保测评或任何合规认证。",
         "源码扫描仅覆盖随包运行时脚本（modules/mcp/skills），不覆盖解释器、第三方操作系统或用户自装脚本。",
+        "零网络基线唯一经评审的例外是 modules/updater.py：仅当用户主动执行 --check-update / --update / --rollback-update 或点击看板「一键更新」时，才访问固定 HTTPS 白名单主机，校验和验证通过后才写文件，无遥测、无凭据。",
         "工作区扫描有文件数/字节上限，跳过二进制、压缩包与加密文件；未命中不等于不存在泄露。",
         "所有命中只保留类型、文件、行号与掩码占位（••••[长度]），不保留原始敏感值。",
         "合规条目为工程建议对照，具体适用与留存期限请以法务/合规部门意见为准。",
@@ -168,6 +180,7 @@ BOUNDARIES = {
     "en": [
         "This audit is a local static and text-scan checklist: not a penetration test, not legal advice and not a certified compliance assessment.",
         "Source scanning covers bundled runtime scripts (modules/mcp/skills) only, not the interpreter, OS, or user-installed scripts.",
+        "The only reviewed exception to the zero-network baseline is modules/updater.py: it reaches fixed HTTPS allowlisted hosts only when the user explicitly runs --check-update / --update / --rollback-update or clicks the board's one-click update button, verifies checksums before writing any file, and has no telemetry or credentials.",
         "Workspace scanning is bounded by file count and bytes and skips binaries, archives and encrypted files; no hit does not prove absence of a leak.",
         "Every hit keeps only type, file, line and a masked placeholder (••••[length]); raw sensitive values are never retained.",
         "Compliance references are engineering suggestions; applicability and retention periods must be confirmed by legal/compliance owners.",
@@ -217,6 +230,7 @@ def scan_source(root=None):
     files = 0
     subprocess_files = []
     credential_literals = 0
+    reviewed_net = 0
     for path in _iter_source_files(root):
         rel = os.path.relpath(path, root).replace(os.sep, "/")
         files += 1
@@ -234,15 +248,21 @@ def scan_source(root=None):
                 for alias in node.names:
                     top = (alias.name or "").split(".")[0]
                     if top in NETWORK_MODULES:
-                        findings.append({"kind": "network_import", "severity": "high",
-                                         "file": rel, "line": getattr(node, "lineno", 0),
-                                         "detail": alias.name})
+                        if rel in NETWORK_ALLOW:
+                            reviewed_net += 1
+                        else:
+                            findings.append({"kind": "network_import", "severity": "high",
+                                             "file": rel, "line": getattr(node, "lineno", 0),
+                                             "detail": alias.name})
             elif isinstance(node, ast.ImportFrom):
                 top = (node.module or "").split(".")[0]
                 if top in NETWORK_MODULES:
-                    findings.append({"kind": "network_import", "severity": "high",
-                                     "file": rel, "line": getattr(node, "lineno", 0),
-                                     "detail": node.module or ""})
+                    if rel in NETWORK_ALLOW:
+                        reviewed_net += 1
+                    else:
+                        findings.append({"kind": "network_import", "severity": "high",
+                                         "file": rel, "line": getattr(node, "lineno", 0),
+                                         "detail": node.module or ""})
             elif isinstance(node, ast.Call):
                 name = _call_name(node)
                 if isinstance(node.func, ast.Name) and name in DYNAMIC_NAMES:
@@ -290,6 +310,9 @@ def scan_source(root=None):
     return {
         "schema": SOURCE_SCHEMA, "root": root, "filesScanned": files,
         "networkImports": net_n, "dynamicCalls": dyn_n,
+        "reviewedNetworkImports": reviewed_net,
+        "networkAllowlist": sorted(NETWORK_ALLOW),
+        "networkAllowReasons": dict(NETWORK_ALLOW),
         "subprocessFiles": sorted(subprocess_files),
         "subprocessAllowlist": sorted(SUBPROCESS_ALLOW),
         "subprocessAllowReasons": dict(SUBPROCESS_ALLOW),
@@ -434,6 +457,8 @@ def render_markdown(result, zh=True):
     rows = [
         (("已扫描运行时脚本" if zh else "Runtime scripts scanned"), str(src["filesScanned"])),
         (("网络客户端导入" if zh else "Network client imports"), str(src["networkImports"])),
+        (("经评审联网例外（仅用户主动更新）" if zh else "Reviewed network exception (explicit update only)"),
+         (", ".join(src.get("networkAllowlist") or []) or ("无" if zh else "none"))),
         (("动态代码执行" if zh else "Dynamic code execution"), str(src["dynamicCalls"])),
         (("subprocess 文件（白名单）" if zh else "subprocess files (allowlisted)"),
          ", ".join(src["subprocessFiles"]) or ("无" if zh else "none")),

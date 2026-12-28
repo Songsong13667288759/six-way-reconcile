@@ -9,10 +9,10 @@
 <p align="center">
   <img alt="version 8.6.2" src="https://img.shields.io/badge/version-8.6.2-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
-  <img alt="tests 74/74 OK" src="https://img.shields.io/badge/tests-74%2F74%20OK-34d399?style=flat-square">
+  <img alt="tests 86/86 OK" src="https://img.shields.io/badge/tests-86%2F86%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
-  <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
+  <img alt="network 0 at rest · opt-in update only" src="https://img.shields.io/badge/network-0%20at%20rest%20%C2%B7%20opt--in%20update-34d399?style=flat-square">
   <img alt="UI skins 6 · 4K motion" src="https://img.shields.io/badge/UI%20skins-6%20%C2%B7%204K%20motion-ec4899?style=flat-square">
     <a href="https://dshpluginhub.ai/plugins/dsh-allways-reconcile-board"><img alt="Listed on DSH Plugin Hub" src="https://dshpluginhub.ai/badges/plugins/dsh-allways-reconcile-board.svg" height="20"></a>
 </p>
@@ -22,7 +22,7 @@
 </p>
 <p align="center"><sub>Six switchable skins (Chinese style: Ink &amp; Gold / Porcelain / Cinnabar · modern: Aurora Glass / Neon Cyber / Liquid Chrome) + 4K motion backdrops · <a href="https://allways-reconcile.app.workbuddy.host/en/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme_en&utm_campaign=v862">Official site</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
 
-**In one line:** T0 Clear, T0 Settle and T0 Data Insight — a six-dimension cross-check engine that runs offline, stays auditable, and ships 13 read-only MCP tools. Zero network, zero credentials, zero telemetry, Python standard library only.
+**In one line:** T0 Clear, T0 Settle and T0 Data Insight — a six-dimension cross-check engine that runs offline, stays auditable, and ships 13 read-only MCP tools. Zero network at rest (the only outbound request is the user-initiated one-click self-update), zero credentials, zero telemetry, Python standard library only.
 
 - **T0 trio + six-way checks**: six universal dimensions (account connection / entity index / asset integrity / manifests & reports / scope layers / ownership & compliance) → Markdown, CSV, JSON and a self-contained HTML dashboard.
 - **Proof you can re-verify**: chained SHA-256 audit log + release-readiness & compliance evidence pack (100.0 / A+) + root-cause attribution with a bounded 1–12 day forecast.
@@ -79,6 +79,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 - [DeepSeek Harness (dsh) install](#deepseek-harness-dsh-install)
 - [Overseas vendor packages (8 global editions, direct download)](#overseas-vendor-packages-8-global-editions-direct-download)
 - [See it run — 30-second English demo](#see-it-run-30-second-english-demo)
+- [What's new in the source tree (Unreleased) — one-click self-update at the user side](#whats-new-in-the-source-tree-unreleased--one-click-self-update-at-the-user-side)
 - [What v8.6.2 changes — insight board v3.3 (run-detail table, 17-term glossary, unclipped KPI labels)](#what-v862-changes--insight-board-v33-run-detail-table-17-term-glossary-unclipped-kpi-labels)
 - [What v8.6.1 changes — unified product copy](#what-v861-changes--unified-product-copy)
 - [What v8.6.0 adds — insight board P0–P4 quality pass (allways-insight/3.2)](#what-v860-adds--insight-board-p0p4-quality-pass-allways-insight32)
@@ -159,6 +160,19 @@ The fixture ships with its six-dimension evidence (realtime snapshot, entity ind
 
 ---
 
+## What's new in the source tree (Unreleased) — one-click self-update at the user side
+
+Source-tree addition after the v8.6.2 packages were published (the published 8.6.2 binaries pick it up with the next packaging). Reconciliation results, the audit chain, the 13 MCP tools and all output file names are unchanged.
+
+| Part | Detail |
+|---|---|
+| **`modules/updater.py`** (stdlib only) | `check` → download → verify sha256 / sha512 (npm integrity) / sha1 → safe extract (single top folder stripped, `..` and absolute paths rejected, symlinks skipped, size and count caps) → keep only shipped plugin files → stage a copy → pre-check with the candidate's own `feature_gate.py check_package` → back up the current tree to `../.allways_update_backups/` (latest 5 kept) → atomic swap with automatic restore on failure. `rollback` restores the latest backup after the same pre-check; `dry_run` previews. |
+| **Dual sources** | `auto` tries the npm registry first (one small JSON, fast) and falls back to GitHub Releases (global zip asset with its `sha256` digest, longer timeout); `--update-source github\|npm` queries only that source. Fixed HTTPS allowlist, redirects re-validated, port 443 only. |
+| **CLI** | `six_check.py --check-update \| --update \| --rollback-update` (read-only check by default) and `--update-bridge [--bridge-port 47653] [--open-board <html>]`. These flags short-circuit before reconciliation and touch no workspace files. |
+| **User-side button** | The insight board and the dashboard embed an "One-click update / 一键更新" chip and dialog. Nothing happens at rest; after the click the browser only reads the public npm metadata, and download / verify / replace runs through the loopback bridge at `127.0.0.1:47653` (Host / Origin / custom header checks, JSON body ≤ 4 KB, one operation at a time). Without the bridge the dialog offers the copyable command `python3 skills/six-way-reconcile-dashboard/scripts/six_check.py --update`. |
+| **Network boundary** | Generated pages stay single-file and offline at rest, with no polling, no telemetry and no credentials. `modules/netsec_guard.py` keeps `networkImports = 0` and reports `modules/updater.py` as the single reviewed exception (`reviewedNetworkImports` / `networkAllowlist`) in its JSON and Markdown. |
+| **Tests** | `TestSelfUpdate` (12 tests, fake `fetch` only — no real network requests); full suite **86/86 OK**. |
+
 ## What v8.6.2 changes — insight board v3.3 (run-detail table, 17-term glossary, unclipped KPI labels)
 
 A presentation + docs patch for the panoramic insight board (`allways-insight/3.3`). Reconciliation results, the audit chain, the 13 MCP tools and every output file name are unchanged.
@@ -208,19 +222,19 @@ v8.5.3 is a patch release: reconciliation results, the audit chain, the tool con
 | Guard | Detail |
 |---|---|
 | **Gate version sync** (`modules/feature_gate.py check`) | Compares `modules/features.json` (`pluginIdentifier` / `pluginVersion`) with `.codebuddy-plugin/plugin.json` and fails on mismatch (exit 1); tolerates trimmed-edition build metadata (`+cn` / `+global`) by base version. Also validates `recommendedPreset`, rejects duplicate `mcpTools` / `catalogEntries` inside one feature, and fails when a `files` pattern matches no shipped file. |
-| **Preset surface counts** | `check` resolves every preset and reports its real surface — `minimal 11/4/5 · standard 15/7/9 · full 21/13/16 · publisher 15/7/9` (features / MCP tools / catalog entries) — in text (`presets resolved …`) and `--json` (`version`, `presets`). |
-| **Readiness drift guards** (`modules/release_readiness.py`) | The `manifest` check validates `modules/features.json` (schema / identifier / version / preset names) and appends `feature gate 21 (11 fixed + 10 optional)`; the `editions` check verifies `editions/{cn,global}/listing.json` and `marketplace/listing.json` `pluginVersion` against the core version. |
+| **Preset surface counts** | `check` resolves every preset and reports its real surface — `minimal 12/4/5 · standard 16/7/9 · full 22/13/16 · publisher 16/7/9` (features / MCP tools / catalog entries) — in text (`presets resolved …`) and `--json` (`version`, `presets`). |
+| **Readiness drift guards** (`modules/release_readiness.py`) | The `manifest` check validates `modules/features.json` (schema / identifier / version / preset names) and appends `feature gate 22 (12 fixed + 10 optional)`; the `editions` check verifies `editions/{cn,global}/listing.json` and `marketplace/listing.json` `pluginVersion` against the core version. |
 | **Tests** | Two new acceptance cases (gate version sync + preset counts; readiness drift rejection on `features.json` and listing); **71/71 OK** (`test_plugin.py` 66/66 + `test_industry_trials.py` 5/5). |
 
 ## What v8.5.2 adds — feature gate (fixed base + user-selectable add-ons) & metadata consistency
 
 | Upgrade | Detail |
 |---|---|
-| **Feature gate** (`modules/feature_gate.py` + `modules/features.json`) | 21 features = **11 fixed operations-essential** (six-way core, baseline drift, industry profiles, XLSX + declarative rules, audit chain, security baseline, basic dashboard, CI gate, package compliance, MCP stdio skeleton, and the gate itself — never disable-able) + **10 optional** (context suite ×4, security-audit, t0-ledger, variance-attribution, release-readiness, capability-catalog, insight-board). |
-| **Presets & profile** | `minimal` 11 features / 4 MCP tools / 5 catalog entries · `standard` (recommended start) 15 / 7 / 9 · `full` (**default**, same surface as 8.5.1) 21 / 13 / 16 · `publisher` 15 / 7 / 9. Set a workspace `.allways_features.json` (`allways-features-profile/1`: preset / enable / disable) or `ALLWAYS_FEATURES_PROFILE` (preset name or profile path) and `ALLWAYS_FEATURES_WORKSPACE`. |
+| **Feature gate** (`modules/feature_gate.py` + `modules/features.json`) | 22 features = **12 fixed operations-essential** (six-way core, baseline drift, industry profiles, XLSX + declarative rules, audit chain, security baseline, basic dashboard, CI gate, package compliance, the feature gate itself, MCP stdio skeleton, and the opt-in one-click self-update — never disable-able) + **10 optional** (context suite ×4, security-audit, t0-ledger, variance-attribution, release-readiness, capability-catalog, insight-board). |
+| **Presets & profile** | `minimal` 12 features / 4 MCP tools / 5 catalog entries · `standard` (recommended start) 16 / 7 / 9 · `full` (**default**) 22 / 13 / 16 · `publisher` 16 / 7 / 9. Set a workspace `.allways_features.json` (`allways-features-profile/1`: preset / enable / disable) or `ALLWAYS_FEATURES_PROFILE` (preset name or profile path) and `ALLWAYS_FEATURES_WORKSPACE`. |
 | **MCP enforcement** | `mcp/server.py` filters `tools/list` by the effective profile and answers `tools/call` for a disabled tool with `isError` and the enable hint; an invalid profile falls back to the full surface with a stderr warning. Dependency closure: enabling `ctx-fold` pulls in `ctx-ledger`; disabling `ctx-ledger` turns off `ctx-fold`; disabling a fixed feature exits 2. The switch only changes exposure — no file is deleted and no data format changes. |
 | **Metadata consistency (D1–D5)** | The panoramic insight board is now catalog entry **16** (`insight-board`, 14 CLI + 2 MCP; CN export 14); `render_insight.py` lists all 13 MCP tools matching the server; listings, extension manifests, READMEs and vendor matrices state 13 tools / 16 capabilities; `profiles/industries.json` describes v8.5.2; new render tests cover missing summaries, path escapes and T0 ledgers. |
-| **Tests** | `tests/test_plugin.py` 64/64 + `tests/test_industry_trials.py` 5/5 = **69/69 OK**; `catalog.py check` 16 entries / 0 problems; `feature_gate.py check` PASS (61/61 files, 13/13 tools, 16/16 catalog entries). |
+| **Tests** | `tests/test_plugin.py` 64/64 + `tests/test_industry_trials.py` 5/5 = **69/69 OK**; `catalog.py check` 16 entries / 0 problems; `feature_gate.py check` PASS (62/62 files, 13/13 tools, 16/16 catalog entries). |
 
 
 ## What v8.5.1 fixes — patch: standalone skill package self-checks & edge cases

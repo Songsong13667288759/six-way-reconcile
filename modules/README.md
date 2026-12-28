@@ -321,6 +321,20 @@ python3 modules/release_readiness.py [ROOT] [--out-dir DIR] [--out PREFIX]
 - Boundary: self-assessment only — not a certification, legal opinion,
   penetration test or marketplace approval; no network.
 
+## 8b. `updater.py` — opt-in one-click self-update (v8.6.2 source tree)
+
+Pure standard library. `check` reads the newest published version (npm registry
+first, GitHub Releases fallback; explicit `--source github|npm`); `apply`
+downloads the package over a fixed HTTPS allowlist, verifies sha256 / npm
+integrity (sha512/sha256) / shasum, extracts safely (single top folder stripped,
+`..` and absolute paths rejected, symlinks skipped, size/count caps), keeps only
+shipped plugin files, stages a copy, pre-checks it with the candidate's own
+`feature_gate.py check_package`, backs up the current plugin to
+`../.allways_update_backups/` (latest 5 kept) and swaps atomically; `rollback`
+restores the latest backup; `serve_bridge` is a loopback-only (`127.0.0.1:47653`)
+HTTP bridge used by the board's update button (Host/Origin/header/body checks,
+one operation at a time). `python3 modules/updater.py [check|update|rollback|bridge] [--json] [--source auto|github|npm] [--root DIR]`. It never runs automatically and sends no telemetry; `netsec_guard.py` reports it as the single reviewed network exception.
+
 ## 9. `feature_gate.py` — fixed base + user-selectable feature gate (v8.5.2)
 
 Declarative feature manifest (`features.json`, schema `allways-features/1`) and CLI:

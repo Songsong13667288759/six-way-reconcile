@@ -222,6 +222,8 @@ JSON-RPC 2.0, protocol revision `2025-06-18`; `initialize`, `notifications/initi
 
 `netsec_guard.py` is offline: AST-parses bundled scripts (`modules/`, `mcp/`,
 `skills/`) for network imports / dynamic execution / subprocess allowlist
+(the opt-in self-updater `modules/updater.py` is the one reviewed network
+exception, reported separately as `reviewedNetworkImports` / `networkAllowlist`)
 (`mcp/server.py`, `modules/workbench.py`, `scripts/run_checks.py`), then scans
 bounded workspace text files for keys, tokens, passwords, ID numbers, bank
 cards, phones, e-mails and sensitive filenames; hits are masked as

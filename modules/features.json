@@ -2,7 +2,7 @@
   "schemaVersion": "allways-features/1",
   "pluginIdentifier": "six-way-reconcile",
   "pluginVersion": "8.6.2",
-  "updated": "2026-12-27",
+  "updated": "2026-12-28",
   "policy": {
     "fixedMeaning": "产品运行与运营的必备底座：随包固定启用，用户不可关闭、不可裁剪；关闭任一固定项即视为非完整安装。",
     "optionalMeaning": "域增强项：默认值见各功能 default 字段，用户可用 profile 自由开启或关闭；关闭只影响对应 CLI / MCP 工具 / 目录条目的暴露，不改动核心对账结果与既有输出格式。",
@@ -373,6 +373,32 @@
       ],
       "summary": "声明式功能清单 features.json + 解析器 feature_gate.py：固定 11 项运营必备（不可关）+ 自选 10 项（可按 minimal / standard / publisher / full 预设或 enable / disable 增减，依赖自动闭包）；MCP tools/list 与 tools/call 按有效 profile 过滤、拒绝已禁用工具。",
       "rationale": "功能开关机制本身必须常驻，否则用户加减功能无从生效；开关只影响暴露面（CLI / MCP 工具 / 目录条目），不改核心对账、审计链与既有输出格式。"
+    },
+    {
+      "id": "self-update",
+      "name": "One-click self-update",
+      "nameZh": "用户端一键自更新",
+      "tier": "fixed",
+      "locked": true,
+      "default": true,
+      "bundle": null,
+      "surfaces": [
+        "module-cli",
+        "skill-cli",
+        "skill-cli-flag"
+      ],
+      "entry": "modules/updater.py",
+      "files": [
+        "modules/updater.py"
+      ],
+      "mcpTools": [],
+      "catalogEntries": [],
+      "requires": [
+        "reconcile-core"
+      ],
+      "outputs": [],
+      "summary": "用户主动触发的一键自更新：检查最新版本（npm registry / GitHub Release 双源回退）、下载、校验 sha256/sha512、安全解压、暂存树 feature_gate 预检、备份旧版并原子替换，支持 --rollback-update 回滚；看板与仪表盘内嵌更新按钮，经本地更新桥（127.0.0.1:47653）执行，未启动桥时退化为复制一条更新命令。",
+      "rationale": "用户端要能自助升级到最新发行版而不必手动重装；不自动联网、不后台轮询、不发送遥测，仅在用户点击或显式运行 --check-update / --update / --update-bridge 时联网，访问固定 HTTPS 白名单并强制校验摘要后才落盘。"
     },
     {
       "id": "mcp-stdio",
