@@ -6,8 +6,8 @@
   "industry_label": "金融与支付",
   "industry_status": "tested",
   "base": "/Users/maca/WorkBuddy/2026-12-20-21-34-34/github_repo_six-way-reconcile/examples/quickstart-finance",
-  "checked_at": "2026-12-28 11:20:31",
-  "now": "2026-12-28 11:20",
+  "checked_at": "2026-12-28 12:46:25",
+  "now": "2026-12-28 12:46",
   "elapsed": 0.028,
   "summary": "六相符全部通过",
   "pass": 6,
@@ -235,7 +235,7 @@
   "rules_file": null,
   "security": {
     "schema": "allways-netsec/1",
-    "generatedAt": "2026-12-28 11:20:32",
+    "generatedAt": "2026-12-28 12:46:25",
     "source": {
       "schema": "allways-netsec-source/1",
       "root": "/Users/maca/WorkBuddy/2026-12-20-21-34-34/github_repo_six-way-reconcile",
@@ -267,7 +267,7 @@
       "base": "/Users/maca/WorkBuddy/2026-12-20-21-34-34/github_repo_six-way-reconcile/examples/quickstart-finance",
       "filesScanned": 41,
       "filesSkipped": 4,
-      "bytesScanned": 287314,
+      "bytesScanned": 288336,
       "findings": [],
       "findingCount": 0,
       "bySeverity": {

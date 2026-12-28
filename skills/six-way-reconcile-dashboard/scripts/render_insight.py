@@ -81,6 +81,30 @@ TOOLS = ["six_way_reconcile", "render_dashboard", "verify_audit_chain", "list_in
 
 HEAT_WEEKS = 26
 
+VERDICT_EN = {
+    "六相符全部通过": "All six dimensions reconciled",
+    "六相符通过，含已知边界": "Reconciled with known boundaries",
+    "存在不符项，需处理": "Variances require action",
+}
+
+
+def verdict_text(s, zh):
+    """Localize the six-way verdict line shown under the health grade."""
+    raw = str((s or {}).get("summary") or "").strip()
+    if not raw:
+        return "-"
+    if zh:
+        return raw
+    if raw in VERDICT_EN:
+        return VERDICT_EN[raw]
+    if any("\u4e00" <= ch <= "\u9fff" for ch in raw):
+        if int((s or {}).get("fail") or 0):
+            return VERDICT_EN["存在不符项，需处理"]
+        if int((s or {}).get("warn") or 0):
+            return VERDICT_EN["六相符通过，含已知边界"]
+        return VERDICT_EN["六相符全部通过"]
+    return raw
+
 
 def esc(s):
     return html.escape(str(s if s is not None else ""))
@@ -1507,7 +1531,7 @@ def render(d, locale):
           <div class="hero-info">
             <div class="grade-row">
               <span class="grade {gcls}">{esc(grade)}</span>
-              <span class="hero-verdict">{esc(s.get('summary') or '-')}</span>
+              <span class="hero-verdict">{esc(verdict_text(s, zh))}</span>
             </div>
             <div class="hero-sub">{esc(prof_label)} · {esc(prof_status)} · {esc(s.get('industry') or '-')}</div>
             <div class="stack-bar" role="img" aria-label="{d['pass']} pass / {d['warn']} warn / {d['fail']} fail">
