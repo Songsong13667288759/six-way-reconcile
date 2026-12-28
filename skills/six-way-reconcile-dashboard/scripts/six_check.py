@@ -998,7 +998,7 @@ pass_n = sum(1 for r in S if r["status"] == "PASS")
 warn_n = sum(1 for r in S if r["status"] == "WARN")
 fail_n = sum(1 for r in S if r["status"] == "FAIL")
 if fail_n == 0 and warn_n == 0:
-    summary = "六相符全部通过" if ZH_OUT else "All six dimensions reconciled"
+    summary = "T0结清，T0结算，T0数据六维互证数据洞察" if ZH_OUT else "T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified"
 elif fail_n == 0:
     summary = "六相符通过，含已知边界" if ZH_OUT else "Reconciled with known boundaries"
 else:

@@ -48,7 +48,7 @@ DIM_EN = {
     "五 · 口径分层": "5 · Scope Layers", "六 · 内容权属": "6 · Ownership",
 }
 SUM_EN = {
-    "六相符全部通过": "All six dimensions reconciled",
+    "T0结清，T0结算，T0数据六维互证数据洞察": "T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified",
     "六相符通过，含已知边界": "Reconciled with known boundaries",
     "存在不符项，需处理": "Variances require action",
 }

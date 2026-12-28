@@ -82,7 +82,7 @@ TOOLS = ["six_way_reconcile", "render_dashboard", "verify_audit_chain", "list_in
 HEAT_WEEKS = 26
 
 VERDICT_EN = {
-    "六相符全部通过": "All six dimensions reconciled",
+    "T0结清，T0结算，T0数据六维互证数据洞察": "T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified",
     "六相符通过，含已知边界": "Reconciled with known boundaries",
     "存在不符项，需处理": "Variances require action",
 }
@@ -102,7 +102,7 @@ def verdict_text(s, zh):
             return VERDICT_EN["存在不符项，需处理"]
         if int((s or {}).get("warn") or 0):
             return VERDICT_EN["六相符通过，含已知边界"]
-        return VERDICT_EN["六相符全部通过"]
+        return VERDICT_EN["T0结清，T0结算，T0数据六维互证数据洞察"]
     return raw
 
 
