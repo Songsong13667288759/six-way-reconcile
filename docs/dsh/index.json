@@ -27,12 +27,12 @@
       },
       "versions": [
         {
-          "version": "8.6.1",
-          "publishTimestamp": 1798436273,
+          "version": "8.6.2",
+          "publishTimestamp": 1798441425,
           "source": {
             "type": "git",
             "url": "https://github.com/Songsong13667288759/six-way-reconcile",
-            "commit": "a01fc2d6c4ec491af9f32234b0120d4887743dbf"
+            "commit": "9ed0e2bb94cdf03f8f6f6fb6fcc603ee6c81028c"
           },
           "engines": {
             "node": ">=20"
