@@ -124,6 +124,7 @@ def parse_args():
 A = parse_args()
 T0 = time.perf_counter()
 BASE = os.path.abspath(A.workspace)
+BASE_DISPLAY = os.path.normpath(A.workspace) if not os.path.isabs(A.workspace) else BASE
 if not os.path.isdir(BASE):
     print(f"ERROR: workspace does not exist or is not a directory: {BASE}", file=sys.stderr)
     sys.exit(2)
@@ -438,6 +439,7 @@ IND_LABEL_ZH = PROFILE.get("label", INDUSTRY)
 IND_LABEL_EN = PROFILE.get("labelEn", IND_LABEL_ZH)
 IND_STATUS = PROFILE.get("status", "framework" if INDUSTRY == "universal" else "configured")
 CUES = PROFILE.get("complianceCues", UNI.get("complianceCues", []))
+CUES_EN = PROFILE.get("complianceCuesEn", UNI.get("complianceCuesEn", []))
 ENTITY_FIELDS = list(PROFILE.get("entityKeyFields") or UNI.get("entityKeyFields") or ["entity_id"])
 ENTITY_ALIASES = dict(PROFILE.get("entityKeyAliases") or UNI.get("entityKeyAliases") or {})
 ENTITY_NAMES = list(PROFILE.get("entityKeyNames") or UNI.get("entityKeyNames") or [])
@@ -962,7 +964,8 @@ if DETECT_INFO.get("ambiguous"):
 rec(D5,
     layer_item,
     "PASS" if has_any else "WARN",
-    f"A{a_n}组 / B{b_n} + B3 {b3_n} / C{c_n} / D{d_n}",
+    (f"A{a_n}组 / B{b_n} + B3 {b3_n} / C{c_n} / D{d_n}" if ZH_OUT else
+     f"A{a_n} / B{b_n} + B3 {b3_n} / C{c_n} / D{d_n}"),
     note5)
 
 # 六 · 内容与权属相符
@@ -972,7 +975,9 @@ if ly_p:
         txt = open(ly_p, encoding="utf-8").read()
     except (OSError, UnicodeDecodeError):
         txt = ""
-    markers = [k for k in (CUES or ["定稿", "权属", "审核", "SHA"]) if k in txt]
+    cues_active = CUES_EN if (not ZH_OUT and CUES_EN) else CUES
+    cues_default = ["定稿", "权属", "审核", "SHA"] if ZH_OUT else ["final draft", "ownership", "review", "SHA"]
+    markers = [k for k in (cues_active or cues_default) if k in txt]
     ly_ok = len(txt) > 200 and len(markers) >= 2
     ly_note = (f"定稿{len(txt)}字符，命中权属标记：{'、'.join(markers) if markers else '无'}" if ZH_OUT else
                f"ownership doc {len(txt)} chars; cues hit: {', '.join(markers) if markers else 'none'}")
@@ -1098,7 +1103,7 @@ if A.format == "md":
           f"## 二、{T['result']}", "", f"| {T['item']} | {T['value']} |", "|---|---|",
           f"| {T['status']} | **{summary}**（PASS {pass_n} / WARN {warn_n} / FAIL {fail_n}） |",
           f"| {T['elapsed']} | **{elapsed} 秒**（{STAMP}） |",
-          f"| {T['dir']} | `{BASE}` |",
+          f"| {T['dir']} | `{BASE_DISPLAY}` |",
           f"| {T['total']} | **{file_n} 文件 / {size_mb} MB**；资产登记 {aud_n} 条 |",
           f"| {T['layers']} | A {a_n} / B {b_n} + B3 {b3_n} / C {c_n} / D {d_n} |"]
     if drift is not None:
@@ -1145,6 +1150,10 @@ sec_report_written = None
 if NS is not None:
     try:
         netsec_out = NS.audit(BASE, plugin_root=ROOT, max_files=120, max_bytes=131072)
+        if isinstance(netsec_out.get("workspace"), dict):
+            netsec_out["workspace"]["base"] = BASE_DISPLAY
+        if isinstance(netsec_out.get("source"), dict):
+            netsec_out["source"]["root"] = os.path.basename(os.path.normpath(str(netsec_out["source"].get("root") or ROOT)))
         if A.security_report:
             _sec_name = "六相符_网络安全体检.md"
             with open(os.path.join(BASE, _sec_name), "w", encoding="utf-8") as _sf:
@@ -1159,7 +1168,7 @@ out = {
     "policy_version": POLICY_VERSION, "industry": INDUSTRY,
     "industry_label": IND_LABEL_ZH if ZH_OUT else IND_LABEL_EN,
     "industry_status": IND_STATUS,
-    "base": BASE, "checked_at": STAMP, "now": NOW,
+    "base": BASE_DISPLAY, "checked_at": STAMP, "now": NOW,
     "elapsed": elapsed, "summary": summary, "pass": pass_n, "warn": warn_n, "fail": fail_n,
     "rows": S, "file_total": file_n, "size_mb": size_mb, "audio_total": aud_n, "asset_total": aud_n,
     "layers": {"A": a_n, "B": b_n, "B3": b3_n, "C": c_n, "D": d_n},
@@ -1173,6 +1182,7 @@ out = {
         "entityKeyNames": PROFILE.get("entityKeyNames") or UNI.get("entityKeyNames") or [],
         "assetExamples": PROFILE.get("assetExamples") or UNI.get("assetExamples") or [],
         "complianceCues": CUES,
+        "complianceCuesEn": CUES_EN,
         "layerLabels": PROFILE.get("layerLabels") or UNI.get("layerLabels") or {},
         "dimensions": PROFILE.get("dimensions") or UNI.get("dimensions") or [],
         "dimensionsEn": PROFILE.get("dimensionsEn") or UNI.get("dimensionsEn") or [],
@@ -1236,7 +1246,7 @@ if not A.no_audit:
         "tool": "six_check.py",
         "plugin_version": PLUGIN_VERSION,
         "policy_version": POLICY_VERSION,
-        "input": {"workspace": BASE, "industry": INDUSTRY, "deep": A.deep, "strict": A.strict,
+        "input": {"workspace": BASE_DISPLAY, "industry": INDUSTRY, "deep": A.deep, "strict": A.strict,
                   "format": A.format, "locale": A.locale, "redact": bool(REDACT), "sample": bool(SAMPLE),
                   "rules": rules_rel, "security_report": bool(A.security_report)},
         "output": {"summary": summary, "pass": pass_n, "warn": warn_n, "fail": fail_n, "elapsed": elapsed,

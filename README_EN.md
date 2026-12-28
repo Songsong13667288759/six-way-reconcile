@@ -9,7 +9,7 @@
 <p align="center">
   <img alt="version 8.6.2" src="https://img.shields.io/badge/version-8.6.2-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
-  <img alt="tests 72/72 OK" src="https://img.shields.io/badge/tests-72%2F72%20OK-34d399?style=flat-square">
+  <img alt="tests 74/74 OK" src="https://img.shields.io/badge/tests-74%2F74%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
   <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
@@ -20,7 +20,7 @@
 <p align="center">
   <img src="docs/assets/skins-tour.gif" width="880" alt="Six switchable UI skins: Ink &amp; Gold, Porcelain, Cinnabar, Aurora Glass, Neon Cyber, Liquid Chrome">
 </p>
-<p align="center"><sub>Six switchable skins (Chinese style: Ink &amp; Gold / Porcelain / Cinnabar · modern: Aurora Glass / Neon Cyber / Liquid Chrome) + 4K motion backdrops · <a href="https://allways-reconcile.app.workbuddy.host/en/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme_en&utm_campaign=v855">Official site</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
+<p align="center"><sub>Six switchable skins (Chinese style: Ink &amp; Gold / Porcelain / Cinnabar · modern: Aurora Glass / Neon Cyber / Liquid Chrome) + 4K motion backdrops · <a href="https://allways-reconcile.app.workbuddy.host/en/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme_en&utm_campaign=v862">Official site</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
 
 **In one line:** T0 Clear, T0 Settle and T0 Data Insight — a six-dimension cross-check engine that runs offline, stays auditable, and ships 13 read-only MCP tools. Zero network, zero credentials, zero telemetry, Python standard library only.
 
@@ -143,11 +143,11 @@ Published sample outputs (synthetic finance fixture, no real data):
 - **Six-way dashboard** → <https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html>
 
 <p align="center">
-  <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html"><img src="docs/assets/shot-insight-zh.webp" width="440" alt="T0 数据洞察全景洞察看板（中文）"></a>
+  <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html"><img src="docs/assets/shot-insight-en.webp" width="440" alt="T0 Data Insight panoramic board (English)"></a>
   <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-dashboard-en.html"><img src="docs/assets/shot-dashboard-en.webp" width="440" alt="Six-way reconciliation dashboard"></a>
 </p>
 
-Reproduce locally on the bundled fixture (`examples/quickstart-finance/`):
+Reproduce locally on the bundled fixtures (`examples/quickstart-finance/` for Chinese sample data, `examples/quickstart-finance-en/` for English sample data):
 
 ```bash
 python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en

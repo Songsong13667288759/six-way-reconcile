@@ -53,6 +53,16 @@
       "合规",
       "证据"
     ],
+    "complianceCuesEn": [
+      "final draft",
+      "ownership",
+      "authorization",
+      "review",
+      "SHA",
+      "signature",
+      "compliance",
+      "evidence"
+    ],
     "p0": [
       "只读事件流 / Webhook：对象创建、删除、状态变更、权益变动、产物就绪",
       "全量业务对象与资产清单 API：一次枚举主键、状态与下载直链",
@@ -143,6 +153,15 @@
         "定稿",
         "版权"
       ],
+      "complianceCuesEn": [
+        "pronunciation",
+        "āi",
+        "review",
+        "SHA",
+        "signature",
+        "final draft",
+        "copyright"
+      ],
       "p1": [
         "跨端资产映射 API：songId ↔ 主站条目 ↔ 复刻音色 timbre_id ↔ AI 唱任务",
         "发行前合规预检：拦截歌词栏平台/网站/账号/广告字样与非歌词署名"
@@ -215,6 +234,14 @@
         "退款",
         "授权",
         "对账"
+      ],
+      "complianceCuesEn": [
+        "invoice",
+        "returns",
+        "price protection",
+        "refund",
+        "authorization",
+        "reconciliation"
       ],
       "p1": [
         "订单映射：order_id ↔ 支付流水 ↔ 发货单 ↔ 开票记录",
@@ -366,6 +393,14 @@
         "合规",
         "留痕"
       ],
+      "complianceCuesEn": [
+        "reversal",
+        "reconciliation",
+        "settlement",
+        "credit",
+        "compliance",
+        "audit trail"
+      ],
       "p1": [
         "交易映射：transaction_id ↔ 清算批次 ↔ 总账凭证 ↔ 监管报送",
         "发布前合规预检：双录、适当性与敏感字段脱敏",
@@ -514,6 +549,14 @@
         "续费",
         "合规",
         "审计"
+      ],
+      "complianceCuesEn": [
+        "billing",
+        "quota",
+        "trial",
+        "renewal",
+        "compliance",
+        "audit"
       ],
       "p1": [
         "订阅映射：subscription_id ↔ 用量事件 ↔ 账单 ↔ 收款",
@@ -664,6 +707,14 @@
         "报关",
         "留痕"
       ],
+      "complianceCuesEn": [
+        "delivery receipt",
+        "exception",
+        "claims",
+        "temperature control",
+        "customs",
+        "audit trail"
+      ],
       "p1": [
         "运单映射：waybill_id ↔ 仓内批次 ↔ 干线运输 ↔ 签收结算",
         "流转前合规预检：危化品、温控与禁运规则",
@@ -809,6 +860,14 @@
         "复核",
         "审计",
         "留痕"
+      ],
+      "complianceCuesEn": [
+        "informed consent",
+        "de-identification",
+        "authorization",
+        "review",
+        "audit",
+        "audit trail"
       ],
       "p1": [
         "就诊映射：就诊号 ↔ 检查检验 ↔ 收费明细 ↔ 医保结算（最小必要、优先脱敏）",
@@ -959,6 +1018,14 @@
         "定稿",
         "侵权筛查"
       ],
+      "complianceCuesEn": [
+        "copyright",
+        "authorization",
+        "review",
+        "signature",
+        "final draft",
+        "infringement screening"
+      ],
       "p1": [
         "内容映射：content_id ↔ 稿件版本 ↔ 平台发布 ↔ 版权登记",
         "发布前合规预检：版权授权、署名与敏感词",
@@ -1104,6 +1171,14 @@
         "放行",
         "召回",
         "标准"
+      ],
+      "complianceCuesEn": [
+        "batch",
+        "traceability",
+        "quality inspection",
+        "release",
+        "recall",
+        "standard"
       ],
       "p1": [
         "工单映射：工单 ↔ 批次序列号 ↔ 质检记录 ↔ 出厂交付",
@@ -1251,6 +1326,14 @@
         "授权",
         "隐私"
       ],
+      "complianceCuesEn": [
+        "enrollment",
+        "attendance",
+        "grades",
+        "certificate",
+        "authorization",
+        "privacy"
+      ],
       "p1": [
         "学籍映射：学员 ↔ 选课 ↔ 作业成绩 ↔ 证书/退费",
         "发布前合规预检：未成年人信息、广告承诺与证书资质",
@@ -1394,6 +1477,14 @@
         "授权",
         "留痕",
         "法定时限"
+      ],
+      "complianceCuesEn": [
+        "acceptance",
+        "completion",
+        "public notice",
+        "authorization",
+        "audit trail",
+        "statutory deadline"
       ],
       "p1": [
         "办件映射：受理号 ↔ 申报材料 ↔ 审批环节 ↔ 证照发放",

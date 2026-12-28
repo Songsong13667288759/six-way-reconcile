@@ -9,14 +9,14 @@
 <p align="center">
   <img alt="version 8.6.2" src="https://img.shields.io/badge/version-8.6.2-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
-  <img alt="tests 72/72 OK" src="https://img.shields.io/badge/tests-72%2F72%20OK-34d399?style=flat-square">
+  <img alt="tests 74/74 OK" src="https://img.shields.io/badge/tests-74%2F74%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
   <img alt="network calls 0" src="https://img.shields.io/badge/network-0%20calls-34d399?style=flat-square">
 </p>
 
 <p align="center">
-  <img src="docs/assets/shot-insight-zh.webp" width="880" alt="T0 数据洞察全景洞察看板：一句话结论、综合健康分 100（A+）、六维仪表 100%、证据覆盖 9/9、审计链校验通过、安全风险 LOW">
+  <img src="docs/assets/shot-insight-en.webp" width="880" alt="T0 Data Insight panoramic board (English): bottom line, composite health score 100 (A+), six ring meters at 100%, evidence coverage 9/9, audit chain verified, security risk LOW">
 </p>
 <p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 

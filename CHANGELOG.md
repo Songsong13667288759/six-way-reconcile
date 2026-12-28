@@ -4,6 +4,15 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## Unreleased — global-readiness follow-up (2026-12-28)
+
+Source-tree fixes made after the v8.6.2 packages were published; the published 8.6.2 binaries do not include them until the next packaging. Reconciliation results, audit-chain format, the 13 MCP tools and all output file names are unchanged:
+
+- **English locale output**: the dimension-5 measured line no longer embeds the Chinese classifier (`A3 / B1 + B3 4 / C0 / D1`); dimension-6 ownership cues use the new per-profile `complianceCuesEn` list (9 industries + universal); the security advice line uses `titleEn` in English.
+- **Portable workspace path**: when the workspace argument is relative, the summary `base`, the audit-log `workspace`, the Markdown "Workspace" row, the dashboard header and the security block echo it as given instead of an absolute path; `security.source.root` is reduced to the plugin directory name.
+- **Tests**: `tests/test_industry_trials.py` gains `build_happy(..., english=True)` and two tests (English-only output, relative path preserved) — 74/74 OK.
+- **Docs / demo / visual assets**: English demo pages and the re-captured English screenshots, animated tour and clip are generated from the English fixture `examples/quickstart-finance-en` and contain no Chinese sample values or machine paths.
+
 ## 8.6.2 — 2026-12-28 (全景洞察看板 allways-insight/3.3：运行明细对照表、术语表 17 条、KPI 不截断；公开视觉资产重制)
 
 只改看板呈现与公开文档/资产，不改变对账结果、审计链、13 个 MCP 工具与任何输出文件名：

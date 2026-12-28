@@ -261,7 +261,7 @@ def compute(summary, events, ws, ctx_info, t0=None):
         _adv(f"证据覆盖 {ev_ok}/{ev_total}：补齐未生成证据（实时/索引/清单/权属）后再签发报告。",
              f"Evidence coverage {ev_ok}/{ev_total}: generate the missing evidence (realtime / index / inventory / ownership) before signing off.")
     if risk in ("medium", "high"):
-        top = [r.get("title") or "" for r in (sec.get("recommendations") or [])][:2]
+        top = [(r.get("titleEn") or r.get("title") or "") if not zh else (r.get("title") or "") for r in (sec.get("recommendations") or [])][:2]
         _adv(f"安全风险等级 {risk.upper()}：工作区发现 {sec_ws.get('findingCount', 0)} 处疑似敏感信息"
              + ("；" + "、".join(t for t in top if t) if top else "") + "。",
              f"Security risk {risk.upper()}: {sec_ws.get('findingCount', 0)} suspected sensitive items in the workspace"
