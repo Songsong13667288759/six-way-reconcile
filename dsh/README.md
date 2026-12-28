@@ -14,7 +14,7 @@ npx -y @deepseek-ai/dsh plugin --profile web add github:Songsong13667288759/six-
 npx -y @deepseek-ai/dsh plugin --profile web add github:Songsong13667288759/six-way-reconcile#<commit>
 ```
 
-装完重启 DeepSeek Harness，会话中直接说出任务即可，例如「用 AllWays Reconcile Board 对 `/path/to/workspace` 做六相符核对并生成看板」。
+装完重启 DeepSeek Harness，会话中直接说出任务即可，例如「用 AllWays Reconcile Board 对 `/path/to/workspace` 做T0结清，T0结算，T0数据六维互证数据洞察核对并生成看板」。
 安装要求：**Node.js ≥ 20** 与 **Python 3.9+（仅标准库，无第三方依赖、无网络、无凭据）**。
 若 Python 不在 `PATH`，可设置环境变量 `DSH_RECONCILE_PYTHON=/path/to/python3`。
 

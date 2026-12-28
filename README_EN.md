@@ -250,7 +250,7 @@ No new capability, no data-format or tool-contract change. Fixes found when the 
 
 ## What v8.3.0 adds — T0 Clear, T0 Settle & six data-insight ledgers
 
-**Underlying logic**: the bank / financial-institution accounting doctrine "daily clearing, monthly settlement, six-way tie-out" (日清月结六相符), upgraded to **T0 clear (T0清) · T0 settle (T0结) · six T0 data-insight ledgers · other data ledgers tied out** — also known as **T0 Data Insight**.
+**Underlying logic**: the bank / financial-institution accounting doctrine "daily clearing, monthly settlement, six-way tie-out" (日清月结), upgraded to **T0 clear (T0清) · T0 settle (T0结) · six T0 data-insight ledgers · other data ledgers tied out** — also known as **T0 Data Insight**.
 
 | Upgrade | Bank doctrine → T0 | Detail |
 |---|---|---|

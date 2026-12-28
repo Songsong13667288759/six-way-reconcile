@@ -474,7 +474,7 @@ SYNC_DIR = find_sync_dir()
 sync_dir = os.path.join(BASE, SYNC_DIR) if SYNC_DIR else None
 
 ZH = {
-    "title": "实时清 · 实时结 · 实时六相符",
+    "title": "实时清 · 实时结 · T0结清，T0结算，T0数据六维互证数据洞察",
     "sub": "四账 × 四层（实时清 → 对账 → 实时结 → 凭证）",
     "def": "标准定义", "word": "字诀", "meaning": "落地含义",
     "clear": "幂等事件归集、异常实时冲正，重复扣费为 0",
@@ -482,7 +482,7 @@ ZH = {
     "six": "账号连接、实体索引、资产实物、清单报表、口径分层、内容权属六维持续互证",
     "result": "本次核对结论", "item": "项目", "value": "结果",
     "status": "状态", "elapsed": "核对耗时", "dir": "工作目录",
-    "total": "落盘总量", "layers": "口径分层", "detail": "六相符逐项实测",
+    "total": "落盘总量", "layers": "口径分层", "detail": "T0结清，T0结算，T0数据六维互证数据洞察逐项实测",
     "dim": "相符维度", "check": "核对项", "measured": "实测", "note": "说明",
     "ind": "适配行业",
     "boundary": "收口与边界（如实记录，不冒充已同步）",
@@ -1000,7 +1000,7 @@ fail_n = sum(1 for r in S if r["status"] == "FAIL")
 if fail_n == 0 and warn_n == 0:
     summary = "T0结清，T0结算，T0数据六维互证数据洞察" if ZH_OUT else "T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified"
 elif fail_n == 0:
-    summary = "六相符通过，含已知边界" if ZH_OUT else "Reconciled with known boundaries"
+    summary = "T0结清，T0结算，T0数据六维互证数据洞察（含已知边界）" if ZH_OUT else "Reconciled with known boundaries"
 else:
     summary = "存在不符项，需处理" if ZH_OUT else "Variances require action"
 
@@ -1094,7 +1094,7 @@ if A.format == "md":
     L += [f"## 一、{T['def']}", "", f"| {T['word']} | {T['meaning']} |", "|---|---|",
           f"| **实时清 / Clear** | {T['clear']} |",
           f"| **实时结 / Settle** | {T['settle']} |",
-          f"| **实时六相符 / Six-Way** | {T['six']} |", "",
+          f"| **T0结清，T0结算，T0数据六维互证数据洞察 / Six-Way** | {T['six']} |", "",
           f"## 二、{T['result']}", "", f"| {T['item']} | {T['value']} |", "|---|---|",
           f"| {T['status']} | **{summary}**（PASS {pass_n} / WARN {warn_n} / FAIL {fail_n}） |",
           f"| {T['elapsed']} | **{elapsed} 秒**（{STAMP}） |",

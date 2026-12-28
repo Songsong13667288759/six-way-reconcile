@@ -12,7 +12,7 @@ immutable.
 - **P1 结论先行 + 口径**：首屏新增 `#conclusion` 一句话结论（有提示 / 不符时按 `(-fail, -warn, 名称)` 追加前 2 个优先关注维度）；6 张 KPI 卡全部加口径脚注 `.kpi-basis`（短口径展示 + 完整 `title`，可换行不截断；中英 × 7 视口截断 0）。
 - **P2 图表降噪与交互**：趋势图纵轴按数据自适应 `nice_ceiling`，满配参考线仅当不超过纵轴上限时绘制并可用 `#refBtn` 开关（`aria-pressed` + `svg.hide-ref`）；标记改色 + 形双编码（pass 圆 / warn 菱形 / fail 三角）并同步图例；每点 `data-tip` + `<title>`，共享 `#chartTip` tooltip，热力图单元格 tooltip；趋势图可聚焦（`tabindex="0"`），← → ↑ ↓ Home End Esc 键盘读数写入 `#trendReadout`（`aria-live="polite"`）。
 - **P3 导出闭环 + 表格搜索排序**：`#downloadBtn` 下载完整 HTML 报告（`T0-insight_<report_id>_<locale>.html`）；`#copyJsonBtn` 复制内嵌机器可读 JSON `#reportPayload`（11 键：report_id、generated、engine、locale、score、grade、checks、evidence、security_risk、audit_chain、t0）；`#checksSearch` 与状态筛选叠加并含空态；检查表 4 列表头 `data-sort` 点击 / Enter / Space 排序并维护 `aria-sort`；打印前保存 / 恢复筛选并展开 `<details>`。
-- **P4 术语表与移动端**：`#glossary` 中英各 9 条术语（六相符、PASS/WARN/FAIL、综合健康分、证据覆盖、审计链、满配、T0清/T0结、脱敏摘要、报告 ID）；`@media (max-width:520px)` 两列 KPI、图表 / 热力图横滚、搜索整行、表格内边距 7px / 列宽 78px·104px；打印隐藏 tooltip 与读数；最小字号 11px、浅色对比度最低 4.81:1 与 v3.1 持平。
+- **P4 术语表与移动端**：`#glossary` 中英各 9 条术语（T0结清，T0结算，T0数据六维互证数据洞察、PASS/WARN/FAIL、综合健康分、证据覆盖、审计链、满配、T0清/T0结、脱敏摘要、报告 ID）；`@media (max-width:520px)` 两列 KPI、图表 / 热力图横滚、搜索整行、表格内边距 7px / 列宽 78px·104px；打印隐藏 tooltip 与读数；最小字号 11px、浅色对比度最低 4.81:1 与 v3.1 持平。
 - **测试**：`tests/test_plugin.py` 更新为 v3.2 断言（`allways-insight/3.2` 存在且 `3.1` 不存在，结论条、KPI 口径、搜索、排序、参考线开关、tooltip、复制 JSON、下载、术语表、520px 媒体查询等）；源仓库 67/67 + 九行业固件 5/5 = 72/72；Playwright `verify_v32.mjs` 72 组 0 溢出、长串 3 视口 0 压卡、console / pageerror 0。
 - **发行**：版本 8.6.0（`+cn` / `+global`），构建日期与 ZIP 时间戳 2026-12-28。
 
@@ -98,9 +98,9 @@ immutable.
 - **MCP / 目录 / 文档**：`t0_ledger` 工具描述更新为 Token 命名与四组六本账；能力目录 `t0-ledger` 条目更新；`plugin.json` / 国内版与海外版 `plugin.ext.json`、README、README_EN、`modules/README.md`、`SKILL.md`、`references/tool-contract.md` 同步；版本 8.4.0（`+cn` / `+global`）。
 - **验证**：`tests/test_plugin.py` 58/58 OK、`tests/test_industry_trials.py` 5/5 OK、`catalog check` 13 capabilities / 0 problems、官方校验器 valid；样例与组边界路径（缺槽位 WARN、槽位失配 FAIL、解释降级、未知组/槽位/规则 FAIL、`--redact`）验证通过；headless Chromium 中英 / 深浅主题渲染 0 console error。
 
-## 8.3.0 — 2026-12-25 (T0清 / T0结 / T0六本数据洞察账本：银行「日清月结六相符」升级为 T0)
+## 8.3.0 — 2026-12-25 (T0清 / T0结 / T0六本数据洞察账本：银行「日清月结」升级为 T0)
 
-底层逻辑理论：银行等金融机构账本基础理论「**日清月结六相符**」，提质升级为 **T0清、T0结、T0六本数据洞察账本、以及其他数据六本账本相符**。
+底层逻辑理论：银行等金融机构账本基础理论「**日清月结**」，提质升级为 **T0清、T0结、T0六本数据洞察账本、以及其他数据六本账本相符**。
 
 - **新增** `modules/t0_ledger.py`（纯标准库、离线、只读输入）：
   - **T0清**：按 `event_id` 幂等清分——完全相同的重放只入账一次并计入 `duplicates`（重复扣费拦截），同一 `event_id` 内容不一致整组拒绝；冲正（`reversal_of`）校验同账户、反方向、等金额、仅可冲正一次，`orphan_reversal` / `double_reversal` / `reversal_mismatch` 全部入差异账；确定性清分批次 `T0C-YYYYMMDD-xxxxxxxx`。

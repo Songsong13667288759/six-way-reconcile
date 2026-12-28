@@ -4,7 +4,7 @@
 
 <h1 align="center">AllWays Reconcile Board</h1>
 
-<p align="center"><b>T0 Data Insight · <code>six-way-reconcile</code> · 本地离线、可审计的跨行业六相符对账引擎</b></p>
+<p align="center"><b>T0 Data Insight · <code>six-way-reconcile</code> · 本地离线、可审计的跨行业T0结清，T0结算，T0数据六维互证数据洞察对账引擎</b></p>
 
 <p align="center">
   <img alt="version 8.6.0" src="https://img.shields.io/badge/version-8.6.0-22d3ee?style=flat-square">
@@ -22,16 +22,16 @@
 </p>
 <p align="center"><sub>六套可切换皮肤（3 套中国风：水墨鎏金 / 青花瓷韵 / 朱砂宣纸 · 3 套现代：极光玻璃 / 霓虹赛博 / 液态白金）+ 4K 动态背景 · <a href="https://allways-reconcile.app.workbuddy.host/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme&utm_campaign=v855">官网在线体验</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文看板演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
-**一句话**：把 T0数据清算、T0数据结算、T0数据洞察 与六维互证，装进离线、可审计的跨行业六相符对账引擎 —— 13 个只读 MCP 工具，零网络、零凭据、零遥测，仅 Python 标准库。
+**一句话**：把 T0数据清算、T0数据结算、T0数据洞察 与六维互证，装进离线、可审计的跨行业T0结清，T0结算，T0数据六维互证数据洞察对账引擎 —— 13 个只读 MCP 工具，零网络、零凭据、零遥测，仅 Python 标准库。
 
-- **T0 三件套 + 六相符**：六维互证（账务连接 / 实体索引 / 资产完整性 / 清单与报告 / 范围层 / 权属与合规），输出 Markdown、CSV、JSON 与自包含 HTML 看板。
+- **T0 三件套 + T0结清，T0结算，T0数据六维互证数据洞察**：六维互证（账务连接 / 实体索引 / 资产完整性 / 清单与报告 / 范围层 / 权属与合规），输出 Markdown、CSV、JSON 与自包含 HTML 看板。
 - **证据可复核**：SHA-256 审计链 + 发行就绪度与合规证据包（100.0 / A+）+ 差异根因归因与 1–12 天有界预测。
 - **多端即装**：Claude Code / Gemini CLI / DeepSeek Harness / WorkBuddy / 任意 MCP stdio 客户端；16 能力（14 CLI + 2 MCP）。
 
 本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
 
 ```bash
-# 1) 30 秒试用：复制自带样例到临时目录，运行六相符核对并生成全景洞察看板（约 0.02 s）
+# 1) 30 秒试用：复制自带样例到临时目录，运行T0结清，T0结算，T0数据六维互证数据洞察核对并生成全景洞察看板（约 0.02 s）
 cp -R examples/quickstart-finance /tmp/qs-fin
 python3 skills/six-way-reconcile-dashboard/scripts/six_check.py /tmp/qs-fin --locale zh
 python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin --locale zh --out /tmp/qs-fin/insight_board_zh.html
@@ -223,13 +223,13 @@ v8.5.0 delivers the two formerly reserved function classes (⑦ and ⑧), so all
 
 ## What v8.3.0 adds — T0 Clear, T0 Settle & six data-insight ledgers
 
-**Underlying logic**: the bank / financial-institution accounting doctrine 「**日清月结六相符**」 (daily clearing, monthly settlement, six-way tie-out), upgraded to **T0清 · T0结 · T0六本数据洞察账本 · 其他数据六本账本相符** (also known as **T0数据洞察**).
+**Underlying logic**: the bank / financial-institution accounting doctrine 「**日清月结**」 (daily clearing, monthly settlement, six-way tie-out), upgraded to **T0清 · T0结 · T0六本数据洞察账本 · 其他数据六本账本相符** (also known as **T0数据洞察**).
 
 | Upgrade | Bank doctrine → T0 | Detail |
 |---|---|---|
 | **T0清** (`modules/t0_ledger.py`) | 日清 → T0 second-level clearing | Events keyed by `event_id`: an identical replay is applied once (`duplicates` counted, double-charge = 0); conflicting payloads for one id reject the whole group; reversals (`reversal_of`) must be same account, opposite direction, equal amount and single-use; deterministic clearing batch `T0C-YYYYMMDD-xxxxxxxx` |
 | **T0结** | 月结 → same-day settlement | Settlement lines tie out per account, or per clearing batch when every valid line carries `batch`: `unsettled` / `settlement_excess` reported per scope; settlement dated after the clearing date is flagged `t0_late_settlement`; every line gets a hash-chained voucher `T0V-YYYYMMDD-0001-xxxxxxxx` (chain + total re-verified) |
-| **T0 六本数据洞察账本** | 六相符 → six insight ledgers | 事件账 (账账·总账) · 清分账 (账账·明细) · 结算账 (账款) · 头寸账 (账实) · 凭证账 (账据) · 差异账 (账表); each ledger carries a PASS / WARN / FAIL status and its tie-out statement |
+| **T0 六本数据洞察账本** | T0结清，T0结算，T0数据六维互证数据洞察 → six insight ledgers | 事件账 (账账·总账) · 清分账 (账账·明细) · 结算账 (账款) · 头寸账 (账实) · 凭证账 (账据) · 差异账 (账表); each ledger carries a PASS / WARN / FAIL status and its tie-out statement |
 | **其他数据六本账本相符** | 内外账相符 | `t0_ledgers.json` (`allways-t0-ledgers/1`: key + amount or qty×unit + tolerance) declares any number of other ledger pairs (orders ↔ receipts, stock ↔ shipments …), evaluated by `reconcile_rules`; variances join the variance ledger |
 | **Evidence gating & privacy** | No invented PASS | Missing settlement / balance / other-ledger evidence yields WARN; `t0_explanations.*` turns blocking fails into explained notes; `--redact` masks accounts / biz ids / settlement ids; `--sample`, `--init-sample`, `--strict`, `--no-audit` |
 | **Surfaces** | — | CLI `modules/t0_ledger.py`, MCP tool `t0_ledger` (11th tool), T0 section in `render_insight.py`, catalog capability `t0-ledger` (13 capabilities); boundary: local record reconciliation only — no money moves, no platform API, no invented event stream |
@@ -415,10 +415,10 @@ downloads nothing and never invents ratings or popularity.
 
 ## Usage examples
 
-- 「跑一下六相符核对」 / "Run a six-way reconciliation on this workspace"
+- 「跑一下T0结清，T0结算，T0数据六维互证数据洞察核对」 / "Run a six-way reconciliation on this workspace"
 - 「按电商行业口径核对一下」 / "Reconcile with `--industry ecommerce`"
 - 「保存基线，下次对比漂移」 / "`--save-baseline`, then `--compare-baseline`"
-- 「生成实时六相符看板」 / "Generate the English reconcile board"
+- 「生成T0结清，T0结算，T0数据六维互证数据洞察看板」 / "Generate the English reconcile board"
 - 「验证审计日志有没有被篡改」 / "Verify the audit chain"
 - `python3 scripts/six_check.py <workspace> --industry auto|universal|music|<key>`
 - `python3 scripts/run_checks.py <workspace>` (CI gate)
@@ -447,7 +447,7 @@ unverified sync or industry claims, no data leaving the machine.
 
 ## 中文说明
 
-把「实时清、实时结、实时六相符」做成**跨行业通用**的一键核对与看板插件：内核不绑定
+把「实时清、实时结、T0结清，T0结算，T0数据六维互证数据洞察」做成**跨行业通用**的一键核对与看板插件：内核不绑定
 音乐或任何单一行业，**音乐/音频只是首个已实测类别**。按四账（权益账 / 业务对象账 /
 资产账 / 合规账）× 四层（实时清 → 对账 → 实时结 → 凭证）对任意行业工作区做六维交叉
 互证，输出 Markdown/CSV/JSON/HTML 看板与防篡改 SHA-256 链式审计日志。
@@ -465,7 +465,7 @@ unverified sync or industry claims, no data leaving the machine.
 ② `t0_ledgers.json` 新增 `groups`：四组六本账各六槽位——**Token 构成六本账**（输入/输出/工具/缓存命中/缓存写入/未归属）、**耗时六本账**（模型等待/模型思考/模型回复/工具参数/工具执行/其他开销）、**调用六本账**（全部会话/轮次/模型调用/工具调用/技能加载/命令执行）、**费用六本账**（输入/输出/缓存读/缓存写/工具费用/费用差异）；槽位引用 `pairs[].id`，缺槽位 `other_group_incomplete` 只记 WARN，未知组/槽位/缺失规则记 FAIL，解释表可降级为 WARN。
 ③ `--init-sample` 追加 8 个用量 ↔ 账单样例（Token / 耗时 / 调用 / 费用各一对），样例声明四组 24 槽位 + 订单↔收款，全部 PASS；洞察看板 T0 区块新增四组六本账卡片与槽位状态、账本组摘要。
 
-**v8.3.0 新增（底层逻辑：银行等金融机构账本基础理论「日清月结六相符」→ 提质升级为 T0清、T0结、T0六本数据洞察账本、以及其他数据六本账本相符；又名「T0数据洞察」）**：
+**v8.3.0 新增（底层逻辑：银行等金融机构账本基础理论「日清月结」→ 提质升级为 T0清、T0结、T0六本数据洞察账本、以及其他数据六本账本相符；又名「T0数据洞察」）**：
 ① `modules/t0_ledger.py`（MCP 第 11 个工具 `t0_ledger`）：**T0清**——按 `event_id` 幂等清分，完全相同的重放只入账一次并拦截重复扣费，冲突整组拒绝；冲正（`reversal_of`）校验同账户/反方向/等金额/仅一次，孤立冲正、重复冲正、金额不符全部入差异账；确定性清分批次 `T0C-YYYYMMDD-xxxxxxxx`。**T0结**——按账户或清分批次勾稽清分净额与结算到账，输出未结 `unsettled` / 超结 `settlement_excess`，结算晚于清分日记 `t0_late_settlement`（跨日结）；逐笔哈希链凭证 `T0V-…` 落盘并复验链完整与凭证合计＝结算合计。**T0 六本数据洞察账本**——事件账（账账·总账）、清分账（账账·明细）、结算账（账款）、头寸账（账实：期初＋清分净额＝期末＝实有余额）、凭证账（账据）、差异账（账表：未解释差异＝0 或 100% 有凭证解释），每本给出 PASS/WARN/FAIL 与相符口径，金额全程 Decimal 两位小数。**其他数据六本账本相符（内外账相符）**——`t0_ledgers.json`（`allways-t0-ledgers/1`：主键＋金额或数量×单价＋容差）声明任意多组其他账本对（订单↔收款、库存↔出库…），复用 `reconcile_rules` 核对，差异并入差异账。
 ② 证据门控与隐私：缺结算/余额/其他账本证据只记 WARN 并写明原因，绝不伪造 PASS；`t0_explanations.*` 按差异键给出原因后降级为已解释差异；`--redact` 掩码账户/业务单号/结算单号，`--sample` 标记样例，`--init-sample` 写入确定性样例，`--strict` WARN 即非零退出。
 ③ 产物：`T0清结_六本账.json` / `.md`、六本账 CSV（事件账/清分账/结算账/头寸账/凭证账/差异账）、`T0清结_结算明细.csv`、`T0清结_凭证.jsonl`、`T0清结_其他账本差异.csv`，并向 `六相符_审计日志.jsonl` 追加一条链式审计事件。

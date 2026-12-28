@@ -256,7 +256,7 @@ Verdict is `ready` only when every check passes with supplied checksum + test
 evidence, `conditional` on WARN, `blocked` on FAIL; it is a self-assessment,
 not a certification, legal opinion or marketplace approval.
 
-`t0_ledger.py` implements the bank accounting doctrine 「日清月结六相符」 upgraded to
+`t0_ledger.py` implements the bank accounting doctrine 「日清月结」 upgraded to
 T0: **T0清** (idempotent clearing keyed by `event_id`; identical replays are
 applied once and counted as `duplicates`; conflicting payloads reject the whole
 group; reversals must share account, opposite direction, equal amount and single

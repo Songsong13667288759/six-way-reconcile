@@ -326,7 +326,7 @@ def render_md(r, locale, drift):
             L.append(f"- `{g['sha']}` × {g['count']}：{', '.join(g['files'])}（冗余 {g['wastedTokens']} tokens）")
         if r["verdict"]:
             v = r["verdict"]
-            L += ["", "## 最近一次六相符核对", "",
+            L += ["", "## 最近一次T0结清，T0结算，T0数据六维互证数据洞察核对", "",
                   f"- 结论：{v['summary']}（PASS {v['pass']} / WARN {v['warn']} / FAIL {v['fail']}），行业 `{v['industry']}`，状态 `{v['industry_status']}`"]
             if v["baseline"] and v["baseline"].get("compared"):
                 L.append(f"- 基线漂移：新增 FAIL {len(v['baseline'].get('new_fail', []))} / 新增 WARN {len(v['baseline'].get('new_warn', []))} / 已消除 {len(v['baseline'].get('resolved', []))}")

@@ -184,7 +184,7 @@ per-edition availability and a tag facet.
 
 ## 6. `t0_ledger.py` — T0 clearing, settlement & six Token-named data-insight ledgers
 
-Upgrades the bank accounting doctrine 「日清月结六相符」 (daily clearing, monthly
+Upgrades the bank accounting doctrine 「日清月结」 (daily clearing, monthly
 settlement, six-way tie-out) to T0. Every ledger here is either a T0 data-insight ledger (T0数据洞察) or a T0 ledger for other function data, i.e. other-function T0 insight. Pure standard library, offline, read-only on
 inputs; amounts use `Decimal` to the cent.
 

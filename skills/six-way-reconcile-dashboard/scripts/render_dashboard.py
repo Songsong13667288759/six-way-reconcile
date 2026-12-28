@@ -49,24 +49,24 @@ DIM_EN = {
 }
 SUM_EN = {
     "T0结清，T0结算，T0数据六维互证数据洞察": "T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified",
-    "六相符通过，含已知边界": "Reconciled with known boundaries",
+    "T0结清，T0结算，T0数据六维互证数据洞察（含已知边界）": "Reconciled with known boundaries",
     "存在不符项，需处理": "Variances require action",
 }
 
-TITLE = "Real-Time Six-Way Reconcile Board" if en_mode else "实时清 · 实时结 · 实时六相符"
+TITLE = "Real-Time Six-Way Reconcile Board" if en_mode else "实时清 · 实时结 · T0结清，T0结算，T0数据六维互证数据洞察"
 SUB = (f"AllWays Reconcile Board v{VERSION} · Cross-Industry Overseas Release Grade · Industry profile: {industry}") if en_mode else \
       (f"AllWays Reconcile Board v{VERSION} · 跨行业海外发行级 · 适用行业：" + f"{ind_label}（{industry}）")
 HEADLINE = "Ledger-to-ledger · Ledger-to-asset · Evidence-backed" if en_mode else "账账相符 · 账实相符 · 凭证可解释"
 DESC = ("Universal six-way core — connection, entity index, asset integrity, reports, scope layers, "
         "ownership & compliance. Any industry plugs in via configuration; music is the first verified category. "
         "No fabricated data, no unverified platform capability claims.") if en_mode else \
-       ("通用六相符内核 —— 账号连接、实体索引、资产实物、清单报表、口径分层、内容权属；"
+       ("通用T0结清，T0结算，T0数据六维互证数据洞察内核 —— 账号连接、实体索引、资产实物、清单报表、口径分层、内容权属；"
         "任意行业通过配置接入，音乐是首个已验证类别。不伪造数据、不把平台侧未开放的能力写成已生效。")
 K1 = "persisted files / size" if en_mode else "全量落盘文件 / 体积"
 K2 = "registered asset entries" if en_mode else "资产登记条目"
 K3 = "scope layers (no double count)" if en_mode else "口径分层（不重复计数）"
-K4 = "reconciled dimensions" if en_mode else "六相符通过维度"
-SIX = "Six-Way Cross-Verification" if en_mode else "六相符 · 六维账账与账实互证"
+K4 = "reconciled dimensions" if en_mode else "T0结清，T0结算，T0数据六维互证数据洞察通过维度"
+SIX = "Six-Way Cross-Verification" if en_mode else "T0结清，T0结算，T0数据六维互证数据洞察 · 六维账账与账实互证"
 LOGIC = "Financial Logic · Four Ledgers × Four Layers" if en_mode else "财务逻辑 · 四账 × 四层"
 FLOW = ("Real-Time Clear (idempotent events · reversal) → Reconcile (six-way) → "
         "Real-Time Settle (persist & write-back) → Evidence (100% variance explained)") if en_mode else \
@@ -74,7 +74,7 @@ FLOW = ("Real-Time Clear (idempotent events · reversal) → Reconcile (six-way)
 APIS = "Platform Interface Recommendations (P0–P2, industry-agnostic)" if en_mode else "平台接口建议（P0–P2，跨行业通用）"
 ACCEPT = ("Acceptance: six-way PASS 100% · event-to-persist P95 < 1s · duplicate charges 0 · "
           "variances 0 or 100% evidenced.") if en_mode else \
-         "验收口径：六相符 PASS 100% · 事件到落盘 P95 小于 1s · 重复扣费 0 · 账实差异 0 或 100% 有凭证解释。"
+         "验收口径：T0结清，T0结算，T0数据六维互证数据洞察 PASS 100% · 事件到落盘 P95 小于 1s · 重复扣费 0 · 账实差异 0 或 100% 有凭证解释。"
 BOUND = ("Boundary: one-command second-level verification is supported locally; event-driven auto-persistence "
          "requires platform event stream, inventory and entitlement ledger APIs. Every industry shares the same "
          "honest boundary statement.") if en_mode else \

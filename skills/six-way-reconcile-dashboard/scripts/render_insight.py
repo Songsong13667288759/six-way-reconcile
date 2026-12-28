@@ -83,7 +83,7 @@ HEAT_WEEKS = 26
 
 VERDICT_EN = {
     "T0结清，T0结算，T0数据六维互证数据洞察": "T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified",
-    "六相符通过，含已知边界": "Reconciled with known boundaries",
+    "T0结清，T0结算，T0数据六维互证数据洞察（含已知边界）": "Reconciled with known boundaries",
     "存在不符项，需处理": "Variances require action",
 }
 
@@ -101,7 +101,7 @@ def verdict_text(s, zh):
         if int((s or {}).get("fail") or 0):
             return VERDICT_EN["存在不符项，需处理"]
         if int((s or {}).get("warn") or 0):
-            return VERDICT_EN["六相符通过，含已知边界"]
+            return VERDICT_EN["T0结清，T0结算，T0数据六维互证数据洞察（含已知边界）"]
         return VERDICT_EN["T0结清，T0结算，T0数据六维互证数据洞察"]
     return raw
 
@@ -235,7 +235,7 @@ def compute(summary, events, ws, ctx_info, t0=None):
         advice.append({"zh": zh_text, "en": en_text})
 
     if not chain_total:
-        _adv("尚无审计事件：先运行一次六相符对账（six_check / six_way_reconcile），生成链式审计记录。",
+        _adv("尚无审计事件：先运行一次T0结清，T0结算，T0数据六维互证数据洞察对账（six_check / six_way_reconcile），生成链式审计记录。",
              "No audit events yet: run a six-way check (six_check / six_way_reconcile) once to create the hash-chained audit log.")
     elif not chain_good:
         _adv(f"审计链校验未通过（首个异常事件 #{first_bad}）：立即排查是否被人工改写，并重新基线化。",
@@ -1266,7 +1266,7 @@ def render(d, locale):
         "chart_hint": "悬停或聚焦图表后按 ← → 逐点读数" if zh else "Hover the chart, or focus it and press ← → to read points",
         "f_empty": "当前筛选或搜索下没有记录" if zh else "No rows match the current filter or search",
         "glossary_items": ([
-            ("六相符", "账号连接、实体索引、资产实物、清单报表、口径分层、内容权属六个维度的相互印证"),
+            ("T0结清，T0结算，T0数据六维互证数据洞察", "账号连接、实体索引、资产实物、清单报表、口径分层、内容权属六个维度的相互印证"),
             ("PASS / WARN / FAIL", "通过 / 非阻断提示 / 阻断不符；缺证据只记提示，不判通过"),
             ("综合健康分", "通过占比 45% + 审计链 15% + 安全风险 20% + 证据覆盖 20%"),
             ("证据覆盖", "证据目录中已就绪的证据来源占比"),
@@ -1286,7 +1286,7 @@ def render(d, locale):
             ("Redacted summary", "Shareable text with aggregate metrics only — no entities, amounts, paths or check details"),
             ("Report ID", "First 12 hex chars of the SHA-256 fingerprint of report inputs, to align the same report"),
         ]),
-        "title": "全景洞察 · 一屏看懂六相符" if zh else "Panoramic insight, one screen",
+        "title": "全景洞察 · 一屏看懂T0结清，T0结算，T0数据六维互证数据洞察" if zh else "Panoramic insight, one screen",
         "lede": ("六维互证 × 证据门控 × 哈希链审计 × 安全体检，全部离线融合为一张洞察看板。"
                  if zh else
                  "Six-way reconciliation × evidence gates × hash-chained audit × security audit, fused offline into one insight board."),
@@ -1310,7 +1310,7 @@ def render(d, locale):
         "pass_rate": "通过率" if zh else "pass rate",
         "dims_note": "圆环 = 该维 PASS 占比" if zh else "ring = PASS share per dimension",
         "trend": "通过趋势（最近 30 次）" if zh else "Verdict trend (last 30 runs)",
-        "trend_empty": "暂无审计事件 · 先运行一次六相符对账" if zh else "No audit events yet — run a six-way check first",
+        "trend_empty": "暂无审计事件 · 先运行一次T0结清，T0结算，T0数据六维互证数据洞察对账" if zh else "No audit events yet — run a six-way check first",
         "trend_empty_sub": "运行 six_check 后这里会出现逐次趋势曲线" if zh else "Run six_check and the per-run curve will appear here",
         "activity": "活动热力图（近 26 周）" if zh else "Activity heat-map (last 26 weeks)",
         "events_unit": "次" if zh else "events",
@@ -1366,7 +1366,7 @@ def render(d, locale):
         "t0_reversals": "当日冲正笔数" if zh else "Same-day reversals",
         "t0_settled": "已结 / 清分净额" if zh else "Settled / cleared net",
         "t0_vouchers": "凭证 · 哈希链" if zh else "Vouchers · hash chain",
-        "t0_note": ("命名：大模型 / Token 统计口径（Token 消耗账 · Token 清分账 · 费用结算账 · 配额头寸账 · 调用凭证账 · 未归属差异账）+ 四组六本账（Token 构成 / 耗时 / 调用 / 费用）；银行「日清月结六相符」→ T0清（幂等清分）· T0结（当日结算 + 凭证链）· 其他数据账本相符；本地留痕，不移动资金。"
+        "t0_note": ("命名：大模型 / Token 统计口径（Token 消耗账 · Token 清分账 · 费用结算账 · 配额头寸账 · 调用凭证账 · 未归属差异账）+ 四组六本账（Token 构成 / 耗时 / 调用 / 费用）；银行「日清月结」→ T0清（幂等清分）· T0结（当日结算 + 凭证链）· 其他数据账本相符；本地留痕，不移动资金。"
                     if zh else
                     "Naming: LLM / Token statistics vocabulary (Token Consumption · Token Breakdown · Cost Settlement · Quota Position · Call Voucher · Unattributed Variance ledger) + four six-ledger groups (Token mix / Latency / Invocation / Cost); bank doctrine \u201cdaily clearing, monthly settlement, six-way tie-out\u201d upgraded to T0 Clear (idempotent) · T0 Settle (same-day + voucher chain) · other data ledgers tied out. Local evidence only; no money moves."),
         "advice": "行动建议" if zh else "Actionable advice",
@@ -1482,7 +1482,7 @@ def render(d, locale):
     focus_txt = ("、".join(focus_dims[:2]) if zh else ", ".join(focus_dims[:2]))
     if zh:
         concl_txt = (
-            f"本次六相符体检：<b>{d['pass']}</b> 项通过、<b>{d['warn']}</b> 项提示、<b>{d['fail']}</b> 项不符，"
+            f"本次T0结清，T0结算，T0数据六维互证数据洞察体检：<b>{d['pass']}</b> 项通过、<b>{d['warn']}</b> 项提示、<b>{d['fail']}</b> 项不符，"
             f"综合健康分 <b>{d['score']}</b>（{esc(grade)}）；安全风险 <b>{esc(d['risk'].upper())}</b>，"
             f"审计链{esc(chain_txt)}" + (f"；需优先关注 <b>{esc(focus_txt)}</b>。" if focus_txt else "。")
         )

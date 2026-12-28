@@ -306,9 +306,9 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#F1F5F9;
   var D=JSON.parse(document.getElementById('wb-data').textContent);
   var L=__LANG_JSON__;
   var T={
-    zh:{overview:'总览',files:'文件',reconcile:'六相符',audit:'审计链',git:'Git',ext:'扩展 Tab',
+    zh:{overview:'总览',files:'文件',reconcile:'T0结清，T0结算，T0数据六维互证数据洞察',audit:'审计链',git:'Git',ext:'扩展 Tab',
         brand:'AllWays 工作台',sub:'离线侧栏工作台 · 生成于 ',filesN:'文件',bytes:'总字节',tabs:'扩展 Tab',auditN:'审计事件',
-        verdict:'最近一次六相符核对',noVerdict:'尚未运行 six_check.py，暂无核对结论。',runHint:'提示：先执行 six_check.py 生成 _six_check_summary.json，再重建本页。',
+        verdict:'最近一次T0结清，T0结算，T0数据六维互证数据洞察核对',noVerdict:'尚未运行 six_check.py，暂无核对结论。',runHint:'提示：先执行 six_check.py 生成 _six_check_summary.json，再重建本页。',
         dim:'维度',item:'核对项',status:'结果',measured:'实测',note:'说明',drift:'基线漂移',
         noAudit:'暂无审计日志（六相符_审计日志.jsonl）。',seq:'序号',ts:'时间',actor:'主体',tool:'工具',sum:'摘要',hash:'哈希前12位',
         noGit:'当前工作区不是 Git 仓库，或本机未安装 git。',branch:'分支',clean:'工作区干净',dirty:'未提交变更',commits:'最近提交',changes:'状态变更',
@@ -319,7 +319,7 @@ code{font-family:ui-monospace,Menlo,monospace;font-size:11px;background:#F1F5F9;
         keys:'快捷键：1–7 切换标签，Ctrl/⌘+K 命令面板，/ 搜索文件，Esc 清空/关闭',
         fold:'折叠',foldTitle:'上下文折叠（可逆，来自 .allways_ctx/fold_store.json）',foldNone:'尚无折叠账本。运行 ctx_fold.py fold <工作区> <文件...> 后重建本页。',foldBlocks:'折叠块',foldSaved:'节省',foldOrig:'原始 tokens',foldDigest:'可见 tokens',foldId:'块 ID',foldLevel:'层级',foldRatio:'压缩比',foldSources:'来源数',
         palettePh:'输入命令或标签名…',paletteEmpty:'没有匹配的命令',copied:'已复制到剪贴板',copy:'复制命令',goTab:'切换到',
-        cmdSix:'运行六相符并保存基线',cmdInspect:'上下文透视并存快照',cmdTrend:'上下文透视累计趋势',cmdFold:'折叠上下文文件',cmdFoldStatus:'查看折叠状态',cmdFoldUnfold:'还原折叠块',cmdLedger:'生成上下文账本',cmdCatalog:'导出市场 feed',cmdExport:'导出上架能力清单'},
+        cmdSix:'运行T0结清，T0结算，T0数据六维互证数据洞察并保存基线',cmdInspect:'上下文透视并存快照',cmdTrend:'上下文透视累计趋势',cmdFold:'折叠上下文文件',cmdFoldStatus:'查看折叠状态',cmdFoldUnfold:'还原折叠块',cmdLedger:'生成上下文账本',cmdCatalog:'导出市场 feed',cmdExport:'导出上架能力清单'},
     en:{overview:'Overview',files:'Files',reconcile:'Reconcile',audit:'Audit',git:'Git',ext:'Ext Tabs',
         brand:'AllWays Workbench',sub:'Offline sidebar workbench · generated ',filesN:'files',bytes:'total bytes',tabs:'extension tabs',auditN:'audit events',
         verdict:'Latest six-way verdict',noVerdict:'six_check.py has not run yet; no verdict available.',runHint:'Tip: run six_check.py first to write _six_check_summary.json, then rebuild this page.',
@@ -565,7 +565,7 @@ def render_html(data, locale):
             .replace("__BRAND__", "AllWays 工作台" if zh else "AllWays Workbench")
             .replace("__T_OVERVIEW__", "总览" if zh else "Overview")
             .replace("__T_FILES__", "文件" if zh else "Files")
-            .replace("__T_RECONCILE__", "六相符" if zh else "Reconcile")
+            .replace("__T_RECONCILE__", "T0结清，T0结算，T0数据六维互证数据洞察" if zh else "Reconcile")
             .replace("__T_AUDIT__", "审计链" if zh else "Audit")
             .replace("__T_FOLD__", "折叠" if zh else "Fold")
             .replace("__T_GIT__", "Git" if zh else "Git")

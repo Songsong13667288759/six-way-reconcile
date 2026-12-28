@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """T0 Clearing, T0 Settlement & Six T0 Data-Insight Ledgers (v8.4 LLM / Token naming).
 
-Upgrades the classic bank-accounting doctrine "日清月结六相符" (daily clearing,
+Upgrades the classic bank-accounting doctrine "日清月结" (daily clearing,
 monthly settlement, six-way tie-out) to T0, using the mainstream LLM-vendor /
 Token-statistics vocabulary (OpenAI, Anthropic, Gemini, DeepSeek usage fields)
 and the DSH-ecosystem statistics panels (Billion Context, DSH context,
@@ -12,7 +12,7 @@ Better Sidebar, DSH market) for every ledger name:
                   reversal, deterministic clear batch T0C-YYYYMMDD-xxxxxxxx)
   月结 → T0结 : same-business-day settlement, per-account / per-batch tie-out,
                   chained settlement vouchers (T0V-...)
-  六相符   → T0 六本数据洞察账本 (new key | legacy alias in brackets):
+  T0结清，T0结算，T0数据六维互证数据洞察   → T0 六本数据洞察账本 (new key | legacy alias in brackets):
       1. Token 消耗账   Token Consumption Ledger     [token_consumption | event]     账账相符·总账
       2. Token 清分账   Token Breakdown Ledger       [token_breakdown | clear]       账账相符·明细
       3. 费用结算账     Cost Settlement Ledger       [cost_settlement | settle]      账款相符
@@ -1161,7 +1161,7 @@ def render_md(d, locale):
     title = ("# T0清结 · 六本数据洞察账本相符报告" if zh else
              "# T0 Clearing & Settlement · Six Data-Insight Ledgers Reconciliation Report")
     L += [title, "",
-          ("**理论升级**：银行「日清月结六相符」 → **T0清（秒级清分）· T0结（当日结算）· T0六本数据洞察账本 · 其他数据六本账本相符**"
+          ("**理论升级**：银行「日清月结」 → **T0清（秒级清分）· T0结（当日结算）· T0六本数据洞察账本 · 其他数据六本账本相符**"
            if zh else
            "**Theory upgrade**: bank doctrine \u201cdaily clearing, monthly settlement, six-way tie-out\u201d → **T0 Clear (intraday) · T0 Settle (same-day) · six T0 data-insight ledgers · other data ledgers tied out**"),
           ""]

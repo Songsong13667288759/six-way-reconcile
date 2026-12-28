@@ -689,7 +689,7 @@ def render_md(rep):
     a = rep["attribution"]
     f = rep["forecast"]
     L = []
-    title = ("# 六相符 · 差异根因归因与预测报告" if zh else
+    title = ("# T0结清，T0结算，T0数据六维互证数据洞察 · 差异根因归因与预测报告" if zh else
              "# Six-Way Variance Root-Cause Attribution & Forecast Report")
     L += [title, "",
           "**AllWays Reconcile Board** · v%s · schema `%s`" % (rep["pluginVersion"], rep["schema"]), ""]

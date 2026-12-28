@@ -17,7 +17,7 @@
       },
       "description": {
         "en": "AllWays Reconcile Board V8 (T0 Data Insight) for DeepSeek Harness (dsh): 13 offline tools for six-way reconciliation, T0 Clear / T0 Settle six-ledger insight, variance root-cause attribution with bounded forecast, and release-readiness evidence packs. Built on bank/financial-institution ledger foundation theory; Python stdlib only, zero network, zero credentials.",
-        "zh": "AllWays Reconcile Board V8（T0数据洞察）— 面向 DeepSeek Harness 的 13 个离线本地对账工具：六相符核对、T0清/T0结六本账洞察、差异根因归因与有界预测、发行就绪度证据包。纯 Python 标准库、零网络、零凭据。"
+        "zh": "AllWays Reconcile Board V8（T0数据洞察）— 面向 DeepSeek Harness 的 13 个离线本地对账工具：T0结清，T0结算，T0数据六维互证数据洞察核对、T0清/T0结六本账洞察、差异根因归因与有界预测、发行就绪度证据包。纯 Python 标准库、零网络、零凭据。"
       },
       "icon": "../assets/icon.svg",
       "author": "Songsong13667288759",

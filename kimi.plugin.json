@@ -16,7 +16,7 @@
   "license": "MIT",
   "interface": {
     "displayName": "AllWays Reconcile Board",
-    "shortDescription": "六相符对账与 T0 数据洞察",
+    "shortDescription": "T0结清，T0结算，T0数据六维互证数据洞察对账与 T0 数据洞察",
     "longDescription": "AllWays Reconcile Board V8（T0数据洞察）以银行等金融机构账本基础理论为底座，升级为 T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察；附带差异根因归因与趋势预测、发行就绪度与合规证据包，共 13 个 MCP 工具，全本地运行、零网络、零凭据、零遥测。",
     "developerName": "Songsong13667288759",
     "websiteURL": "https://songsong13667288759.github.io/six-way-reconcile/"

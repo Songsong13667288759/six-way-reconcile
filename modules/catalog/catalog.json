@@ -8,7 +8,7 @@
     {
       "id": "six-check",
       "name": "Six-way reconciliation engine",
-      "nameZh": "六相符核对引擎",
+      "nameZh": "T0结清，T0结算，T0数据六维互证数据洞察核对引擎",
       "kind": "module",
       "surface": "cli",
       "status": "bundled",
@@ -144,7 +144,7 @@
       ],
       "entry": "modules/workbench.py",
       "summary": "One self-contained HTML file with file preview, reconciliation, audit, read-only Git, context snapshot and fold panels, dark mode, command palette, keyboard shortcuts and third-party tabs.",
-      "summaryZh": "单文件自包含 HTML：文件预览、六相符核对、审计链、只读 Git、上下文快照与折叠面板、深色模式、命令面板、快捷键与第三方 Tab。",
+      "summaryZh": "单文件自包含 HTML：文件预览、T0结清，T0结算，T0数据六维互证数据洞察核对、审计链、只读 Git、上下文快照与折叠面板、深色模式、命令面板、快捷键与第三方 Tab。",
       "parityOf": "Better Sidebar"
     },
     {
@@ -299,7 +299,7 @@
         "大模型用量口径"
       ],
       "summary": "Upgrades the bank doctrine of daily clearing, monthly settlement and six-way tie-out to T0, named after mainstream LLM / Token statistics (DeepSeek, OpenAI, Anthropic, Gemini usage fields; Billion Context / DSH context / Better Sidebar / DSH market stats panels): idempotent event clearing keyed by event_id, same-day settlement tie-out with chained vouchers, six Token-named data-insight ledgers (Token Consumption, Token Breakdown, Cost Settlement, Quota Position, Call Voucher, Unattributed Variance; legacy keys kept as aliases) and other data ledgers tied out through four six-slot groups (token_mix, latency, invocation, cost) or arbitrary pairs.",
-      "summaryZh": "将银行「日清月结六相符」升级为 T0，并采用大模型厂家主流数据与 Token 统计名称（Token 消耗账 token_consumption、Token 清分账 token_breakdown、费用结算账 cost_settlement、配额头寸账 quota_position、调用凭证账 call_voucher、未归属差异账 unattributed_variance，旧键保留别名）；按事件号幂等清分（重复扣费拦截、当日冲正、确定性清分批次）、当日结算勾稽与哈希凭证链；其他数据账本可按四组六本账（Token 构成、耗时、调用、费用，各六槽位，对应 Token 统计 / 耗时统计 / 调用统计 / 费用统计面板）或任意账本对按声明式规则勾稽，缺槽位只记 WARN；其他功能数据亦可登记为 T0 账本，形成其他功能数据 T0 洞察。"
+      "summaryZh": "将银行「日清月结」升级为 T0，并采用大模型厂家主流数据与 Token 统计名称（Token 消耗账 token_consumption、Token 清分账 token_breakdown、费用结算账 cost_settlement、配额头寸账 quota_position、调用凭证账 call_voucher、未归属差异账 unattributed_variance，旧键保留别名）；按事件号幂等清分（重复扣费拦截、当日冲正、确定性清分批次）、当日结算勾稽与哈希凭证链；其他数据账本可按四组六本账（Token 构成、耗时、调用、费用，各六槽位，对应 Token 统计 / 耗时统计 / 调用统计 / 费用统计面板）或任意账本对按声明式规则勾稽，缺槽位只记 WARN；其他功能数据亦可登记为 T0 账本，形成其他功能数据 T0 洞察。"
     },
     {
       "id": "variance-attrib",
