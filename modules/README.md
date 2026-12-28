@@ -1,4 +1,4 @@
-# Capability Modules — v8.6.0 Suite
+# Capability Modules — v8.6.1 Suite
 
 > **Launch positioning** — AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 

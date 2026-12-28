@@ -4,6 +4,14 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.6.1 — 2026-12-28 (全量可见文案统一为「T0结清，T0结算，T0数据六维互证数据洞察」；安装包重建)
+
+纯文案与发行版修补，不改变对账结果、审计链、13 个 MCP 工具、输出文件名与任何数据结构：
+
+- **可见文案统一**：终端输出、Markdown / CSV / JSON 报告与看板、全景洞察（`render_insight.py`）、能力目录、插件描述、各版 README 中的旧称全部替换为「T0结清，T0结算，T0数据六维互证数据洞察」；英文结论行同步为 `T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified`，不再出现中文结论。
+- **保留项**：输出文件名（`六相符_*.csv` / `.md` / `.jsonl` / `.html`）、搜索关键词与标签、英文品牌名 `Six-Way Reconcile`、银行术语「日清月结」保持不变，避免破坏既有脚本、归档与检索。
+- **发行**：版本 8.6.1（`+cn` / `+global`），CN / Global / 16 家厂商包与 npm 三包重新打包发布；ZIP 时间戳与构建日期 2026-12-28。
+
 ## 8.6.0 — 2026-12-28 (全景洞察看板 allways-insight/3.2：P0→P4 质量闭环 — 防破版 / 结论先行 / 图表降噪 / 导出闭环 / 术语表与移动端)
 
 不改变对账结果、审计链、13 个 MCP 工具与任何输出文件名：

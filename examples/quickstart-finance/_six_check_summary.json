@@ -1,66 +1,66 @@
 {
   "plugin": "AllWays Reconcile Board",
-  "plugin_version": "8.6.0",
+  "plugin_version": "8.6.1",
   "policy_version": "six-way-2.0",
   "industry": "finance",
-  "industry_label": "金融与支付",
+  "industry_label": "Finance & Payments",
   "industry_status": "tested",
-  "base": "/Users/maca/WorkBuddy/2026-12-20-21-34-34/github_repo_six-way-reconcile/examples/quickstart-finance",
-  "checked_at": "2026-12-28 13:02:23",
-  "now": "2026-12-28 13:02",
-  "elapsed": 0.043,
-  "summary": "T0结清，T0结算，T0数据六维互证数据洞察",
+  "base": "/tmp/allways_demo_v861",
+  "checked_at": "2026-12-28 13:30:31",
+  "now": "2026-12-28 13:30",
+  "elapsed": 0.025,
+  "summary": "T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified",
   "pass": 6,
   "warn": 0,
   "fail": 0,
   "rows": [
     {
       "id": "D1.connection",
-      "dimension": "一 · 账号连接",
-      "item": "连接 / 凭据 / 主体身份与余额快照",
+      "dimension": "1 · Connection",
+      "item": "Connection / credentials / identity / balance snapshot",
       "status": "PASS",
-      "measured": "连接True, 凭据True, 试运行主体, 余额/权益—",
-      "note": "实时查询于 2026-12-25 16:45；来源 trial-fixture"
+      "measured": "ok=True, credential=True, 试运行主体, balance=—",
+      "note": "checked_at=2026-12-25 16:45; source=trial-fixture"
     },
     {
       "id": "D2.entity_index",
-      "dimension": "二 · 实体索引",
-      "item": "对象/实体、可同步/已删、主键逐条互证",
+      "dimension": "2 · Entity Index",
+      "item": "Objects / entities / active / deleted / key cross-check",
       "status": "PASS",
-      "measured": "3实体 / 3可同步 / 0已删；清单主键差0 / 重复主键0",
-      "note": "主键字段：transaction_id + account_id"
+      "measured": "3 entities / 3 active / 0 deleted; key mismatch 0 / duplicate keys 0",
+      "note": "key fields: transaction_id + account_id"
     },
     {
       "id": "D3.asset_integrity",
-      "dimension": "三 · 资产实物",
-      "item": "同步目录字节/文件头 + 资产清单字节",
+      "dimension": "3 · Asset Integrity",
+      "item": "Sync directory and asset inventory integrity",
       "status": "PASS",
-      "measured": "同步报表4条、资产清单5条，深度校验0条，差异0",
+      "measured": "sync rows 4, asset rows 5, deep checks 0, variances 0",
       "note": "size+header verification"
     },
     {
       "id": "D4.reports",
-      "dimension": "四 · 清单报表",
-      "item": "校验标记 / 重复表头 / 总索引双向核对 / 勾稽规则",
+      "dimension": "4 · Reports",
+      "item": "Check flags / duplicate headers / bidirectional index check / reconciliation rules",
       "status": "PASS",
-      "measured": "校验OK 4/4, 重复表头0, 索引漏登0, 索引幽灵0",
-      "note": "总索引与实物路径逐条双向比对"
+      "measured": "checks OK 4/4, duplicate headers 0, index gaps 0, ghost entries 0",
+      "note": "Index compared against actual files in both directions"
     },
     {
       "id": "D5.scope_layers",
-      "dimension": "五 · 口径分层",
-      "item": "A 核心总账 / B 清算批次 / B3 银行回单 / C 手工凭证 / D 外部对账（可按行业重定义）",
+      "dimension": "5 · Scope Layers",
+      "item": "A Core GL / B Clearing batch / B3 Bank receipt / C Manual voucher / D External match (redefinable per industry)",
       "status": "PASS",
       "measured": "A3组 / B1 + B3 4 / C0 / D1",
-      "note": "各类口径分列不相加；缺少主键的条目按已知边界单列，不冒充已同步"
+      "note": "Layers listed separately without double counting; unkeyed entries disclosed as boundaries"
     },
     {
       "id": "D6.ownership",
-      "dimension": "六 · 内容权属",
-      "item": "权属/合规定稿留痕 + 索引路径唯一性",
+      "dimension": "6 · Ownership",
+      "item": "Ownership/compliance evidence + path uniqueness",
       "status": "PASS",
-      "measured": "索引路径0处重复；定稿218字符，命中权属标记：冲正、对账、清算、合规、留痕",
-      "note": "权属文档与账实记录互证；不把未取得授权的内容写成已同步"
+      "measured": "0 duplicate paths; ownership doc 218 chars; cues hit: 冲正, 对账, 清算, 合规, 留痕",
+      "note": "Ownership evidence cross-checked; unauthorized content never reported as synced"
     }
   ],
   "file_total": 41,
@@ -235,7 +235,7 @@
   "rules_file": null,
   "security": {
     "schema": "allways-netsec/1",
-    "generatedAt": "2026-12-28 13:02:23",
+    "generatedAt": "2026-12-28 13:30:31",
     "source": {
       "schema": "allways-netsec-source/1",
       "root": "/Users/maca/WorkBuddy/2026-12-20-21-34-34/github_repo_six-way-reconcile",
@@ -264,10 +264,10 @@
       "ok": true
     },
     "workspace": {
-      "base": "/Users/maca/WorkBuddy/2026-12-20-21-34-34/github_repo_six-way-reconcile/examples/quickstart-finance",
-      "filesScanned": 41,
+      "base": "/tmp/allways_demo_v861",
+      "filesScanned": 42,
       "filesSkipped": 4,
-      "bytesScanned": 291940,
+      "bytesScanned": 304959,
       "findings": [],
       "findingCount": 0,
       "bySeverity": {
@@ -385,6 +385,6 @@
   },
   "security_report": null,
   "deep": false,
-  "locale": "zh",
+  "locale": "en",
   "baseline": {}
 }

@@ -1,7 +1,7 @@
 {
   "schemaVersion": "allways-features/1",
   "pluginIdentifier": "six-way-reconcile",
-  "pluginVersion": "8.6.0",
+  "pluginVersion": "8.6.1",
   "updated": "2026-12-27",
   "policy": {
     "fixedMeaning": "产品运行与运营的必备底座：随包固定启用，用户不可关闭、不可裁剪；关闭任一固定项即视为非完整安装。",
