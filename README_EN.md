@@ -149,7 +149,7 @@ Reproduce locally on the bundled fixture (`examples/quickstart-finance/`):
 
 ```bash
 python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en
-# SIX-CHECK v8.6.0 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
+# SIX-CHECK v8.6.0 [finance] T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified PASS 6 WARN 0 FAIL 0 in 0.02 s
 python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html
 ```
 

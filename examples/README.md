@@ -13,7 +13,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickst
 Expected console line:
 
 ```text
-SIX-CHECK v8.5.3 [finance] All six dimensions reconciled PASS 6 WARN 0 FAIL 0 in 0.02 s
+SIX-CHECK v8.6.0 [finance] T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified PASS 6 WARN 0 FAIL 0 in 0.02 s
 ```
 
 Then run the T0 clear / settle ledger demo (synthetic events, settlements, balances, an orders ↔ receipts pair and four usage ↔ bill six-ledger groups) and render the two boards:
