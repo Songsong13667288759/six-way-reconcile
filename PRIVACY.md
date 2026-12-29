@@ -41,7 +41,7 @@ report file `六相符_网络安全体检.md` is written only when explicitly re
 
 ## Opt-in self-update
 
-The self-updater (`modules/updater.py`, v8.6.2 source tree) is the only code
+The self-updater (`modules/updater.py`, v8.6.3 source tree) is the only code
 that opens an outbound connection, and only on explicit user action — clicking
 the board's update control or running `six_check.py --check-update`,
 `--update`, `--rollback-update` or `--update-bridge`:

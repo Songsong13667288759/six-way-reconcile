@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.1.0",
   "policyVersion": "six-way-2.0",
-  "description": "Cross-industry profiles for AllWays Reconcile Board v8.6.2. Each profile declares primary-key fields with aliases (entityKeyFields/entityKeyAliases/entityKeyNames), file role globs, layer labels, ledgers, industry-specific P0-P2 interface suggestions and detection patterns. Status tiers: configured (schema only) -> tested (bundled synthetic fixtures pass) -> verified (real reconciled data). Music is the only verified category; nine verticals are tested on bundled fixtures, which is not a customer-site certification.",
+  "description": "Cross-industry profiles for AllWays Reconcile Board v8.6.3. Each profile declares primary-key fields with aliases (entityKeyFields/entityKeyAliases/entityKeyNames), file role globs, layer labels, ledgers, industry-specific P0-P2 interface suggestions and detection patterns. Status tiers: configured (schema only) -> tested (bundled synthetic fixtures pass) -> verified (real reconciled data). Music is the only verified category; nine verticals are tested on bundled fixtures, which is not a customer-site certification.",
   "universal": {
     "label": "通用跨行业 / Universal Cross-Industry",
     "entityKey": "entity_id",

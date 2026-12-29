@@ -19,23 +19,40 @@ Run from the repository root (a **relative** workspace path keeps machine paths
 out of the summary, the audit log and the boards):
 
 ```bash
-python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance
 ```
 
-Expected console line:
+Expected console line (the Chinese fixture runs in the default zh locale):
 
 ```text
-SIX-CHECK v8.6.2 [finance] T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified PASS 6 WARN 0 FAIL 0 in 0.02 s
+SIX-CHECK v8.6.3 [finance] T0结清，T0结算，T0数据六维互证数据洞察 PASS 6 WARN 0 FAIL 0 in 0.02 s
 ```
 
 Then render both boards:
 
 ```bash
-python3 skills/six-way-reconcile-dashboard/scripts/render_dashboard.py examples/quickstart-finance --locale en --output six_way_dashboard_en.html
-python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py   examples/quickstart-finance --locale en --out insight_board_en.html
+python3 skills/six-way-reconcile-dashboard/scripts/render_dashboard.py examples/quickstart-finance --locale zh --output six_way_dashboard_zh.html
+python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py   examples/quickstart-finance --locale zh --out insight_board_zh.html
 ```
 
-For the English fixture, use `examples/quickstart-finance-en` with `--locale en`.
+For English output use the English fixture `examples/quickstart-finance-en`
+with `--locale en`: its ownership document carries the English compliance
+cues, while the Chinese fixture under `--locale en` reports `WARN 6 · Ownership`.
+
+```bash
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance-en --locale en
+```
+
+```text
+SIX-CHECK v8.6.3 [finance] T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified PASS 6 WARN 0 FAIL 0 in 0.02 s
+```
+
+Render the English boards from the same fixture:
+
+```bash
+python3 skills/six-way-reconcile-dashboard/scripts/render_dashboard.py examples/quickstart-finance-en --locale en --output six_way_dashboard_en.html
+python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py   examples/quickstart-finance-en --locale en --out insight_board_en.html
+```
 
 Online copies (rendered from `quickstart-finance-en/`):
 
@@ -51,7 +68,7 @@ Online copies (rendered from `quickstart-finance-en/`):
 | `_sync/` + `流水同步报表.csv` + `流水校验.csv` + `资产清单.csv` | Synced assets with real magic headers, byte sizes, SHA-256 (dimension 3) |
 | `银行流水.csv`, `凭证总清单.csv`, `全量落盘总索引.csv` | Trigger ledger, layered inventory, full manifest with bidirectional checks (dimension 4) |
 | `清算合规定稿.md` | Ownership / compliance evidence with required cues (dimension 6) |
-| `_six_check_summary.json` | Machine-readable verdict: `pass: 6, warn: 0, fail: 0, industry: "finance", plugin_version: "8.6.2"`, `base: "examples/quickstart-finance-en"` |
+| `_six_check_summary.json` | Machine-readable verdict: `pass: 6, warn: 0, fail: 0, industry: "finance", plugin_version: "8.6.3"`, `base: "examples/quickstart-finance-en"` |
 | `六相符_同步看板.md`, `六相符_逐项核对.csv` | Markdown board and item-by-item CSV |
 | `六相符_审计日志.jsonl` | SHA-256 chained audit log (9 events → chain verified 9/9) |
 | `insight_board_{zh,en}.html`, `six_way_dashboard_{zh,en}.html` | The four self-contained boards (zero network, zero external assets) |

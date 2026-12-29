@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark light">
-<title>一页案例：从合成样例到全景洞察看板 v3.3 · AllWays Reconcile Board v8.6.2</title>
-<meta name="description" content="AllWays Reconcile Board v8.6.2 一页案例：用随包合成样例 quickstart-finance 实跑一次六相符对账，看全景洞察看板 allways-insight/3.3 的输出：PASS 6 / WARN 0 / FAIL 0，健康分 100（A+），审计链 9/9。本地离线、零网络、零遥测。">
+<title>一页案例：从合成样例到全景洞察看板 v3.3 · AllWays Reconcile Board v8.6.3</title>
+<meta name="description" content="AllWays Reconcile Board v8.6.3 一页案例：用随包合成样例 quickstart-finance 实跑一次六相符对账，看全景洞察看板 allways-insight/3.3 的输出：PASS 6 / WARN 0 / FAIL 0，健康分 100（A+），审计链 9/9。本地离线、零网络、零遥测。">
 <link rel="canonical" href="https://songsong13667288759.github.io/six-way-reconcile/case-quickstart.html">
-<meta property="og:title" content="一页案例：从合成样例到全景洞察看板 v3.3 · AllWays Reconcile Board v8.6.2">
+<meta property="og:title" content="一页案例：从合成样例到全景洞察看板 v3.3 · AllWays Reconcile Board v8.6.3">
 <meta property="og:description" content="PASS 6 / WARN 0 / FAIL 0 · 健康分 100（A+）· 审计链 9/9 · 本地离线、零遥测。">
 <meta property="og:image" content="https://songsong13667288759.github.io/six-way-reconcile/assets/og-card-1200.jpg">
 <link rel="icon" type="image/svg+xml" href="assets/icon.svg">
@@ -74,14 +74,14 @@
   <div class="wrap">
     <span class="kicker"><i></i>One-page case · 一页案例</span>
     <h1>从合成样例到全景洞察看板 v3.3</h1>
-    <p class="sub">AllWays Reconcile Board v8.6.2（<code>six-way-reconcile</code>）· 用随包样例 <code>examples/quickstart-finance</code> 实跑一次——一条命令、约 0.02 秒、一张自包含 HTML 看板。</p>
+    <p class="sub">AllWays Reconcile Board v8.6.3（<code>six-way-reconcile</code>）· 用随包样例 <code>examples/quickstart-finance</code> 实跑一次——一条命令、约 0.02 秒、一张自包含 HTML 看板。</p>
     <ul class="chips">
-      <li>版本 v8.6.2</li><li>看板 allways-insight/3.3</li><li>本地离线 · 零网络 · 零遥测</li><li>MIT</li>
+      <li>版本 v8.6.3</li><li>看板 allways-insight/3.3</li><li>本地离线 · 零网络 · 零遥测</li><li>MIT</li>
     </ul>
     <div class="btns">
       <a class="btn primary" href="demo-insight-zh.html">打开在线全景洞察看板（中文）</a>
       <a class="btn" href="demo-insight-en.html">English live demo</a>
-      <a class="btn" href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.6.2">Release v8.6.2</a>
+      <a class="btn" href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.6.3">Release v8.6.3</a>
     </div>
   </div>
 </header>
@@ -119,23 +119,23 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/qu
       <div class="card"><div class="lab">综合健康分</div><div class="val ok">100 <span style="font-size:15px">A+</span></div><div class="note">六维环 100%</div></div>
       <div class="card"><div class="lab">审计链</div><div class="val ok">9/9</div><div class="note">SHA-256 哈希链校验通过</div></div>
       <div class="card"><div class="lab">安全风险</div><div class="val ok">LOW</div><div class="note">high 0 · medium 0 · low 0</div></div>
-      <div class="card"><div class="lab">报告指纹</div><div class="val" style="font-size:18px">6ac41902a3e8</div><div class="note">report_id · 可复核</div></div>
+      <div class="card"><div class="lab">报告指纹</div><div class="val" style="font-size:18px">1f863cd12298</div><div class="note">report_id · 可复核</div></div>
     </div>
     <p>对应逐维度：账号连接 PASS · 实体索引 PASS（3 实体 / 0 重复）· 资产实物 PASS（0 差异）· 清单报表 PASS（4/4，0 断档 0 幽灵）· 口径分层 PASS · 权属与合规 PASS。</p>
 
     <h2>4 · 看板 v3.3 这次多了什么</h2>
     <table>
-      <thead><tr><th>v8.6.2 改动</th><th>在页面上看到的效果</th></tr></thead>
+      <thead><tr><th>v8.6.3 改动</th><th>在页面上看到的效果</th></tr></thead>
       <tbody>
         <tr><td><b>运行明细对照表</b></td><td>趋势图下新增可折叠「运行明细（最近 9 次）」，列出同一批审计事件的 时间 / 通过 / 提示 / 不符 / 风险 / 耗时，可逐条对照，默认折叠不挤占首屏</td></tr>
         <tr><td><b>术语表 17 条（中英各 17）</b></td><td>在原 9 条基础上补齐：六维逐条定义、T0 清分批次 / 凭证链、安全风险等级等，非专业读者可直接对照</td></tr>
         <tr><td><b>KPI 文案不截断</b></td><td>6 张 KPI 卡片标签与副行改为换行排布，窄屏与大字号下不再出现省略号</td></tr>
       </tbody>
     </table>
-    <p>v8.6.2 只改看板呈现与公开文档/资产，<b>不改变</b>对账结果、审计链格式、13 个 MCP 工具与任何输出文件名。</p>
+    <p>v8.6.3 只改看板呈现与公开文档/资产，<b>不改变</b>对账结果、审计链格式、13 个 MCP 工具与任何输出文件名。</p>
 
     <figure>
-      <img src="assets/shot-insight-zh.webp" width="1280" height="800" alt="AllWays Reconcile Board v8.6.2 全景洞察看板（中文）：综合健康分 100（A+）、六维环 100%、审计链 9/9、安全风险 LOW">
+      <img src="assets/shot-insight-zh.webp" width="1280" height="800" alt="AllWays Reconcile Board v8.6.3 全景洞察看板（中文）：综合健康分 100（A+）、六维环 100%、审计链 9/9、安全风险 LOW">
       <figcaption>实跑 <code>examples/quickstart-finance</code> 渲染出的全景洞察看板（allways-insight/3.3，单文件自包含，0 外部链接、0 CDN 脚本）</figcaption>
     </figure>
 
@@ -161,22 +161,22 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/qu
       <div class="card"><div class="lab">Health score</div><div class="val ok">100 <span style="font-size:15px">A+</span></div><div class="note">six ring meters at 100%</div></div>
       <div class="card"><div class="lab">Audit chain</div><div class="val ok">9/9</div><div class="note">SHA-256 chained log verified</div></div>
       <div class="card"><div class="lab">Security risk</div><div class="val ok">LOW</div><div class="note">high 0 · medium 0 · low 0</div></div>
-      <div class="card"><div class="lab">Report id</div><div class="val" style="font-size:18px">6ac41902a3e8</div><div class="note">reproducible fingerprint</div></div>
+      <div class="card"><div class="lab">Report id</div><div class="val" style="font-size:18px">d16b8dbab112</div><div class="note">reproducible fingerprint</div></div>
     </div>
 
     <h2>4 · What the v3.3 board adds</h2>
     <table>
-      <thead><tr><th>v8.6.2 change</th><th>What you see on the page</th></tr></thead>
+      <thead><tr><th>v8.6.3 change</th><th>What you see on the page</th></tr></thead>
       <tbody>
         <tr><td><b>Run-detail table</b></td><td>A collapsible "Run details (last 9)" table under the trend chart lists the same audit events — time / pass / warn / fail / risk / elapsed — collapsed by default</td></tr>
         <tr><td><b>17-term glossary (zh &amp; en)</b></td><td>The glossary grows from 9 to 17 entries: per-dimension definitions, T0 clearing batch / voucher chain, risk tiers and more</td></tr>
         <tr><td><b>Unclipped KPI labels</b></td><td>KPI card labels wrap instead of truncating on narrow screens and large font sizes</td></tr>
       </tbody>
     </table>
-    <p>v8.6.2 is a presentation and docs/asset patch: reconciliation results, the audit-chain format, the 13 MCP tools and every output file name are unchanged.</p>
+    <p>v8.6.3 is a presentation and docs/asset patch: reconciliation results, the audit-chain format, the 13 MCP tools and every output file name are unchanged.</p>
 
     <figure>
-      <img src="assets/shot-insight-en.webp" width="1280" height="800" alt="AllWays Reconcile Board v8.6.2 panoramic insight board (English): composite health score 100 (A+), six ring meters at 100%, audit chain 9/9, security risk LOW" loading="lazy">
+      <img src="assets/shot-insight-en.webp" width="1280" height="800" alt="AllWays Reconcile Board v8.6.3 panoramic insight board (English): composite health score 100 (A+), six ring meters at 100%, audit chain 9/9, security risk LOW" loading="lazy">
       <figcaption>The panoramic insight board rendered from <code>examples/quickstart-finance-en</code> (allways-insight/3.3, single self-contained HTML, zero external links, zero CDN scripts)</figcaption>
     </figure>
 
@@ -185,7 +185,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/qu
 
   <footer>
     页面与链接：<a href="index.html">站点首页</a> · <a href="demo-insight-zh.html">中文在线演示</a> · <a href="demo-insight-en.html">English demo</a> ·
-    <a href="https://github.com/Songsong13667288759/six-way-reconcile">GitHub</a> · <a href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.6.2">Release v8.6.2</a> ·
+    <a href="https://github.com/Songsong13667288759/six-way-reconcile">GitHub</a> · <a href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.6.3">Release v8.6.3</a> ·
     <a href="https://github.com/Songsong13667288759/six-way-reconcile/blob/main/README.md">README</a>
   </footer>
 </main>

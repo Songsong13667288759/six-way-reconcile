@@ -7,7 +7,7 @@
 <p align="center"><b>T0 Data Insight · <code>six-way-reconcile</code> · 本地离线、可审计的跨行业T0结清，T0结算，T0数据六维互证数据洞察对账引擎</b></p>
 
 <p align="center">
-  <img alt="version 8.6.2" src="https://img.shields.io/badge/version-8.6.2-22d3ee?style=flat-square">
+  <img alt="version 8.6.3" src="https://img.shields.io/badge/version-8.6.3-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
   <img alt="tests 86/86 OK" src="https://img.shields.io/badge/tests-86%2F86%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
@@ -22,14 +22,14 @@
 
 <p align="center"><b>一页案例 · One-page case</b>：<a href="https://songsong13667288759.github.io/six-way-reconcile/case-quickstart.html">从合成样例到全景洞察看板 v3.3 —— PASS 6 / WARN 0 / FAIL 0 · 健康分 100（A+）· 审计链 9/9 · 中文 + English →</a></p>
 
-**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.6.2** (Cross-Industry · Dual Edition: Domestic CN + Global)
+**Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.6.3** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
 本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。
 
 This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display plugin information on that site.
 
-**DSH 安装**：`dsh plugin --profile web add dsh-allways-reconcile-board@8.6.2`（源码安装：`dsh plugin --profile web add github:Songsong13667288759/six-way-reconcile`）
-**DSH install**: `dsh plugin --profile web add dsh-allways-reconcile-board@8.6.2` (from source: `dsh plugin --profile web add github:Songsong13667288759/six-way-reconcile`)
+**DSH 安装**：`dsh plugin --profile web add dsh-allways-reconcile-board@8.6.3`（源码安装：`dsh plugin --profile web add github:Songsong13667288759/six-way-reconcile`）
+**DSH install**: `dsh plugin --profile web add dsh-allways-reconcile-board@8.6.3` (from source: `dsh plugin --profile web add github:Songsong13667288759/six-way-reconcile`)
 
 > **Launch positioning**: AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 >
@@ -43,6 +43,7 @@ the first verified category, not a prerequisite.** 中文说明见下半部分�
 <summary><b>目录</b></summary>
 
 - [What it does](#what-it-does)
+- [What v8.6.3 changes — one-click self-update, English-locale output, portable paths](#what-v863-changes--one-click-self-update-english-locale-output-portable-paths)
 - [What v8.6.2 changes — insight board v3.3 (run-detail table, 17-term glossary, unclipped KPI labels)](#what-v862-changes--insight-board-v33-run-detail-table-17-term-glossary-unclipped-kpi-labels)
 - [What v8.6.1 changes — unified product copy](#what-v861-changes--unified-product-copy)
 - [What v8.6.0 adds — insight board P0–P4 quality pass (allways-insight/3.2)](#what-v860-adds--insight-board-p0p4-quality-pass-allways-insight32)
@@ -74,9 +75,9 @@ layers** (Real-Time Clear → Reconcile → Real-Time Settle → Evidence). Prod
 reproducible Markdown, CSV, JSON and self-contained HTML dashboards, plus a
 tamper-evident chained SHA-256 audit log.
 
-## What's new in the source tree (Unreleased) — one-click self-update at the user side
+## What v8.6.3 changes — one-click self-update, English-locale output, portable paths
 
-Source-tree addition after the v8.6.2 packages were published (the published 8.6.2 binaries pick it up with the next packaging). Reconciliation results, the audit chain, the 13 MCP tools and all output file names are unchanged.
+Patch release on top of 8.6.2 that packages the opt-in self-update, the English-locale output fixes and portable relative paths. Reconciliation results, the audit chain, the 13 MCP tools and all output file names are unchanged.
 
 - **`modules/updater.py`** (stdlib only): `check` → `download` → verify sha256 / sha512 (npm integrity) / sha1 → safe extract (single top folder stripped, `..`/absolute paths rejected, symlinks skipped, size & file-count caps) → keep only shipped plugin files → stage a copy → pre-run the candidate's own `feature_gate.py check_package` → back up the current tree (`../.allways_update_backups/<name>-<version>-<stamp>.zip`, newest 5 kept) → atomic swap with automatic restore if the second rename fails. `rollback` restores the latest backup after the same gate pre-check. `apply(..., dry_run=True)` previews without writing.
 - **Dual sources with fallback**: `npm` (`allways-six-way-reconcile-mcp` latest metadata, fast single JSON) first in `auto`, `github` Release assets (`AllWays_Reconcile_Board_v<ver>_global.zip` with its `sha256` digest) as fallback with a longer timeout; an explicit `--update-source github|npm` queries only that source. Fixed HTTPS allowlist, redirects re-validated, non-standard ports refused.
@@ -84,6 +85,10 @@ Source-tree addition after the v8.6.2 packages were published (the published 8.6
 - **User-side button**: the insight board (`render_insight.py`) and the dashboard (`render_dashboard.py`) embed an "一键更新 / One-click update" chip and dialog. Clicking it is the only time the page touches the network: it reads the npm registry metadata in the browser, and the download / verify / replace runs through the local bridge at `127.0.0.1:47653` (loopback only, `Host` + `Origin` + custom header checks, JSON body ≤ 4 KB, one operation at a time). If the bridge is not running, the dialog falls back to copying one command: `python3 skills/six-way-reconcile-dashboard/scripts/six_check.py --update`.
 - **Honest network boundary**: `modules/netsec_guard.py` keeps `networkImports = 0` and now reports the single reviewed exception (`modules/updater.py`) as `reviewedNetworkImports` / `networkAllowlist` in its JSON and Markdown. Pages remain single-file, zero-network at rest; nothing polls, nothing runs in the background, no telemetry and no credentials.
 - **Tests**: `TestSelfUpdate` (12 tests, fake `fetch` only — no real network): version ordering, allowlist guard, npm→GitHub fallback and timeouts, digest mismatch, archive traversal / symlink / bad archive rejection, shipped-file filtering, full apply → rollback on a copied plugin, checksum + gate rejection, dry-run / up-to-date, bridge guardrails (health, CORS preflight, 400/403/413/415, JSON forwarding), HTML fragments contain no `http://` / `<script src>`, CLI no-backup rollback. Full suite **86/86 OK**.
+- **English-locale output**: the dimension-5 measured line no longer embeds the Chinese classifier (`A3 / B1 + B3 4 / C0 / D1` → plain English); dimension-6 ownership cues use the new per-profile `complianceCuesEn` list (9 industries + universal); the security advice line uses `titleEn`.
+- **Portable workspace path**: with a relative workspace argument, the summary `base`, the audit-log `workspace`, the Markdown "Workspace" row, the dashboard header and the security block echo the relative path as given; `security.source.root` keeps only the plugin directory name.
+- **Docs & case**: README (zh + en) first screen and `docs/index.html` hero link to the one-page case `docs/case-quickstart.html`; `examples/README.md` reproduce command corrected (Chinese fixture runs with the default zh locale; use `examples/quickstart-finance-en` with `--locale en`).
+- **Release**: version 8.6.3 (`+cn` / `+global`); CN / Global / 16-vendor packages, the three npm packages and the SkillHub skill package rebuilt and republished, built 2026-12-29.
 
 ## What v8.6.2 changes — insight board v3.3 (run-detail table, 17-term glossary, unclipped KPI labels)
 
@@ -140,7 +145,7 @@ v8.5.3 is a consistency patch: it adds the drift guards that were still missing 
 
 ```bash
 python3 modules/feature_gate.py check
-# feature gate check: PASS … version: manifest 8.6.2 / plugin.json 8.6.2 (in sync)
+# feature gate check: PASS … version: manifest 8.6.3 / plugin.json 8.6.3 (in sync)
 # presets resolved (features/tools/catalog): minimal 12/4/5 · standard 16/7/9 · full 22/13/16 · publisher 16/7/9
 ```
 
@@ -368,7 +373,7 @@ with the DSH ecosystem plugins whose capability classes they mirror — see
 | `modules/netsec_guard.py` | network & data security audit | Source baseline (no network imports at rest; the single reviewed exception `modules/updater.py` is reported as `reviewedNetworkImports`; no dynamic execution, subprocess allowlist) + bounded workspace scan for keys, tokens, passwords, IDs, bank cards, phones and e-mails with masked hits, risk level and compliance-oriented recommendations |
 | `modules/variance_attrib.py` | variance root-cause attribution & forecast (v8.5) | Deterministic attribution of variance rows into 9 structural causes + explicit unattributed residuals, aggregation by absolute variance, and an OLS linear-trend forecast with MAE/RMSE/MAPE, holdout error and 90% prediction interval (`allways-variance-attribution/1`) |
 | `modules/feature_gate.py` + `modules/features.json` | fixed / optional feature gate (v8.5.2) | Declares 12 fixed + 10 optional features with presets `minimal` / `standard` / `publisher` / `full`; resolves `<workspace>/.allways_features.json` or `ALLWAYS_FEATURES_PROFILE`; the MCP server filters `tools/list` and rejects disabled `tools/call`; exposure only, no data or format change |
-| `modules/updater.py` | one-click self-update (v8.6.2, opt-in network) | Explicit `check` / `update` / `rollback` / `bridge`: fixed HTTPS allowlist (npm registry + GitHub Releases with fallback), sha256/sha512/sha1 verification, safe extraction, shipped-file selection, candidate `feature_gate` pre-check, timestamped backup, atomic swap and rollback; loopback-only update bridge (`127.0.0.1:47653`) guarded by Host/Origin/custom-header checks. No background activity, no telemetry |
+| `modules/updater.py` | one-click self-update (v8.6.3, opt-in network) | Explicit `check` / `update` / `rollback` / `bridge`: fixed HTTPS allowlist (npm registry + GitHub Releases with fallback), sha256/sha512/sha1 verification, safe extraction, shipped-file selection, candidate `feature_gate` pre-check, timestamped backup, atomic swap and rollback; loopback-only update bridge (`127.0.0.1:47653`) guarded by Host/Origin/custom-header checks. No background activity, no telemetry |
 | `modules/release_readiness.py` | release readiness & compliance evidence pack (v8.5) | Nine weighted local package checks → 0-100 score, grade and ready/conditional/blocked verdict, Markdown + JSON + optional deterministic ZIP evidence pack with SHA-256 evidence index (`allways-release-readiness/1`) |
 
 ```bash
@@ -388,7 +393,7 @@ python3 modules/variance_attrib.py <workspace> --series 差异归因_序列.csv 
 python3 modules/release_readiness.py <plugin-root> --out-dir dist --checksums CHECKSUMS.sha256 --tests tests.json --zip
 python3 modules/feature_gate.py presets && python3 modules/feature_gate.py resolve --preset standard
 python3 modules/feature_gate.py resolve --preset minimal --enable context-suite --save .allways_features.json
-python3 tools/build_vendors.py --out dist/v8.6.2   # 16 vendor packages
+python3 tools/build_vendors.py --out dist/v8.6.3   # 16 vendor packages
 ```
 
 Boundaries stated up front: compression and folding are extractive (not
@@ -447,13 +452,17 @@ the loopback bridge started by `--update-bridge`).
 
 **上线产品定位**：AllWays Reconcile Board V8（又名「T0数据洞察」），底层逻辑理论是银行等金融机构账本基础理论，升级为：T0清、T0结、T0数据洞察以及其他功能数据 T0 洞察。
 
-**源码树新增（Unreleased）：用户端一键更新**（已发布的 8.6.2 二进制随下次打包生效；对账结果、审计链、13 个 MCP 工具与输出文件名不变）：
+**v8.6.3 新增（用户端一键更新、英文 locale 输出修复、相对路径可移植）**（对账结果、审计链、13 个 MCP 工具与输出文件名不变）：
 ① 新增 `modules/updater.py`（纯标准库）：检查 → 下载 → 校验（sha256 / npm integrity sha512 / shasum）→ 安全解压（去顶层目录、拒绝 `..` 与绝对路径、跳过符号链接、限制文件数与体积）→ 只保留随包插件文件 → 暂存副本 → 用候选版本自带的 `feature_gate.py check_package` 预检 → 备份旧版（`../.allways_update_backups/<名称>-<版本>-<时间>.zip`，保留最近 5 份）→ 原子替换（第二步失败自动恢复），支持 `rollback` 回滚与 `dry_run` 预演。
 ② 双源回退：默认先查 npm（`allways-six-way-reconcile-mcp` 最新元数据，单个小 JSON，约 1 秒），失败再查 GitHub Release 资产（`AllWays_Reconcile_Board_v<版本>_global.zip` 及其 `sha256` 摘要，超时更长）；`--update-source github|npm` 只查指定源；固定 HTTPS 白名单、重定向复检、拒绝非 443 端口。
 ③ 命令行：`six_check.py --check-update | --update | --rollback-update`（默认只读检查）与 `--update-bridge`（本地更新桥，默认 127.0.0.1:47653）；这些显式参数在对账之前短路，不触碰工作区文件。
 ④ 看板按钮：全景洞察看板与基础看板右上角新增「一键更新」按钮与弹窗；点击才开始联网——浏览器读取 npm 元数据，下载/校验/替换经本机回环桥执行（仅监听 127.0.0.1，校验 Host / Origin / 自定义请求头，JSON 体 ≤ 4KB，同一时间只允许一个操作）；桥未启动时弹窗退化为「复制一条命令」：`python3 skills/six-way-reconcile-dashboard/scripts/six_check.py --update`。
 ⑤ 诚实的网络边界：页面本身仍是单文件、静置零网络、无轮询、无遥测、无凭据；`modules/netsec_guard.py` 保持 `networkImports = 0`，将唯一经评审的例外 `modules/updater.py` 记入 `reviewedNetworkImports` / `networkAllowlist` 并在报告中单独一行披露。
 ⑥ 测试：新增 `TestSelfUpdate` 12 项（全部用假 `fetch`，不访问真实网络），全量 **86/86 OK**。
+⑦ 英文 locale 输出：维度 5 实测行不再混入中文分级符（`A3 / B1 + B3 4 / C0 / D1` → 纯英文）；维度 6 权属线索改用每行业 `complianceCuesEn`（9 行业 + 通用）；安全建议行用 `titleEn`。
+⑧ 相对路径可移植：workspace 传相对路径时，summary `base`、审计日志 `workspace`、Markdown「Workspace」行、看板页头与安全区块原样回显相对路径；`security.source.root` 只保留插件目录名。
+⑨ 文档与案例：README（中英）首屏与 `docs/index.html` 首屏加一页案例入口 `docs/case-quickstart.html`；修正 `examples/README.md` 复现命令（中文夹具用默认 zh，英文夹具才配 `--locale en`）。
+⑩ 发行：版本 8.6.3（`+cn` / `+global`），CN / Global / 16 家厂商包、npm 三包与 SkillHub 技能包重新打包发布，构建日期 2026-12-29。
 
 **v8.6.2 新增（全景洞察看板 allways-insight/3.3：运行明细对照表、术语表 17 条、KPI 不截断）**：
 ① 趋势图下新增可折叠「运行明细」表 `<details id="runsDetail">`（表 `#runsTable`），列出与趋势图同一批审计事件的 `# / 时间 / 通过 / 提示 / 不符 / 风险 / 耗时 (s)`，中英标签与脚注（「—」表示旧事件未记录风险等级）。
@@ -544,9 +553,9 @@ the loopback bridge started by `--update-bridge`).
 | 形态 | 技能 + 本地脚本，零本地进程连接器 | 技能 + 本地脚本 + 零授权只读 MCP 服务 |
 | 上架元数据 | `listing.json`（CN） | `listing.json`（EN） |
 | 合规文档 | `references/境内合规与上架说明.md` | `TERMS.md` + `SECURITY.md` + `PRIVACY.md` |
-| 内核 | v8.6.2 | v8.6.2 |
+| 内核 | v8.6.3 | v8.6.3 |
 
-**已注册**：本地 `workbuddy-plugins-local` 市场 v8.6.2；国内公开市场与海外公开市场
+**已注册**：本地 `workbuddy-plugins-local` 市场 v8.6.3；国内公开市场与海外公开市场
 均需发布主体完成开发者身份验证、提供真实 HTTPS 链接并通过门户提审，**不声称已公开上架**。
 
 **迭代**：修改后必须提升 `version` 并重新校验、注册；`name` 与目录名不可修改。

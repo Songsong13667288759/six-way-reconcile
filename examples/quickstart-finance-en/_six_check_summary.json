@@ -1,14 +1,14 @@
 {
   "plugin": "AllWays Reconcile Board",
-  "plugin_version": "8.6.2",
+  "plugin_version": "8.6.3",
   "policy_version": "six-way-2.0",
   "industry": "finance",
   "industry_label": "Finance & Payments",
   "industry_status": "tested",
   "base": "examples/quickstart-finance-en",
-  "checked_at": "2026-12-28 20:08:32",
-  "now": "2026-12-28 20:08",
-  "elapsed": 0.021,
+  "checked_at": "2026-12-29 10:20:26",
+  "now": "2026-12-29 10:20",
+  "elapsed": 0.02,
   "summary": "T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified",
   "pass": 6,
   "warn": 0,
@@ -233,7 +233,7 @@
   "rules_file": null,
   "security": {
     "schema": "allways-netsec/1",
-    "generatedAt": "2026-12-28 20:08:33",
+    "generatedAt": "2026-12-29 10:20:26",
     "source": {
       "schema": "allways-netsec-source/1",
       "root": "six-way-reconcile",
@@ -272,7 +272,7 @@
       "base": "examples/quickstart-finance-en",
       "filesScanned": 13,
       "filesSkipped": 4,
-      "bytesScanned": 29815,
+      "bytesScanned": 29814,
       "findings": [],
       "findingCount": 0,
       "bySeverity": {

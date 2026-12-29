@@ -1,8 +1,8 @@
 {
   "schemaVersion": "allways-features/1",
   "pluginIdentifier": "six-way-reconcile",
-  "pluginVersion": "8.6.2",
-  "updated": "2026-12-28",
+  "pluginVersion": "8.6.3",
+  "updated": "2026-12-29",
   "policy": {
     "fixedMeaning": "产品运行与运营的必备底座：随包固定启用，用户不可关闭、不可裁剪；关闭任一固定项即视为非完整安装。",
     "optionalMeaning": "域增强项：默认值见各功能 default 字段，用户可用 profile 自由开启或关闭；关闭只影响对应 CLI / MCP 工具 / 目录条目的暴露，不改动核心对账结果与既有输出格式。",

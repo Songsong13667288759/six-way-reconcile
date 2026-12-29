@@ -1,14 +1,14 @@
 {
   "plugin": "AllWays Reconcile Board",
-  "plugin_version": "8.6.2",
+  "plugin_version": "8.6.3",
   "policy_version": "six-way-2.0",
   "industry": "finance",
   "industry_label": "金融与支付",
   "industry_status": "tested",
   "base": "examples/quickstart-finance",
-  "checked_at": "2026-12-28 20:08:26",
-  "now": "2026-12-28 20:08",
-  "elapsed": 0.02,
+  "checked_at": "2026-12-29 10:20:19",
+  "now": "2026-12-29 10:20",
+  "elapsed": 0.021,
   "summary": "T0结清，T0结算，T0数据六维互证数据洞察",
   "pass": 6,
   "warn": 0,
@@ -233,7 +233,7 @@
   "rules_file": null,
   "security": {
     "schema": "allways-netsec/1",
-    "generatedAt": "2026-12-28 20:08:26",
+    "generatedAt": "2026-12-29 10:20:20",
     "source": {
       "schema": "allways-netsec-source/1",
       "root": "six-way-reconcile",
@@ -272,7 +272,7 @@
       "base": "examples/quickstart-finance",
       "filesScanned": 13,
       "filesSkipped": 4,
-      "bytesScanned": 29478,
+      "bytesScanned": 29483,
       "findings": [],
       "findingCount": 0,
       "bySeverity": {

@@ -1,4 +1,4 @@
-# Capability Modules — v8.6.2 Suite
+# Capability Modules — v8.6.3 Suite
 
 > **Launch positioning** — AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 
@@ -321,7 +321,7 @@ python3 modules/release_readiness.py [ROOT] [--out-dir DIR] [--out PREFIX]
 - Boundary: self-assessment only — not a certification, legal opinion,
   penetration test or marketplace approval; no network.
 
-## 8b. `updater.py` — opt-in one-click self-update (v8.6.2 source tree)
+## 8b. `updater.py` — opt-in one-click self-update (v8.6.3 source tree)
 
 Pure standard library. `check` reads the newest published version (npm registry
 first, GitHub Releases fallback; explicit `--source github|npm`); `apply`

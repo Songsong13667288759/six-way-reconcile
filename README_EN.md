@@ -7,7 +7,7 @@
 <p align="center"><b>Offline, audit-grade six-way reconciliation for AI agents · <code>six-way-reconcile</code></b></p>
 
 <p align="center">
-  <img alt="version 8.6.2" src="https://img.shields.io/badge/version-8.6.2-22d3ee?style=flat-square">
+  <img alt="version 8.6.3" src="https://img.shields.io/badge/version-8.6.3-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
   <img alt="tests 86/86 OK" src="https://img.shields.io/badge/tests-86%2F86%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
@@ -44,7 +44,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin
   "mcpServers": {
     "six-way-reconcile": {
       "command": "npx",
-      "args": ["-y", "allways-six-way-reconcile-mcp@8.6.2"]
+      "args": ["-y", "allways-six-way-reconcile-mcp@8.6.3"]
     }
   }
 }
@@ -54,7 +54,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin
 # 2) Install as a plugin / skill (pick your host)
 claude plugin marketplace add Songsong13667288759/six-way-reconcile
 gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile
-dsh plugin --profile web add dsh-allways-reconcile-board@8.6.2
+dsh plugin --profile web add dsh-allways-reconcile-board@8.6.3
 # Cline (MCP Marketplace auto-install) and any MCP stdio client: follow llms-install.md (python3 mcp/server.py, no keys, zero network)
 ```
 
@@ -72,7 +72,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)
 
-> **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.6.2 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
+> **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.6.3 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
 >
 > **mcpservers.org**: listed — [AllWays Reconcile Board — mcpservers.org](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile) (third-party directory operated by mcpservers.org, outside this project's offline local runtime).
 
@@ -83,7 +83,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 - [DeepSeek Harness (dsh) install](#deepseek-harness-dsh-install)
 - [Overseas vendor packages (8 global editions, direct download)](#overseas-vendor-packages-8-global-editions-direct-download)
 - [See it run — 30-second English demo](#see-it-run-30-second-english-demo)
-- [What's new in the source tree (Unreleased) — one-click self-update at the user side](#whats-new-in-the-source-tree-unreleased--one-click-self-update-at-the-user-side)
+- [What v8.6.3 changes — one-click self-update, English-locale output, portable paths](#what-v863-changes--one-click-self-update-english-locale-output-portable-paths)
 - [What v8.6.2 changes — insight board v3.3 (run-detail table, 17-term glossary, unclipped KPI labels)](#what-v862-changes--insight-board-v33-run-detail-table-17-term-glossary-unclipped-kpi-labels)
 - [What v8.6.1 changes — unified product copy](#what-v861-changes--unified-product-copy)
 - [What v8.6.0 adds — insight board P0–P4 quality pass (allways-insight/3.2)](#what-v860-adds--insight-board-p0p4-quality-pass-allways-insight32)
@@ -119,22 +119,22 @@ Requires Node.js ≥ 20 and Python 3.9+ (standard library only). See [`dsh/READM
 
 ## Overseas vendor packages (8 global editions, direct download)
 
-All 8 global vendor packages are now published as public **v8.6.2 Release assets** (≈471–549 KB each, bundling the 13 read-only MCP tools, `CHECKSUMS.sha256`, `VENDOR.json`, `INSTALL.md`). You can also rebuild and verify locally with `python3 tools/build_vendors.py --out <dir>`.
+All 8 global vendor packages are now published as public **v8.6.3 Release assets** (≈503–591 KB each, bundling the 13 read-only MCP tools, `CHECKSUMS.sha256`, `VENDOR.json`, `INSTALL.md`). You can also rebuild and verify locally with `python3 tools/build_vendors.py --out <dir>`.
 
-| Vendor | Adapter | Direct download (Release v8.6.2) | Install entry |
+| Vendor | Adapter | Direct download (Release v8.6.3) | Install entry |
 |---|---|---|---|
-| Anthropic (Claude) | Claude Code plugin (`.claude-plugin/plugin.json` + `marketplace.json` + Skill) | [anthropic_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.2/AllWays_Reconcile_Board_v8.6.2_anthropic_global.zip) | `/plugin marketplace add Songsong13667288759/six-way-reconcile` → `/plugin install allways-reconcile-board@allways-reconcile` |
-| OpenAI (GPT / ChatGPT) | OpenAI-compatible tool schemas (Chat Completions + Responses) | [openai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.2/AllWays_Reconcile_Board_v8.6.2_openai_global.zip) | Unzip and follow `INSTALL.md` (`tools.openai-*.json` + MCP stdio config) |
-| Google DeepMind (Gemini) | Gemini CLI extension (`gemini-extension.json` + `GEMINI.md`) | [google_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.2/AllWays_Reconcile_Board_v8.6.2_google_global.zip) | `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile` |
-| xAI (Grok) | OpenAI-compatible tool schemas | [xai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.2/AllWays_Reconcile_Board_v8.6.2_xai_global.zip) | Follow `INSTALL.md` |
-| Meta (Llama / Muse) | OpenAI-compatible tool schemas | [meta_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.2/AllWays_Reconcile_Board_v8.6.2_meta_global.zip) | Same as above |
-| Mistral AI | OpenAI-compatible tool schemas | [mistral_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.2/AllWays_Reconcile_Board_v8.6.2_mistral_global.zip) | Same as above |
-| NVIDIA (Nemotron) | OpenAI-compatible tool schemas | [nvidia_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.2/AllWays_Reconcile_Board_v8.6.2_nvidia_global.zip) | Same as above |
-| Amazon (Nova) | Amazon Bedrock Converse `toolConfig` | [amazon_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.2/AllWays_Reconcile_Board_v8.6.2_amazon_global.zip) | Unzip and follow `INSTALL.md` (`tools.bedrock.json`) |
+| Anthropic (Claude) | Claude Code plugin (`.claude-plugin/plugin.json` + `marketplace.json` + Skill) | [anthropic_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_anthropic_global.zip) | `/plugin marketplace add Songsong13667288759/six-way-reconcile` → `/plugin install allways-reconcile-board@allways-reconcile` |
+| OpenAI (GPT / ChatGPT) | OpenAI-compatible tool schemas (Chat Completions + Responses) | [openai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_openai_global.zip) | Unzip and follow `INSTALL.md` (`tools.openai-*.json` + MCP stdio config) |
+| Google DeepMind (Gemini) | Gemini CLI extension (`gemini-extension.json` + `GEMINI.md`) | [google_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_google_global.zip) | `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile` |
+| xAI (Grok) | OpenAI-compatible tool schemas | [xai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_xai_global.zip) | Follow `INSTALL.md` |
+| Meta (Llama / Muse) | OpenAI-compatible tool schemas | [meta_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_meta_global.zip) | Same as above |
+| Mistral AI | OpenAI-compatible tool schemas | [mistral_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_mistral_global.zip) | Same as above |
+| NVIDIA (Nemotron) | OpenAI-compatible tool schemas | [nvidia_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_nvidia_global.zip) | Same as above |
+| Amazon (Nova) | Amazon Bedrock Converse `toolConfig` | [amazon_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_amazon_global.zip) | Unzip and follow `INSTALL.md` (`tools.bedrock.json`) |
 
 Note: the 8 packages are publicly downloadable Release assets. This does **not** mean they have been approved or listed by the Anthropic / OpenAI / Google / Amazon official marketplaces; see "Release status" below for official directory submission state.
 
-[中文 README](README.md) · [Release v8.6.2](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.6.2) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
+[中文 README](README.md) · [Release v8.6.3](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.6.3) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
 
 > One local capability, zero network, zero credentials, zero telemetry. Everything runs on Python 3 standard library.
 
@@ -156,7 +156,7 @@ Reproduce locally on the bundled fixtures (`examples/quickstart-finance/` for Ch
 
 ```bash
 python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en
-# SIX-CHECK v8.6.2 [finance] T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified PASS 6 WARN 0 FAIL 0 in 0.02 s
+# SIX-CHECK v8.6.3 [finance] T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified PASS 6 WARN 0 FAIL 0 in 0.02 s
 python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html
 ```
 
@@ -164,9 +164,9 @@ The fixture ships with its six-dimension evidence (realtime snapshot, entity ind
 
 ---
 
-## What's new in the source tree (Unreleased) — one-click self-update at the user side
+## What v8.6.3 changes — one-click self-update, English-locale output, portable paths
 
-Source-tree addition after the v8.6.2 packages were published (the published 8.6.2 binaries pick it up with the next packaging). Reconciliation results, the audit chain, the 13 MCP tools and all output file names are unchanged.
+Patch release on top of 8.6.2 that packages the opt-in self-update, the English-locale output fixes and portable relative paths. Reconciliation results, the audit chain, the 13 MCP tools and all output file names are unchanged.
 
 | Part | Detail |
 |---|---|
@@ -176,6 +176,10 @@ Source-tree addition after the v8.6.2 packages were published (the published 8.6
 | **User-side button** | The insight board and the dashboard embed an "One-click update / 一键更新" chip and dialog. Nothing happens at rest; after the click the browser only reads the public npm metadata, and download / verify / replace runs through the loopback bridge at `127.0.0.1:47653` (Host / Origin / custom header checks, JSON body ≤ 4 KB, one operation at a time). Without the bridge the dialog offers the copyable command `python3 skills/six-way-reconcile-dashboard/scripts/six_check.py --update`. |
 | **Network boundary** | Generated pages stay single-file and offline at rest, with no polling, no telemetry and no credentials. `modules/netsec_guard.py` keeps `networkImports = 0` and reports `modules/updater.py` as the single reviewed exception (`reviewedNetworkImports` / `networkAllowlist`) in its JSON and Markdown. |
 | **Tests** | `TestSelfUpdate` (12 tests, fake `fetch` only — no real network requests); full suite **86/86 OK**. |
+| **English-locale output** | The dimension-5 measured line no longer embeds the Chinese classifier; dimension-6 ownership cues use the per-profile `complianceCuesEn` list (9 industries + universal); the security advice line uses `titleEn`. |
+| **Portable paths** | A relative workspace argument is echoed as given in the summary `base`, the audit-log `workspace`, the Markdown "Workspace" row, the dashboard header and the security block; `security.source.root` keeps only the plugin directory name. |
+| **Docs & case** | README (zh + en) first screen and `docs/index.html` hero link to the one-page case `docs/case-quickstart.html`; `examples/README.md` reproduce command corrected (Chinese fixture runs with the default zh locale; use `examples/quickstart-finance-en` with `--locale en`). |
+| **Release** | Version 8.6.3 (`+cn` / `+global`); CN / Global / 16-vendor packages, the three npm packages and the SkillHub skill package rebuilt and republished, built 2026-12-29. |
 
 ## What v8.6.2 changes — insight board v3.3 (run-detail table, 17-term glossary, unclipped KPI labels)
 

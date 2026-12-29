@@ -4,22 +4,24 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
-## Unreleased — global-readiness follow-up (2026-12-28)
+## 8.6.3 — 2026-12-29 (one-click self-update, English-locale output, portable relative paths, one-page case)
 
-Source-tree fixes made after the v8.6.2 packages were published; the published 8.6.2 binaries do not include them until the next packaging. Reconciliation results, audit-chain format, the 13 MCP tools and all output file names are unchanged:
+Patch release on top of 8.6.2: the opt-in self-update that landed in the source tree after 8.6.2 is now packaged, together with the English-locale output fixes, portable relative paths and documentation updates. Reconciliation results, audit-chain format, the 13 MCP tools and all output file names are unchanged:
 
 - **English locale output**: the dimension-5 measured line no longer embeds the Chinese classifier (`A3 / B1 + B3 4 / C0 / D1`); dimension-6 ownership cues use the new per-profile `complianceCuesEn` list (9 industries + universal); the security advice line uses `titleEn` in English.
 - **Portable workspace path**: when the workspace argument is relative, the summary `base`, the audit-log `workspace`, the Markdown "Workspace" row, the dashboard header and the security block echo it as given instead of an absolute path; `security.source.root` is reduced to the plugin directory name.
 - **Tests**: `tests/test_industry_trials.py` gains `build_happy(..., english=True)` and two tests (English-only output, relative path preserved) — 74/74 OK at that point.
-- **用户端一键更新（v8.6.2 源码树，未改版本号）**:
+- **用户端一键更新（opt-in；默认不联网，仅在用户点击或显式 `--update` 时访问）**:
   - 新增 `modules/updater.py`（纯标准库）：`check` / `apply` / `rollback`，固定 HTTPS 白名单（`registry.npmjs.org`、`api.github.com`、`github.com`、`objects.githubusercontent.com`、`release-assets.githubusercontent.com`，仅 443）；`auto` 先 npm 后 GitHub Release（GitHub 超时 ≥ 15 s）；校验 sha256 / npm integrity（sha512/sha256）/ shasum 任一存在且匹配才继续；解压去顶层目录、拒绝绝对路径与 `..`、跳过符号链接、限制 6000 文件 / 40 MB 单文件 / 300 MB 总量；仅覆盖随包插件文件（跳过 `tests/` `tools/` `bin/` `.pyc` `__pycache__` `.DS_Store`）；在父目录暂存整树并调用候选自带 `feature_gate.py check_package` 预检；备份旧版到 `../.allways_update_backups/`（保留最近 5 份）；原子替换失败自动回滚；`rollback` 走同一预检；`dry_run` 只预演不落盘。
   - **CLI**：`six_check.py` 新增 `--check-update`、`--update`、`--rollback-update`、`--update-bridge`、`--bridge-port`、`--open-board`、`--update-source auto|github|npm`；这些显式动作在对账前短路，不读写工作区；`--format json` / `--locale` 沿用。
   - **本地更新桥**：`--update-bridge` 在 `127.0.0.1:47653`（可改端口）启动仅回环的 HTTP 服务：`GET /health`（无敏感信息，允许任意 Origin）、`OPTIONS /update`、`POST /update`（校验 `Host`、`Origin` 仅限 `http://127.0.0.1:<port>` / `http://localhost:<port>` / `null`、`X-AllWays-Update: 1` 请求头、`Content-Type: application/json`、请求体 ≤ 4096 字节、动作仅 `update|rollback|check`、单并发 409）。
   - **用户端看板**：`render_insight.py` 顶栏新增 `#updateBtn`「一键更新 / One-click update」与 `#updateDialog` 弹窗（`render_dashboard.py` 同步注入）；点击前页面零网络，点击后浏览器只读 npm 元数据，下载/校验/替换经本地桥执行；桥未启动时退化为复制更新命令。看板渲染测试新增 `id="updateBtn"` / `id="updateDialog"` 断言与「无 `http://`」断言。
   - **安全体检口径**：`modules/netsec_guard.py` 新增 `NETWORK_ALLOW = {"modules/updater.py": ...}`，`scan_source` 保持 `networkImports = 0` 并新增 `reviewedNetworkImports` / `networkAllowlist` / `networkAllowReasons`；报告新增「经评审联网例外（仅用户主动更新）」一行；边界说明同步。
-  - **功能清单**：`modules/features.json` 新增固定功能 `self-update`（`tier=fixed`、`locked=true`、`entry=modules/updater.py`）→ `features: 22 (fixed 12 / optional 10)`、`shipped files mapped: 62/62`，预设 `minimal 12/4/5 · standard 16/7/9 · full 22/13/16 · publisher 16/7/9`；`updated` 改为 2026-12-28。
+  - **功能清单**：`modules/features.json` 新增固定功能 `self-update`（`tier=fixed`、`locked=true`、`entry=modules/updater.py`）→ `features: 22 (fixed 12 / optional 10)`、`shipped files mapped: 62/62`，预设 `minimal 12/4/5 · standard 16/7/9 · full 22/13/16 · publisher 16/7/9`；`updated` 改为 2026-12-29。
   - **测试**：`tests/test_plugin.py` 新增 `TestSelfUpdate` 12 项（假 `fetch`，不访问网络：版本比较、HTTPS 白名单、npm→GitHub 回退与超时、摘要不符、压缩包穿越/符号链接/坏包、随包文件筛选、完整 apply→rollback、校验与门禁拒绝、dry-run/已是最新、桥护栏 200/204/400/403/413/415、UI 片段无 `http://`、无备份回滚），同步更新门禁计数断言；全量 **86/86 OK**。
 - **Docs / demo / visual assets**: English demo pages and the re-captured English screenshots, animated tour and clip are generated from the English fixture `examples/quickstart-finance-en` and contain no Chinese sample values or machine paths.
+- **Docs / case**: README (zh + en) first screen and `docs/index.html` hero link to the one-page case `docs/case-quickstart.html` (also listed in `sitemap.xml`); `examples/README.md` reproduce command corrected — the Chinese fixture runs with the default zh locale and prints `PASS 6`, the English fixture `examples/quickstart-finance-en` is the one to use with `--locale en`.
+- **Release**: version 8.6.3 (`+cn` / `+global`); CN / Global / 16-vendor packages, the three npm packages and the SkillHub skill package rebuilt and republished, built 2026-12-29. Source suite **86/86 OK**.
 
 ## 8.6.2 — 2026-12-28 (全景洞察看板 allways-insight/3.3：运行明细对照表、术语表 17 条、KPI 不截断；公开视觉资产重制)
 
