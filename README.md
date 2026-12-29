@@ -20,6 +20,8 @@
 </p>
 <p align="center"><sub>随包 <code>examples/quickstart-finance</code> 样例真实运行 · 0.02 秒 · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English live demo</a></sub></p>
 
+<p align="center"><b>一页案例 · One-page case</b>：<a href="https://songsong13667288759.github.io/six-way-reconcile/case-quickstart.html">从合成样例到全景洞察看板 v3.3 —— PASS 6 / WARN 0 / FAIL 0 · 健康分 100（A+）· 审计链 9/9 · 中文 + English →</a></p>
+
 **Market display name: AllWays Reconcile Board** · identifier `six-way-reconcile` · version **8.6.2** (Cross-Industry · Dual Edition: Domestic CN + Global)
 
 本项目授权 [DSH Plugin](https://dsh-plugin.org/) 收录本仓库，并在该站展示插件信息。

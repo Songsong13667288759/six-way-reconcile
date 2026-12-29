@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>一页案例：从合成样例到全景洞察看板 v3.3 · AllWays Reconcile Board v8.6.2</title>
+<meta name="description" content="AllWays Reconcile Board v8.6.2 一页案例：用随包合成样例 quickstart-finance 实跑一次六相符对账，看全景洞察看板 allways-insight/3.3 的输出：PASS 6 / WARN 0 / FAIL 0，健康分 100（A+），审计链 9/9。本地离线、零网络、零遥测。">
+<link rel="canonical" href="https://songsong13667288759.github.io/six-way-reconcile/case-quickstart.html">
+<meta property="og:title" content="一页案例：从合成样例到全景洞察看板 v3.3 · AllWays Reconcile Board v8.6.2">
+<meta property="og:description" content="PASS 6 / WARN 0 / FAIL 0 · 健康分 100（A+）· 审计链 9/9 · 本地离线、零遥测。">
+<meta property="og:image" content="https://songsong13667288759.github.io/six-way-reconcile/assets/og-card-1200.jpg">
+<link rel="icon" type="image/svg+xml" href="assets/icon.svg">
+<style>
+  :root{color-scheme:dark;
+    --bg:#060912;--surface:#0e1526;--surface-2:#131c31;--border:#1c2942;--border-strong:#2c3e63;
+    --text:#eef3ff;--text-2:#c6d2e8;--muted:#96a6c2;
+    --accent:#6ea8ff;--accent-2:#34d8b6;--accent-3:#a78bfa;--ok:#34d399;--warn:#fbbf24;
+    --code-bg:#080d19;--code-ink:#cfe0f7;--code-border:#1b2942;
+    --radius:14px;--maxw:960px}
+  @media (prefers-color-scheme: light){
+    :root{color-scheme:light;--bg:#f6f8fc;--surface:#ffffff;--surface-2:#eef2f9;--border:#dbe3f0;--border-strong:#c3d0e6;
+      --text:#0d1526;--text-2:#33415c;--muted:#5b6b86;--accent:#2f6fed;--accent-2:#0d9488;--accent-3:#7c3aed;--ok:#059669;--warn:#b45309;
+      --code-bg:#f1f5fb;--code-ink:#22304a;--code-border:#d5deee}
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font:16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 20px}
+  header.hero{padding:44px 0 26px;border-bottom:1px solid var(--border);
+    background:radial-gradient(900px 280px at 12% -30%,rgba(34,211,238,.14),transparent 60%),radial-gradient(700px 260px at 92% -20%,rgba(129,140,248,.14),transparent 60%)}
+  .kicker{display:inline-flex;gap:8px;align-items:center;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-2);font-weight:700}
+  .kicker i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--accent-2);box-shadow:0 0 10px var(--accent-2)}
+  h1{font-size:clamp(26px,4vw,38px);line-height:1.25;margin:12px 0 8px;letter-spacing:-.01em}
+  .sub{color:var(--muted);font-size:15px;margin:0}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 0;padding:0;list-style:none}
+  .chips li{font-size:13px;padding:4px 10px;border:1px solid var(--border-strong);border-radius:999px;color:var(--text-2);background:var(--surface)}
+  h2{font-size:20px;margin:34px 0 10px;letter-spacing:-.01em}
+  h3{font-size:16px;margin:18px 0 6px}
+  p{margin:8px 0;color:var(--text-2)}
+  code,pre{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace}
+  code{font-size:.9em;background:var(--code-bg);border:1px solid var(--code-border);color:var(--code-ink);padding:1px 6px;border-radius:6px}
+  pre{background:var(--code-bg);border:1px solid var(--code-border);color:var(--code-ink);padding:14px 16px;border-radius:12px;overflow:auto;font-size:13.5px;line-height:1.6}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:14px 0 4px}
+  .card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px}
+  .card .lab{font-size:12px;color:var(--muted);letter-spacing:.02em}
+  .card .val{font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.2;margin-top:4px}
+  .card .val.ok{color:var(--ok)}
+  .card .note{font-size:12.5px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse;margin:10px 0;font-size:14.5px}
+  th,td{border:1px solid var(--border);padding:8px 10px;text-align:left;vertical-align:top}
+  th{background:var(--surface-2);color:var(--text);font-weight:700}
+  td{color:var(--text-2)}
+  figure{margin:16px 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px}
+  figure img{display:block;width:100%;height:auto;border-radius:8px}
+  figcaption{font-size:13px;color:var(--muted);margin-top:8px;text-align:center}
+  .callout{border-left:3px solid var(--accent-3);background:var(--surface);padding:10px 14px;border-radius:0 10px 10px 0;margin:14px 0;color:var(--text-2);font-size:14.5px}
+  .boundary{border-left-color:var(--warn)}
+  .divider{margin:46px 0 0;border:0;border-top:1px solid var(--border)}
+  .en h2,.en h3{letter-spacing:0}
+  footer{padding:26px 0 46px;color:var(--muted);font-size:13px}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 0}
+  .btn{display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid var(--border-strong);color:var(--text);background:var(--surface);font-size:14px;font-weight:600}
+  .btn.primary{background:linear-gradient(92deg,#5eead4,#60a5fa 55%,#818cf8);color:#04101c;border-color:transparent}
+  .btn:hover{text-decoration:none;filter:brightness(1.06)}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <span class="kicker"><i></i>One-page case · 一页案例</span>
+    <h1>从合成样例到全景洞察看板 v3.3</h1>
+    <p class="sub">AllWays Reconcile Board v8.6.2（<code>six-way-reconcile</code>）· 用随包样例 <code>examples/quickstart-finance</code> 实跑一次——一条命令、约 0.02 秒、一张自包含 HTML 看板。</p>
+    <ul class="chips">
+      <li>版本 v8.6.2</li><li>看板 allways-insight/3.3</li><li>本地离线 · 零网络 · 零遥测</li><li>MIT</li>
+    </ul>
+    <div class="btns">
+      <a class="btn primary" href="demo-insight-zh.html">打开在线全景洞察看板（中文）</a>
+      <a class="btn" href="demo-insight-en.html">English live demo</a>
+      <a class="btn" href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.6.2">Release v8.6.2</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- ======================= 中文 ======================= -->
+  <section lang="zh-CN">
+    <h2>1 · 输入：随便包示例（合成数据，非真实账务）</h2>
+    <table>
+      <thead><tr><th>样例文件</th><th>对应维度</th></tr></thead>
+      <tbody>
+        <tr><td><code>_realtime_state.json</code></td><td>① 账号连接：凭证、身份与余额快照</td></tr>
+        <tr><td><code>transactions_index.json</code></td><td>② 实体索引：3 个实体，主键唯一无重复</td></tr>
+        <tr><td><code>_sync/</code> + <code>流水同步报表.csv</code> + <code>资产清单.csv</code></td><td>③ 资产实物：真实文件头（magic）、字节数、SHA-256</td></tr>
+        <tr><td><code>银行流水.csv</code> + <code>凭证总清单.csv</code> + <code>全量落盘总索引.csv</code></td><td>④ 清单报表：明细账、凭证清单、全量索引双向核对</td></tr>
+        <tr><td><code>清算合规定稿.md</code></td><td>⑥ 权属与合规：权属/合规证据线索</td></tr>
+      </tbody>
+    </table>
+    <p>全部为插件自带夹具构建器（<code>tests/test_industry_trials.py</code>，行业 <code>finance</code>）生成的合成数据，不涉及任何真实账户、账本、客户或资产。</p>
+
+    <h2>2 · 一条命令复现</h2>
+    <pre><code>git clone https://github.com/Songsong13667288759/six-way-reconcile.git
+cd six-way-reconcile
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance
+# 英文样例与输出：
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance-en --locale en
+
+# 再渲染看板（v3.3）
+python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance --locale zh --out insight_board_zh.html</code></pre>
+
+    <h2>3 · 输出：一屏看懂这次运行</h2>
+    <div class="grid">
+      <div class="card"><div class="lab">对账结论</div><div class="val ok">6 PASS</div><div class="note">WARN 0 · FAIL 0 · 约 0.02 s</div></div>
+      <div class="card"><div class="lab">综合健康分</div><div class="val ok">100 <span style="font-size:15px">A+</span></div><div class="note">六维环 100%</div></div>
+      <div class="card"><div class="lab">审计链</div><div class="val ok">9/9</div><div class="note">SHA-256 哈希链校验通过</div></div>
+      <div class="card"><div class="lab">安全风险</div><div class="val ok">LOW</div><div class="note">high 0 · medium 0 · low 0</div></div>
+      <div class="card"><div class="lab">报告指纹</div><div class="val" style="font-size:18px">6ac41902a3e8</div><div class="note">report_id · 可复核</div></div>
+    </div>
+    <p>对应逐维度：账号连接 PASS · 实体索引 PASS（3 实体 / 0 重复）· 资产实物 PASS（0 差异）· 清单报表 PASS（4/4，0 断档 0 幽灵）· 口径分层 PASS · 权属与合规 PASS。</p>
+
+    <h2>4 · 看板 v3.3 这次多了什么</h2>
+    <table>
+      <thead><tr><th>v8.6.2 改动</th><th>在页面上看到的效果</th></tr></thead>
+      <tbody>
+        <tr><td><b>运行明细对照表</b></td><td>趋势图下新增可折叠「运行明细（最近 9 次）」，列出同一批审计事件的 时间 / 通过 / 提示 / 不符 / 风险 / 耗时，可逐条对照，默认折叠不挤占首屏</td></tr>
+        <tr><td><b>术语表 17 条（中英各 17）</b></td><td>在原 9 条基础上补齐：六维逐条定义、T0 清分批次 / 凭证链、安全风险等级等，非专业读者可直接对照</td></tr>
+        <tr><td><b>KPI 文案不截断</b></td><td>6 张 KPI 卡片标签与副行改为换行排布，窄屏与大字号下不再出现省略号</td></tr>
+      </tbody>
+    </table>
+    <p>v8.6.2 只改看板呈现与公开文档/资产，<b>不改变</b>对账结果、审计链格式、13 个 MCP 工具与任何输出文件名。</p>
+
+    <figure>
+      <img src="assets/shot-insight-zh.webp" width="1280" height="800" alt="AllWays Reconcile Board v8.6.2 全景洞察看板（中文）：综合健康分 100（A+）、六维环 100%、审计链 9/9、安全风险 LOW">
+      <figcaption>实跑 <code>examples/quickstart-finance</code> 渲染出的全景洞察看板（allways-insight/3.3，单文件自包含，0 外部链接、0 CDN 脚本）</figcaption>
+    </figure>
+
+    <div class="callout boundary"><b>边界声明：</b>本地账务记录核对，不移动资金、不调用平台接口；凭证链为防篡改哈希链，不是法律发票。示例为合成数据，不代表任何真实主体。发行就绪度与看板为自评与取证辅助，不构成认证、法律意见或任何市场官方审批；不声称任何厂商官方背书。</div>
+  </section>
+
+  <hr class="divider">
+
+  <!-- ======================= English ======================= -->
+  <section class="en" lang="en">
+    <h2>1 · Input: the bundled synthetic fixture</h2>
+    <p><code>examples/quickstart-finance</code> (and its fully English twin <code>examples/quickstart-finance-en</code>) is synthetic test data produced by the plugin's own fixture builder — no real account, ledger, customer or asset is involved. It covers the six dimensions: account connection, entity index, asset integrity, manifests &amp; reports, scope layers, ownership &amp; compliance.</p>
+
+    <h2>2 · Reproduce in one command</h2>
+    <pre><code>git clone https://github.com/Songsong13667288759/six-way-reconcile.git
+cd six-way-reconcile
+python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance-en --locale en
+python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance-en --locale en --out insight_board_en.html</code></pre>
+
+    <h2>3 · Output at a glance</h2>
+    <div class="grid">
+      <div class="card"><div class="lab">Verdict</div><div class="val ok">6 PASS</div><div class="note">WARN 0 · FAIL 0 · ≈0.02 s</div></div>
+      <div class="card"><div class="lab">Health score</div><div class="val ok">100 <span style="font-size:15px">A+</span></div><div class="note">six ring meters at 100%</div></div>
+      <div class="card"><div class="lab">Audit chain</div><div class="val ok">9/9</div><div class="note">SHA-256 chained log verified</div></div>
+      <div class="card"><div class="lab">Security risk</div><div class="val ok">LOW</div><div class="note">high 0 · medium 0 · low 0</div></div>
+      <div class="card"><div class="lab">Report id</div><div class="val" style="font-size:18px">6ac41902a3e8</div><div class="note">reproducible fingerprint</div></div>
+    </div>
+
+    <h2>4 · What the v3.3 board adds</h2>
+    <table>
+      <thead><tr><th>v8.6.2 change</th><th>What you see on the page</th></tr></thead>
+      <tbody>
+        <tr><td><b>Run-detail table</b></td><td>A collapsible "Run details (last 9)" table under the trend chart lists the same audit events — time / pass / warn / fail / risk / elapsed — collapsed by default</td></tr>
+        <tr><td><b>17-term glossary (zh &amp; en)</b></td><td>The glossary grows from 9 to 17 entries: per-dimension definitions, T0 clearing batch / voucher chain, risk tiers and more</td></tr>
+        <tr><td><b>Unclipped KPI labels</b></td><td>KPI card labels wrap instead of truncating on narrow screens and large font sizes</td></tr>
+      </tbody>
+    </table>
+    <p>v8.6.2 is a presentation and docs/asset patch: reconciliation results, the audit-chain format, the 13 MCP tools and every output file name are unchanged.</p>
+
+    <figure>
+      <img src="assets/shot-insight-en.webp" width="1280" height="800" alt="AllWays Reconcile Board v8.6.2 panoramic insight board (English): composite health score 100 (A+), six ring meters at 100%, audit chain 9/9, security risk LOW" loading="lazy">
+      <figcaption>The panoramic insight board rendered from <code>examples/quickstart-finance-en</code> (allways-insight/3.3, single self-contained HTML, zero external links, zero CDN scripts)</figcaption>
+    </figure>
+
+    <div class="callout boundary"><b>Boundaries:</b> a local ledger-record check — it moves no funds and calls no platform API; the voucher chain is a tamper-evident hash chain, not a legal invoice. The fixture is synthetic and represents no real entity. The board and release-readiness pack are self-assessment and evidence aids, not a certification, legal opinion, penetration test or any market's official approval; no vendor endorsement is claimed.</div>
+  </section>
+
+  <footer>
+    页面与链接：<a href="index.html">站点首页</a> · <a href="demo-insight-zh.html">中文在线演示</a> · <a href="demo-insight-en.html">English demo</a> ·
+    <a href="https://github.com/Songsong13667288759/six-way-reconcile">GitHub</a> · <a href="https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.6.2">Release v8.6.2</a> ·
+    <a href="https://github.com/Songsong13667288759/six-way-reconcile/blob/main/README.md">README</a>
+  </footer>
+</main>
+
+</body>
+</html>

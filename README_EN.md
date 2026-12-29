@@ -22,6 +22,8 @@
 </p>
 <p align="center"><sub>Six switchable skins (Chinese style: Ink &amp; Gold / Porcelain / Cinnabar · modern: Aurora Glass / Neon Cyber / Liquid Chrome) + 4K motion backdrops · <a href="https://allways-reconcile.app.workbuddy.host/en/?sharecode=GQEK53MZSK&utm_source=github&utm_medium=readme_en&utm_campaign=v862">Official site</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-en.html">English demo</a> · <a href="https://songsong13667288759.github.io/six-way-reconcile/demo-insight-zh.html">中文在线演示</a></sub></p>
 
+<p align="center"><b>One-page case</b>: <a href="https://songsong13667288759.github.io/six-way-reconcile/case-quickstart.html">from the synthetic fixture to the v3.3 panoramic insight board — 6 PASS / 0 WARN / 0 FAIL · health 100 (A+) · audit chain 9/9 · English + 中文 →</a></p>
+
 **Hub listing authorization:** This project authorizes [DSH Plugin](https://dsh-plugin.org/) to list this repository and display plugin information on that site.
 
 **In one line:** T0 Clear, T0 Settle and T0 Data Insight — a six-dimension cross-check engine that runs offline, stays auditable, and ships 13 read-only MCP tools. Zero network at rest (the only outbound request is the user-initiated one-click self-update), zero credentials, zero telemetry, Python standard library only.
