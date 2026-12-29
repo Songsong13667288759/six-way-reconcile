@@ -125,21 +125,31 @@ def parse_args():
                    help="One-click update (read-only step): compare the local version with the latest published release")
     p.add_argument("--update", action="store_true",
                    help="One-click update: check, download, verify checksum, back up, replace and re-validate the plugin")
+    p.add_argument("--update-dry-run", action="store_true",
+                   help="One-click update dry run: check + report the planned source/asset, no download, no writes")
     p.add_argument("--rollback-update", action="store_true",
                    help="Restore the plugin files from the most recent update backup")
+    p.add_argument("--rollback-to", default=None, metavar="VERSION",
+                   help="With --rollback-update: restore a specific backup version (see --list-backups)")
+    p.add_argument("--list-backups", action="store_true",
+                   help="List available update backups (newest last)")
+    p.add_argument("--target-version", default=None, metavar="VERSION",
+                   help="With --update: update (or with --allow-downgrade, downgrade) to this exact version")
+    p.add_argument("--allow-downgrade", action="store_true",
+                   help="With --update --target-version: allow installing an older version")
     p.add_argument("--update-bridge", action="store_true",
                    help="Start the local-only (127.0.0.1) update bridge used by the board's one-click update button")
     p.add_argument("--bridge-port", type=int, default=47653,
-                   help="Port for --update-bridge (default 47653)")
+                   help="Port for --update-bridge (default 47653; next 9 ports are tried if busy)")
     p.add_argument("--open-board", default=None,
-                   help="With --update-bridge: also open this board HTML file in the default browser")
+                   help="With --update-bridge: serve and open this board HTML file (http://127.0.0.1:<port>/board)")
     p.add_argument("--update-source", choices=("auto", "github", "npm"), default="auto",
-                   help="Release source for --check-update / --update (default: auto = GitHub Releases, then npm)")
+                   help="Release source for --check-update / --update (default: auto = GitHub Releases for zip installs — CN zip for +cn, global zip for +global — and the npm registry for npm-installed copies)")
     return p.parse_args()
 
 
 A = parse_args()
-if A.check_update or A.update or A.rollback_update or A.update_bridge:
+if A.check_update or A.update or A.update_dry_run or A.rollback_update or A.update_bridge or A.list_backups or A.rollback_to:
     # Opt-in update actions short-circuit before any workspace reconciliation.
     # Only modules/updater.py touches the network (fixed HTTPS allowlist) and
     # only here, when the user explicitly asks for it.
@@ -151,10 +161,18 @@ if A.check_update or A.update or A.rollback_update or A.update_bridge:
     if A.update_bridge:
         sys.exit(UPD.serve_bridge(ROOT, port=A.bridge_port, open_board=A.open_board))
     try:
-        if A.rollback_update:
-            res = UPD.rollback(ROOT)
-        elif A.update:
-            res = UPD.apply(ROOT, source=A.update_source)
+        if A.list_backups:
+            _rows = UPD.list_backups(ROOT)
+            if A.format == "json":
+                print(json.dumps({"ok": True, "backups": _rows}, ensure_ascii=False, indent=2))
+            else:
+                print(UPD.format_backups(_rows, locale=A.locale))
+            sys.exit(0)
+        if A.rollback_update or A.rollback_to:
+            res = UPD.rollback(ROOT, to=A.rollback_to)
+        elif A.update or A.update_dry_run:
+            res = UPD.apply(ROOT, source=A.update_source, dry_run=bool(A.update_dry_run),
+                            target_version=A.target_version, allow_downgrade=A.allow_downgrade)
         else:
             res = UPD.check(ROOT, source=A.update_source)
     except Exception as _exc:
@@ -164,6 +182,8 @@ if A.check_update or A.update or A.rollback_update or A.update_bridge:
         print(json.dumps(res, ensure_ascii=False, indent=2))
     else:
         print(UPD.format_result(res, locale=A.locale))
+    if A.check_update and not (A.update or A.update_dry_run) and res.get("ok") and res.get("updateAvailable"):
+        sys.exit(10)
     sys.exit(0 if res.get("ok") else 1)
 T0 = time.perf_counter()
 BASE = os.path.abspath(A.workspace)

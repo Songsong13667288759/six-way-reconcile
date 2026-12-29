@@ -41,20 +41,23 @@ report file `六相符_网络安全体检.md` is written only when explicitly re
 
 ## Opt-in self-update
 
-The self-updater (`modules/updater.py`, v8.6.3 source tree) is the only code
+The self-updater (`modules/updater.py`, v8.6.4 source tree) is the only code
 that opens an outbound connection, and only on explicit user action — clicking
 the board's update control or running `six_check.py --check-update`,
 `--update`, `--rollback-update` or `--update-bridge`:
 
-- It requests public release metadata from `https://registry.npmjs.org` and,
-  as a fallback, `https://api.github.com` plus the matching release asset from
-  `github.com` / GitHub's asset CDN (fixed allowlist, HTTPS only, port 443).
+- It requests public release metadata from `https://api.github.com` plus the
+  matching CN or global release asset from `github.com` / GitHub's asset CDN
+  for zip installs (CN and global zips, chosen by the `+cn` / `+global` edition
+  suffix), or from `https://registry.npmjs.org` for npm-installed copies (fixed
+  allowlist, HTTPS only, port 443).
 - It sends no account identifier, no workspace data, no file contents and no
   telemetry; the only identifying header is `User-Agent: allways-updater/<version>`.
 - The downloaded package is verified against the published digest before
   anything is written. The previous plugin directory is backed up to
-  `.allways_update_backups/` next to the plugin directory (latest 5 kept) so
-  the update can be rolled back; the user may delete that folder at any time.
+  `.allways_update_backups/<root-hash>/` next to the plugin directory (latest 5
+  kept, with an update/rollback history log) so the update can be rolled back;
+  the user may delete that folder at any time.
 - A generated board performs the browser-side version check only after the
   user clicks the update control; the page itself remains a single offline HTML
   file with no polling and no background requests. Download and replacement go

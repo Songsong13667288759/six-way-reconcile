@@ -1,6 +1,6 @@
 {
   "name": "allways-reconcile-board",
-  "version": "8.6.3",
+  "version": "8.6.4",
   "description": "AllWays Reconcile Board V8 (T0 Data Insight): offline six-way reconciliation, T0 Clear/T0 Settle six-ledger insight, variance root-cause attribution with bounded forecast and release-readiness evidence pack. Local Python stdlib MCP server + skill; zero network, zero credentials, zero telemetry.",
   "keywords": [
     "reconciliation",

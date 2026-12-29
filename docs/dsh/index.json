@@ -27,7 +27,7 @@
       },
       "versions": [
         {
-          "version": "8.6.3",
+          "version": "8.6.4",
           "publishTimestamp": 1798511210,
           "source": {
             "type": "git",

@@ -44,7 +44,7 @@ is an integer between 50 and 1000. Child processes are
 always the bundled scripts in this plugin, invoked with a fixed argv list and
 `shell=False`.
 
-## Feature profile (v8.6.3)
+## Feature profile (v8.6.4)
 
 The MCP surface follows the feature gate (`modules/feature_gate.py` +
 `modules/features.json`). With no profile the default preset `full` exposes all

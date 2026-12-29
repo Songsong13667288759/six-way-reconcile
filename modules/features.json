@@ -1,7 +1,70 @@
 {
   "schemaVersion": "allways-features/1",
   "pluginIdentifier": "six-way-reconcile",
-  "pluginVersion": "8.6.3",
+  "pluginVersion": "8.6.4",
+  "packageProfiles": {
+    "cn": {
+      "label": "国内版 CN zip（skill + 本地脚本，无 MCP 连接器）",
+      "versionSuffix": "+cn",
+      "omitted": [
+        "mcp.json",
+        "marketplace/OVERSEAS_READINESS.md",
+        "editions/**"
+      ],
+      "extra": [
+        "CHECKSUMS.sha256",
+        "RELEASE.json",
+        "INSTALL.md",
+        "VENDOR.json",
+        "AGENTS.md",
+        "adapter/**"
+      ]
+    },
+    "global": {
+      "label": "Global zip（含 MCP stdio 连接器与全球合规文档）",
+      "versionSuffix": "+global",
+      "omitted": [
+        "editions/**"
+      ],
+      "extra": [
+        "CHECKSUMS.sha256",
+        "RELEASE.json",
+        "TERMS.md",
+        "marketplace/GLOBAL_SUBMISSION_CHECKLIST.md",
+        "INSTALL.md",
+        "VENDOR.json",
+        "AGENTS.md",
+        "adapter/**",
+        "CLAUDE.md",
+        ".mcp.json",
+        ".claude-plugin/**",
+        "claude-skill/**",
+        "GEMINI.md",
+        "gemini-extension.json"
+      ]
+    },
+    "npm": {
+      "label": "npm tarball（global 插件面，无图标/市场清单）",
+      "omitted": [
+        "ai.workbuddy/assets/icon.png",
+        "ai.workbuddy/assets/icon.svg",
+        "marketplace/BENCHMARK.md",
+        "marketplace/OVERSEAS_READINESS.md",
+        "marketplace/VENDOR_MATRIX.md",
+        "marketplace/listing.json",
+        "mcp.json",
+        "editions/**"
+      ],
+      "extra": [
+        "README_EN.md",
+        "package.json",
+        ".claude-plugin/marketplace.json",
+        ".claude-plugin/plugin.json",
+        ".codebuddy-plugin/marketplace.json",
+        "bin/six-way-reconcile-mcp.mjs"
+      ]
+    }
+  },
   "updated": "2026-12-29",
   "policy": {
     "fixedMeaning": "产品运行与运营的必备底座：随包固定启用，用户不可关闭、不可裁剪；关闭任一固定项即视为非完整安装。",

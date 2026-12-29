@@ -1,14 +1,14 @@
 {
   "plugin": "AllWays Reconcile Board",
-  "plugin_version": "8.6.3",
+  "plugin_version": "8.6.4",
   "policy_version": "six-way-2.0",
   "industry": "finance",
   "industry_label": "金融与支付",
   "industry_status": "tested",
   "base": "examples/quickstart-finance",
-  "checked_at": "2026-12-29 10:20:19",
-  "now": "2026-12-29 10:20",
-  "elapsed": 0.021,
+  "checked_at": "2026-12-29 22:11:53",
+  "now": "2026-12-29 22:11",
+  "elapsed": 0.025,
   "summary": "T0结清，T0结算，T0数据六维互证数据洞察",
   "pass": 6,
   "warn": 0,
@@ -233,7 +233,7 @@
   "rules_file": null,
   "security": {
     "schema": "allways-netsec/1",
-    "generatedAt": "2026-12-29 10:20:20",
+    "generatedAt": "2026-12-29 22:11:53",
     "source": {
       "schema": "allways-netsec-source/1",
       "root": "six-way-reconcile",
@@ -249,18 +249,21 @@
       },
       "subprocessFiles": [
         "mcp/server.py",
+        "modules/updater.py",
         "modules/workbench.py",
         "skills/six-way-reconcile-dashboard/scripts/run_checks.py"
       ],
       "subprocessAllowlist": [
         "mcp/server.py",
+        "modules/updater.py",
         "modules/workbench.py",
         "skills/six-way-reconcile-dashboard/scripts/run_checks.py"
       ],
       "subprocessAllowReasons": {
         "mcp/server.py": "fixed-argv launcher for bundled scripts, shell=False",
         "modules/workbench.py": "read-only git queries with fixed argv",
-        "skills/six-way-reconcile-dashboard/scripts/run_checks.py": "CI gate running tests and builds"
+        "skills/six-way-reconcile-dashboard/scripts/run_checks.py": "CI gate running tests and builds",
+        "modules/updater.py": "post-swap self-check: fixed-argv python -I six_check.py --help with timeout, shell=False"
       },
       "subprocessOutsideAllowlist": 0,
       "secretLiterals": 0,
@@ -272,7 +275,7 @@
       "base": "examples/quickstart-finance",
       "filesScanned": 13,
       "filesSkipped": 4,
-      "bytesScanned": 29483,
+      "bytesScanned": 29665,
       "findings": [],
       "findingCount": 0,
       "bySeverity": {

@@ -291,10 +291,70 @@ def _shipped_files(root):
     return shipped
 
 
-def check_package(manifest, root):
+def detect_package_profile(manifest, root):
+    """Return the declared package profile for a distribution tree, or None.
+
+    Distribution packages trim the source tree (CN zip has no mcp.json, npm has
+    no marketplace icons, ...) and add packaging metadata.  The manifest lists
+    one profile per distribution in ``packageProfiles``; the package identifies
+    itself through ``RELEASE.json`` (edition zips) or ``package.json`` (npm).
+    An unmarked tree is the source tree and is checked with no omissions.
+    """
+    profiles = manifest.get("packageProfiles") or {}
+    rel = os.path.join(root, "RELEASE.json")
+    if os.path.isfile(rel):
+        try:
+            with open(rel, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            data = None
+        if isinstance(data, dict):
+            name = data.get("packageProfile") or data.get("edition")
+            if isinstance(name, str) and name:
+                return name if name in profiles else "__unknown__:" + name
+    pkg = os.path.join(root, "package.json")
+    if os.path.isfile(pkg):
+        try:
+            with open(pkg, encoding="utf-8") as fh:
+                data = json.load(fh)
+        except (OSError, ValueError):
+            data = None
+        if isinstance(data, dict):
+            name = data.get("allwaysPackageProfile")
+            if not name and isinstance(data.get("allways"), dict):
+                name = data["allways"].get("packageProfile")
+            if isinstance(name, str) and name:
+                return name if name in profiles else "__unknown__:" + name
+    return None
+
+
+def _match_any(rel, patterns):
+    return any(rel == pat or fnmatch.fnmatch(rel, pat) for pat in patterns)
+
+
+def check_package(manifest, root, profile=None):
     problems = []
     feats = manifest["features"]
     by_id = {f["id"]: f for f in feats}
+    profiles = manifest.get("packageProfiles") or {}
+    if profile is None:
+        prof_name = detect_package_profile(manifest, root)
+    else:
+        prof_name = profile
+    prof = {}
+    if prof_name:
+        if prof_name.startswith("__unknown__:"):
+            problems.append("unknown package profile: %s" % prof_name.split(":", 1)[1])
+            prof_name = None
+        elif prof_name not in profiles:
+            problems.append("unknown package profile: %s" % prof_name)
+            prof_name = None
+        else:
+            prof = profiles.get(prof_name) or {}
+    omitted = list(prof.get("omitted") or [])
+    extra = list(prof.get("extra") or [])
+    forbid = list(prof.get("forbid") or [])
+    suffix = prof.get("versionSuffix")
     if len(by_id) != len(feats):
         problems.append("duplicate feature id")
     if not os.path.isdir(root):
@@ -316,9 +376,11 @@ def check_package(manifest, root):
         for req in f.get("requires", []):
             if req not in by_id:
                 problems.append("%s: unknown requires %s" % (fid, req))
-        if not os.path.isfile(os.path.join(root, f["entry"])):
+        if not _match_any(f["entry"], omitted) and not os.path.isfile(os.path.join(root, f["entry"])):
             problems.append("%s: entry missing: %s" % (fid, f["entry"]))
         for path in f.get("files", []):
+            if _match_any(path, omitted):
+                continue
             if "*" not in path and not os.path.exists(os.path.join(root, path)):
                 problems.append("%s: mapped file missing: %s" % (fid, path))
         for key in ("mcpTools", "catalogEntries"):
@@ -383,6 +445,11 @@ def check_package(manifest, root):
     patterns = [p for f in feats for p in f.get("files", [])]
     unmapped = []
     for rel in shipped:
+        if _match_any(rel, extra):
+            continue
+        if _match_any(rel, forbid):
+            problems.append("shipped file not allowed in package profile %s: %s" % (prof_name, rel))
+            continue
         if not any(fnmatch.fnmatch(rel, pat) or rel == pat for pat in patterns):
             unmapped.append(rel)
     for rel in unmapped:
@@ -410,6 +477,8 @@ def check_package(manifest, root):
     # -- every declared file pattern must still match a shipped file -------
     for f in feats:
         for pat in f.get("files", []):
+            if _match_any(pat, omitted):
+                continue
             if not any(rel == pat or fnmatch.fnmatch(rel, pat) for rel in shipped):
                 problems.append("%s: file pattern matches no shipped file: %s" % (f["id"], pat))
 
@@ -432,6 +501,9 @@ def check_package(manifest, root):
                 # build metadata suffixes (+cn / +global) are allowed on the package version
                 problems.append("pluginVersion %s != plugin.json version %s" % (
                     manifest.get("pluginVersion"), pkg_meta.get("version")))
+            if suffix and not str(pkg_meta.get("version", "")).endswith(suffix):
+                problems.append("package profile %s requires plugin.json version ending with %s (got %s)" % (
+                    prof_name, suffix, pkg_meta.get("version")))
     if "recommendedPreset" in manifest and manifest["recommendedPreset"] not in manifest.get("presets", {}):
         problems.append("recommendedPreset %s missing from presets" % manifest.get("recommendedPreset"))
 
@@ -452,6 +524,8 @@ def check_package(manifest, root):
         "schemaVersion": "allways-features-check/1",
         "root": root,
         "manifest": os.path.join(HERE, "features.json"),
+        "packageProfile": prof_name or "source",
+        "profileApplied": bool(prof),
         "ok": not problems,
         "problems": problems,
         "features": {"total": len(feats), "fixed": sum(1 for f in feats if f["tier"] == "fixed"),
@@ -593,12 +667,13 @@ def cmd_resolve(manifest, args):
 
 
 def cmd_check(manifest, args):
-    summary = check_package(manifest, args.root)
+    summary = check_package(manifest, args.root, profile=getattr(args, "profile", None))
     if args.json:
         print(json.dumps(summary, ensure_ascii=False, indent=2))
     else:
         print("feature gate check: %s" % ("PASS" if summary["ok"] else "FAIL"))
         print("  root: %s" % summary["root"])
+        print("  package profile: %s" % summary["packageProfile"])
         print("  features: %d (fixed %d / optional %d)" % (
             summary["features"]["total"], summary["features"]["fixed"], summary["features"]["optional"]))
         ver = summary["version"]
@@ -645,6 +720,8 @@ def build_parser():
 
     p = sub.add_parser("check", help="validate manifest against the plugin package")
     p.add_argument("--root", default=os.environ.get("SIXWAY_ROOT", DEFAULT_ROOT))
+    p.add_argument("--profile", default=None,
+                   help="package profile (cn|global|npm); default: auto-detect from RELEASE.json / package.json")
     p.add_argument("--json", action="store_true")
     return ap
 

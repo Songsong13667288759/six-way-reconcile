@@ -53,6 +53,7 @@ SUBPROCESS_ALLOW = {
     "mcp/server.py": "fixed-argv launcher for bundled scripts, shell=False",
     "modules/workbench.py": "read-only git queries with fixed argv",
     "skills/six-way-reconcile-dashboard/scripts/run_checks.py": "CI gate running tests and builds",
+    "modules/updater.py": "post-swap self-check: fixed-argv python -I six_check.py --help with timeout, shell=False",
 }
 # Reviewed, explicit opt-in exception to the zero-network baseline: the
 # self-updater only runs when the user asks for it (--check-update / --update /

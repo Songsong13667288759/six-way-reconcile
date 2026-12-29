@@ -7,9 +7,9 @@
 <p align="center"><b>Offline, audit-grade six-way reconciliation for AI agents · <code>six-way-reconcile</code></b></p>
 
 <p align="center">
-  <img alt="version 8.6.3" src="https://img.shields.io/badge/version-8.6.3-22d3ee?style=flat-square">
+  <img alt="version 8.6.4" src="https://img.shields.io/badge/version-8.6.4-22d3ee?style=flat-square">
   <img alt="license MIT" src="https://img.shields.io/badge/license-MIT-34d399?style=flat-square">
-  <img alt="tests 86/86 OK" src="https://img.shields.io/badge/tests-86%2F86%20OK-34d399?style=flat-square">
+  <img alt="tests 111/111 OK" src="https://img.shields.io/badge/tests-111%2F111%20OK-34d399?style=flat-square">
   <img alt="capabilities 16 (14 CLI + 2 MCP)" src="https://img.shields.io/badge/capabilities-16%20%C2%B7%2014%20CLI%20%2B%202%20MCP-7aa2ff?style=flat-square">
   <img alt="MCP tools 13" src="https://img.shields.io/badge/MCP%20tools-13-a78bfa?style=flat-square">
   <img alt="network 0 at rest · opt-in update only" src="https://img.shields.io/badge/network-0%20at%20rest%20%C2%B7%20opt--in%20update-34d399?style=flat-square">
@@ -44,7 +44,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin
   "mcpServers": {
     "six-way-reconcile": {
       "command": "npx",
-      "args": ["-y", "allways-six-way-reconcile-mcp@8.6.3"]
+      "args": ["-y", "allways-six-way-reconcile-mcp@8.6.4"]
     }
   }
 }
@@ -54,7 +54,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py /tmp/qs-fin
 # 2) Install as a plugin / skill (pick your host)
 claude plugin marketplace add Songsong13667288759/six-way-reconcile
 gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile
-dsh plugin --profile web add dsh-allways-reconcile-board@8.6.3
+dsh plugin --profile web add dsh-allways-reconcile-board@8.6.4
 # Cline (MCP Marketplace auto-install) and any MCP stdio client: follow llms-install.md (python3 mcp/server.py, no keys, zero network)
 ```
 
@@ -72,7 +72,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-songsong13667288759-six-way-reconcile-5d66f0af/badge.svg)](https://www.tensorblock.co/mcp/servers/github-songsong13667288759-six-way-reconcile-5d66f0af)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile)
 
-> **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.6.3 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
+> **Official MCP Registry**: `io.github.Songsong13667288759/six-way-reconcile` v8.6.4 (status: active; discoverable by MCP clients that support the registry; remote endpoint over Streamable HTTP).
 >
 > **mcpservers.org**: listed — [AllWays Reconcile Board — mcpservers.org](https://mcpservers.org/servers/songsong13667288759/six-way-reconcile) (third-party directory operated by mcpservers.org, outside this project's offline local runtime).
 
@@ -83,6 +83,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/verify_audit.py /tmp/qs-fin
 - [DeepSeek Harness (dsh) install](#deepseek-harness-dsh-install)
 - [Overseas vendor packages (8 global editions, direct download)](#overseas-vendor-packages-8-global-editions-direct-download)
 - [See it run — 30-second English demo](#see-it-run-30-second-english-demo)
+- [What v8.6.4 changes — one-click update works on every distribution and is trustworthy](#what-v864-changes--one-click-update-works-on-every-distribution-and-is-trustworthy)
 - [What v8.6.3 changes — one-click self-update, English-locale output, portable paths](#what-v863-changes--one-click-self-update-english-locale-output-portable-paths)
 - [What v8.6.2 changes — insight board v3.3 (run-detail table, 17-term glossary, unclipped KPI labels)](#what-v862-changes--insight-board-v33-run-detail-table-17-term-glossary-unclipped-kpi-labels)
 - [What v8.6.1 changes — unified product copy](#what-v861-changes--unified-product-copy)
@@ -119,22 +120,22 @@ Requires Node.js ≥ 20 and Python 3.9+ (standard library only). See [`dsh/READM
 
 ## Overseas vendor packages (8 global editions, direct download)
 
-All 8 global vendor packages are now published as public **v8.6.3 Release assets** (≈503–591 KB each, bundling the 13 read-only MCP tools, `CHECKSUMS.sha256`, `VENDOR.json`, `INSTALL.md`). You can also rebuild and verify locally with `python3 tools/build_vendors.py --out <dir>`.
+All 8 global vendor packages are now published as public **v8.6.4 Release assets** (≈530–617 KB each, bundling the 13 read-only MCP tools, `CHECKSUMS.sha256`, `VENDOR.json`, `INSTALL.md`). You can also rebuild and verify locally with `python3 tools/build_vendors.py --out <dir>`.
 
-| Vendor | Adapter | Direct download (Release v8.6.3) | Install entry |
+| Vendor | Adapter | Direct download (Release v8.6.4) | Install entry |
 |---|---|---|---|
-| Anthropic (Claude) | Claude Code plugin (`.claude-plugin/plugin.json` + `marketplace.json` + Skill) | [anthropic_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_anthropic_global.zip) | `/plugin marketplace add Songsong13667288759/six-way-reconcile` → `/plugin install allways-reconcile-board@allways-reconcile` |
-| OpenAI (GPT / ChatGPT) | OpenAI-compatible tool schemas (Chat Completions + Responses) | [openai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_openai_global.zip) | Unzip and follow `INSTALL.md` (`tools.openai-*.json` + MCP stdio config) |
-| Google DeepMind (Gemini) | Gemini CLI extension (`gemini-extension.json` + `GEMINI.md`) | [google_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_google_global.zip) | `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile` |
-| xAI (Grok) | OpenAI-compatible tool schemas | [xai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_xai_global.zip) | Follow `INSTALL.md` |
-| Meta (Llama / Muse) | OpenAI-compatible tool schemas | [meta_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_meta_global.zip) | Same as above |
-| Mistral AI | OpenAI-compatible tool schemas | [mistral_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_mistral_global.zip) | Same as above |
-| NVIDIA (Nemotron) | OpenAI-compatible tool schemas | [nvidia_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_nvidia_global.zip) | Same as above |
-| Amazon (Nova) | Amazon Bedrock Converse `toolConfig` | [amazon_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.3/AllWays_Reconcile_Board_v8.6.3_amazon_global.zip) | Unzip and follow `INSTALL.md` (`tools.bedrock.json`) |
+| Anthropic (Claude) | Claude Code plugin (`.claude-plugin/plugin.json` + `marketplace.json` + Skill) | [anthropic_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.4/AllWays_Reconcile_Board_v8.6.4_anthropic_global.zip) | `/plugin marketplace add Songsong13667288759/six-way-reconcile` → `/plugin install allways-reconcile-board@allways-reconcile` |
+| OpenAI (GPT / ChatGPT) | OpenAI-compatible tool schemas (Chat Completions + Responses) | [openai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.4/AllWays_Reconcile_Board_v8.6.4_openai_global.zip) | Unzip and follow `INSTALL.md` (`tools.openai-*.json` + MCP stdio config) |
+| Google DeepMind (Gemini) | Gemini CLI extension (`gemini-extension.json` + `GEMINI.md`) | [google_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.4/AllWays_Reconcile_Board_v8.6.4_google_global.zip) | `gemini extensions install https://github.com/Songsong13667288759/six-way-reconcile` |
+| xAI (Grok) | OpenAI-compatible tool schemas | [xai_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.4/AllWays_Reconcile_Board_v8.6.4_xai_global.zip) | Follow `INSTALL.md` |
+| Meta (Llama / Muse) | OpenAI-compatible tool schemas | [meta_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.4/AllWays_Reconcile_Board_v8.6.4_meta_global.zip) | Same as above |
+| Mistral AI | OpenAI-compatible tool schemas | [mistral_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.4/AllWays_Reconcile_Board_v8.6.4_mistral_global.zip) | Same as above |
+| NVIDIA (Nemotron) | OpenAI-compatible tool schemas | [nvidia_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.4/AllWays_Reconcile_Board_v8.6.4_nvidia_global.zip) | Same as above |
+| Amazon (Nova) | Amazon Bedrock Converse `toolConfig` | [amazon_global.zip](https://github.com/Songsong13667288759/six-way-reconcile/releases/download/v8.6.4/AllWays_Reconcile_Board_v8.6.4_amazon_global.zip) | Unzip and follow `INSTALL.md` (`tools.bedrock.json`) |
 
 Note: the 8 packages are publicly downloadable Release assets. This does **not** mean they have been approved or listed by the Anthropic / OpenAI / Google / Amazon official marketplaces; see "Release status" below for official directory submission state.
 
-[中文 README](README.md) · [Release v8.6.3](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.6.3) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
+[中文 README](README.md) · [Release v8.6.4](https://github.com/Songsong13667288759/six-way-reconcile/releases/tag/v8.6.4) · [Website](https://songsong13667288759.github.io/six-way-reconcile/)
 
 > One local capability, zero network, zero credentials, zero telemetry. Everything runs on Python 3 standard library.
 
@@ -156,13 +157,28 @@ Reproduce locally on the bundled fixtures (`examples/quickstart-finance/` for Ch
 
 ```bash
 python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickstart-finance --locale en
-# SIX-CHECK v8.6.3 [finance] T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified PASS 6 WARN 0 FAIL 0 in 0.02 s
+# SIX-CHECK v8.6.4 [finance] T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified PASS 6 WARN 0 FAIL 0 in 0.02 s
 python3 skills/six-way-reconcile-dashboard/scripts/render_insight.py examples/quickstart-finance --locale en --out insight_board_en.html
 ```
 
 The fixture ships with its six-dimension evidence (realtime snapshot, entity index, synced assets with magic headers, layered inventory, full manifest, ownership document), a 2-event SHA-256 audit chain, both English boards and four fault-injection expectations — see [`examples/README.md`](examples/README.md).
 
 ---
+
+## What v8.6.4 changes — one-click update works on every distribution and is trustworthy
+
+Patch release on top of 8.6.3 that removes the measured P0 blockers which made the one-click self-update fail on real distribution packages and hardens its failure semantics. Reconciliation results, the audit chain, the 13 MCP tools and all output file names are unchanged.
+
+- **Distribution profiles (`packageProfiles`)**: `modules/features.json` declares the three shipped shapes — `cn` (`+cn`; omits `mcp.json`, `marketplace/OVERSEAS_READINESS.md`, `editions/**`; allows `CHECKSUMS.sha256`, `RELEASE.json`), `global` (`+global`; adds `TERMS.md`, `marketplace/GLOBAL_SUBMISSION_CHECKLIST.md`) and `npm` (no suffix; omits icons, marketplace docs, `mcp.json`, `editions/**`; allows `README_EN.md`, `package.json`, `.claude-plugin/*`, `.codebuddy-plugin/marketplace.json`, `bin/*`). `feature_gate.detect_package_profile` reads `packageProfile` from `RELEASE.json` or `allwaysPackageProfile` from `package.json`; unknown profiles fail. CN zip, global zip, npm tarball, the source tree and all 16 vendor packages pass the gate with zero problems; the build scripts enforce the gate before packaging.
+- **Channel- and edition-aware sources**: `detect_channel()` distinguishes npm installs (`package.json` marker) from zip installs; `current_version()` keeps `+cn` / `+global`. Zip installs update from GitHub Releases only — `+cn` accepts only `..._CN.zip` / `..._国内版.zip`, `+global` only `..._global.zip`; npm installs update from the npm registry only. A release without the matching edition asset is refused (no cross-edition fallback); `source=npm` on a CN/global install is rejected before any network call; `plugin.json` vs `features.json` version drift is refused as `corrupted`.
+- **Honest failure semantics**: after the two renames a post-swap validation runs (version, edition, required files, feature gate, `six_check.py --help` smoke test <= 6 s); failure moves the new tree aside and restores the previous tree (`postcheck_failed`, `restored=true`). A journal written before the first rename lets `recover()` restore a held tree, finish a valid swap or roll back a broken one on the next run. A cross-process file lock makes concurrent updates return `busy` (HTTP 409 on the bridge).
+- **Backups, rollback, prune**: backups live in `.allways_update_backups/<sha1(realpath root)[:8]>/` per install (newest 5 kept) with `history.jsonl`; `--list-backups` / `rollback --to <version>` (also `--rollback-to`) pick any listed backup; files matched by the old manifest but removed from the candidate are pruned, kept in the backup and reported.
+- **CLI**: `--update-dry-run`, `--target-version <v>` + `--allow-downgrade`, `--list-backups`, `--rollback-to <v>`; `--check-update` exits `10` when an update is available (`0` latest, `1` failure); read-only installs fail fast (`readonly`); a SkillHub flat skill package is refused with manual instructions (`unsupported_layout`).
+- **Bridge hardening**: every `POST` needs the per-session token (`X-AllWays-Token` or JSON `token`) and an exact same-origin `Origin`; `Origin: null` and foreign origins get `403` (also on `/health`), missing/wrong tokens `401`, CORS is echoed only for the allowed origin (never `*`), ports 47653–47662 are tried in order, `POST /update` accepts `update|rollback|check|status`, and `GET /board` serves the board from the bridge origin.
+- **Board UI**: shows source, asset, size, edition and a release-notes excerpt; falls back to the bridge `check` when the registry read fails; updates `D.current` and reveals "Restore previous version" after an update.
+- **SemVer & retries**: SemVer 2.0.0 pre-release precedence; metadata retried once, 4xx (except 429) not retried.
+- **Tests**: `TestSelfUpdate` expanded and a new `TestUpdateDistributions` class builds real CN / global archives and runs end-to-end updates on CN zip, global zip and npm tarball trees, plus cross-edition refusal, SkillHub rejection, journal crash recovery, post-swap auto-restore, lock busy, read-only, target/downgrade, rollback-to, retry policy, bridge token / Origin-null / 409 and CLI options. Full suite **110/110 OK**.
+- **Release**: version 8.6.4 (`+cn` / `+global`); CN / Global / 16-vendor packages, the three npm packages and the SkillHub skill package rebuilt, built 2026-12-29.
 
 ## What v8.6.3 changes — one-click self-update, English-locale output, portable paths
 
