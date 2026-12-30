@@ -1,4 +1,4 @@
-# Capability Modules — v8.6.4 Suite
+# Capability Modules — v8.7.0 Suite
 
 > **Launch positioning** — AllWays Reconcile Board V8 (a.k.a. T0 Data Insight) is built on the bank / financial-institution ledger foundation theory and upgraded to: T0 Clear, T0 Settle, T0 Data Insight and T0 Insight for all other function data.
 
@@ -321,7 +321,7 @@ python3 modules/release_readiness.py [ROOT] [--out-dir DIR] [--out PREFIX]
 - Boundary: self-assessment only — not a certification, legal opinion,
   penetration test or marketplace approval; no network.
 
-## 8b. `updater.py` — opt-in one-click self-update (v8.6.4 source tree)
+## 8b. `updater.py` — opt-in one-click self-update (v8.7.0 source tree)
 
 Pure standard library. Detects the install layout (plugin / SkillHub flat → refused with guidance) and channel (`package.json` marker → npm, otherwise zip). `check` reads the newest published version from GitHub Releases for zip installs (CN `..._CN.zip`/`..._国内版.zip` for `+cn`, `..._global.zip` for `+global`) and from the npm registry for npm installs; cross-edition payloads and `plugin.json` / `features.json` version drift (`corrupted`) are refused. `apply` downloads over a fixed HTTPS allowlist, verifies sha256 / npm integrity (sha512/sha256) / shasum, extracts safely (single top folder stripped, `..` and absolute paths rejected, symlinks skipped, size/count caps), overlays shipped plugin files, prunes obsolete manifest files, stages a copy, pre-checks it with the candidate's own `feature_gate.py check_package` (`packageProfiles` for cn / global / npm), backs up to `../.allways_update_backups/<root-hash>/` (latest 5 kept, `history.jsonl`), swaps through a journal with a post-swap validation (version, edition, required files, gate, `six_check.py --help` smoke test) and restores the previous tree if that fails; `recover()` finishes or rolls back an interrupted swap; a cross-process lock returns `busy`. `rollback(root, to=...)` restores the newest or a named backup; `list_backups` lists them. `serve_bridge` is a loopback-only (`127.0.0.1:47653`, next 9 ports tried) HTTP bridge for the board button: per-session token (`X-AllWays-Token` / JSON `token`), exact same-origin `Origin` (`Origin: null` refused), Host / header / body checks, `/board` on the same origin, one operation at a time (409). CLI: `python3 modules/updater.py [check|update|rollback|list-backups|bridge] [--json] [--source auto|github|npm] [--root DIR] [--dry-run] [--target VERSION] [--allow-downgrade] [--to VERSION] [--port N] [--open-board FILE]`. It never runs automatically and sends no telemetry; `netsec_guard.py` reports it as the single reviewed network exception.
 

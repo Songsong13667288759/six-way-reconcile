@@ -4,6 +4,17 @@ All notable changes to AllWays Reconcile Board are documented here. Versions
 follow Semantic Versioning; the plugin identifier `six-way-reconcile` is
 immutable.
 
+## 8.7.0 — 2026-12-30 (verifiable trust chain, ops diagnostics, A+ root-cause fixes & overseas-grade user boards)
+
+Minor release on top of 8.6.4. The release is now verifiable offline with an independent Ed25519 trust anchor, ships read-only ops diagnostics and a single pre-release consistency gate, fixes the three measured A+ root causes, and aligns all four user-side boards with the website's overseas-release visual standard. Reconciliation results, audit-chain format, the 13 MCP tools and all output file names are unchanged.
+
+- **P0 · Offline Ed25519 release trust anchor**: new `modules/trust_chain/` (`ed25519.py`, `manifest.py`, `anchors.py`, `cli.py`), `release_manifest.json` (`allways-release-manifest/1`) + `.sig` covering canonical JSON, pinned `k1`/`k2` public keys in the client, strict RFC 8032 checks (small-order / S<L / y<Q / canonical JSON / keyId binding), asset SHA-256 binding and automatic verification in `modules/updater.py`. Missing signature, tampered manifest/asset, revoked key or empty anchors return `ok=false` (`unsigned_release` / `signature_invalid`) with no legacy fallback; 8.6.x clients keep legacy digest verification with `upgrade_client_for_signed_trust`.
+- **P1 · Read-only ops diagnostics**: `--doctor` (one-screen install shape, fixed HTTPS allowlist, trust anchor, journal/history/backups, disk, version consistency and seven red lines, zero writes), `--update-history`, `--channel stable|beta`, `--to <version>` and Windows directory-lock retry with automatic restore. `--mirror npmmirror` is strictly opt-in transport only; metadata and sha256/integrity always come from the official allowlist.
+- **P1 · Pre-release consistency gate**: `tools/pre_release_gate.py` chains `feature_gate`, `netsec_guard`, `release_readiness`, version-source consistency, README test badge alignment, edition README version alignment, per-artifact gates and CHECKSUMS verification; any FAIL blocks packaging.
+- **A+ root-cause fixes (no adaptation)**: `release_readiness.py` no longer contaminates the root with default output or misjudges single-edition packages; `netsec_guard.py` requires alphanumeric boundaries for phone/ID/bank-card patterns (removing the username false positive while keeping 100% detection on real secrets).
+- **User-side art aligned to overseas website standard**: `allways-insight/3.4` and `allways-dashboard/4.0` carry the same 6-skin tokens, embedded Instrument Sans WOFF2, >=12px text floor, contrast 4.81–7.79:1, focus-visible, skip link and reduced-motion support; 24/24 skin x language checks PASS, 7 viewports x 6 pages zero overflow, 0 external requests.
+- **Tests & release**: full suite **135/135 OK**; version 8.7.0 (`+cn` / `+global`), CN / Global / 16-vendor packages, the three npm packages and the SkillHub skill package rebuilt, built 2026-12-30.
+
 ## 8.6.4 — 2026-12-29 (one-click update works on every distribution + trustworthy failure semantics)
 
 Patch release on top of 8.6.3: the measured P0 blockers that made the user-side one-click update fail on real distribution packages are fixed, and the updater's failure/bridge/backup semantics are hardened. Reconciliation results, audit-chain format, the 13 MCP tools and all output file names are unchanged.

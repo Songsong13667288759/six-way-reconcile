@@ -1,7 +1,7 @@
 {
   "schemaVersion": "allways-features/1",
   "pluginIdentifier": "six-way-reconcile",
-  "pluginVersion": "8.6.4",
+  "pluginVersion": "8.7.0",
   "packageProfiles": {
     "cn": {
       "label": "国内版 CN zip（skill + 本地脚本，无 MCP 连接器）",
@@ -65,7 +65,7 @@
       ]
     }
   },
-  "updated": "2026-12-29",
+  "updated": "2026-12-30",
   "policy": {
     "fixedMeaning": "产品运行与运营的必备底座：随包固定启用，用户不可关闭、不可裁剪；关闭任一固定项即视为非完整安装。",
     "optionalMeaning": "域增强项：默认值见各功能 default 字段，用户可用 profile 自由开启或关闭；关闭只影响对应 CLI / MCP 工具 / 目录条目的暴露，不改动核心对账结果与既有输出格式。",
@@ -452,7 +452,11 @@
       ],
       "entry": "modules/updater.py",
       "files": [
-        "modules/updater.py"
+        "modules/updater.py",
+        "modules/trust_chain/__init__.py",
+        "modules/trust_chain/anchors.py",
+        "modules/trust_chain/ed25519.py",
+        "modules/trust_chain/manifest.py"
       ],
       "mcpTools": [],
       "catalogEntries": [],

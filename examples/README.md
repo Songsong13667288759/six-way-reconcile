@@ -25,7 +25,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickst
 Expected console line (the Chinese fixture runs in the default zh locale):
 
 ```text
-SIX-CHECK v8.6.4 [finance] T0结清，T0结算，T0数据六维互证数据洞察 PASS 6 WARN 0 FAIL 0 in 0.02 s
+SIX-CHECK v8.7.0 [finance] T0结清，T0结算，T0数据六维互证数据洞察 PASS 6 WARN 0 FAIL 0 in 0.02 s
 ```
 
 Then render both boards:
@@ -44,7 +44,7 @@ python3 skills/six-way-reconcile-dashboard/scripts/six_check.py examples/quickst
 ```
 
 ```text
-SIX-CHECK v8.6.4 [finance] T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified PASS 6 WARN 0 FAIL 0 in 0.02 s
+SIX-CHECK v8.7.0 [finance] T0 cleared, T0 settled, six-dimensional T0 data insight cross-verified PASS 6 WARN 0 FAIL 0 in 0.02 s
 ```
 
 Render the English boards from the same fixture:
@@ -68,7 +68,7 @@ Online copies (rendered from `quickstart-finance-en/`):
 | `_sync/` + `流水同步报表.csv` + `流水校验.csv` + `资产清单.csv` | Synced assets with real magic headers, byte sizes, SHA-256 (dimension 3) |
 | `银行流水.csv`, `凭证总清单.csv`, `全量落盘总索引.csv` | Trigger ledger, layered inventory, full manifest with bidirectional checks (dimension 4) |
 | `清算合规定稿.md` | Ownership / compliance evidence with required cues (dimension 6) |
-| `_six_check_summary.json` | Machine-readable verdict: `pass: 6, warn: 0, fail: 0, industry: "finance", plugin_version: "8.6.4"`, `base: "examples/quickstart-finance-en"` |
+| `_six_check_summary.json` | Machine-readable verdict: `pass: 6, warn: 0, fail: 0, industry: "finance", plugin_version: "8.7.0"`, `base: "examples/quickstart-finance-en"` |
 | `六相符_同步看板.md`, `六相符_逐项核对.csv` | Markdown board and item-by-item CSV |
 | `六相符_审计日志.jsonl` | SHA-256 chained audit log (9 events → chain verified 9/9) |
 | `insight_board_{zh,en}.html`, `six_way_dashboard_{zh,en}.html` | The four self-contained boards (zero network, zero external assets) |

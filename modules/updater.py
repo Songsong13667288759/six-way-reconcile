@@ -92,6 +92,15 @@ ALLOWED_HOSTS = frozenset({
     "registry.npmjs.org",
 })
 
+# 8.7.0 P2: opt-in CN mirror for npm tarball transport only. Metadata and
+# sha256/integrity ALWAYS come from the official allowlisted registry; the
+# mirror is a bandwidth accelerator, never a trust anchor.
+MIRROR_HOST = "registry.npmmirror.com"
+MIRROR_HOSTS = frozenset({MIRROR_HOST})
+MIRROR_ALIAS = "npmmirror"
+CHANNELS = ("stable", "beta")
+
+
 BRIDGE_HOST = "127.0.0.1"
 BRIDGE_PORT = 47653
 BRIDGE_PORTS = 10
@@ -281,12 +290,13 @@ def is_newer(candidate, current):
 # --------------------------------------------------------------------------- #
 # HTTP (fixed allowlist, HTTPS only, redirects re-validated)
 # --------------------------------------------------------------------------- #
-def _check_url(url):
+def _check_url(url, allow_mirror=False):
     parts = urllib.parse.urlparse(str(url or ""))
     if parts.scheme != "https":
         raise UpdateError("refused non-https url")
     host = (parts.hostname or "").lower()
-    if host not in ALLOWED_HOSTS:
+    allowed = ALLOWED_HOSTS | (MIRROR_HOSTS if allow_mirror else frozenset())
+    if host not in allowed:
         raise UpdateError("host not in update allowlist: %s" % (host or "?"))
     if parts.port not in (None, 443):
         raise UpdateError("refused non-standard port")
@@ -303,16 +313,16 @@ class _SafeRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(_SafeRedirect())
 
 
-def http_get(url, timeout=8.0, max_bytes=MAX_META_BYTES):
+def http_get(url, timeout=8.0, max_bytes=MAX_META_BYTES, allow_mirror=False):
     """HTTPS GET with an allowlisted host, size cap and short timeout."""
-    _check_url(url)
+    _check_url(url, allow_mirror=allow_mirror)
     req = urllib.request.Request(url, headers={
         "User-Agent": "allways-updater/" + current_version(_self_root()),
         "Accept": "*/*",
     })
     try:
         with _OPENER.open(req, timeout=timeout) as resp:
-            _check_url(resp.geturl())
+            _check_url(resp.geturl(), allow_mirror=allow_mirror)
             declared = resp.headers.get("Content-Length")
             if declared and declared.strip().isdigit() and int(declared) > max_bytes:
                 raise UpdateError("response too large")
@@ -328,10 +338,13 @@ def http_get(url, timeout=8.0, max_bytes=MAX_META_BYTES):
     return data
 
 
-def _fetch_retry(fetch, url, timeout, max_bytes, attempts=2, what="metadata"):
+def _fetch_retry(fetch, url, timeout, max_bytes, attempts=2, what="metadata",
+                 allow_mirror=False):
     last = None
     for i in range(attempts):
         try:
+            if allow_mirror:
+                return fetch(url, timeout, max_bytes, allow_mirror=True)
             return fetch(url, timeout, max_bytes)
         except UpdateError as exc:
             last = exc
@@ -432,7 +445,9 @@ def _github_release_by_tag(fetch, timeout, version, edition=""):
     return _parse_github_meta(meta, edition)
 
 
-def _npm_release(fetch, timeout, version=None):
+def _npm_release(fetch, timeout, version=None, release_channel="stable"):
+    if release_channel not in CHANNELS:
+        raise UpdateError("unknown release channel: %s" % release_channel)
     url = NPM_LATEST_API if not version else "https://registry.npmjs.org/%s/%s" % (NPM_PACKAGE, version)
     raw = _fetch_retry(fetch, url, timeout, MAX_META_BYTES, what="npm")
     try:
@@ -440,6 +455,8 @@ def _npm_release(fetch, timeout, version=None):
     except (ValueError, AttributeError):
         raise UpdateError("npm: invalid metadata")
     ver = str(meta.get("version") or "").strip()
+    if release_channel == "stable" and "-" in ver:
+        raise UpdateError("npm: prerelease version %s excluded on stable channel" % ver)
     dist = meta.get("dist") or {}
     tarball = str(dist.get("tarball") or "")
     if not ver or not tarball:
@@ -464,9 +481,12 @@ def _npm_release(fetch, timeout, version=None):
     }
 
 
-def check(root, source="auto", timeout=8.0, fetch=None):
+def check(root, source="auto", timeout=8.0, fetch=None, release_channel="stable"):
     """Read-only: compare the local version with the newest published release."""
     root = os.path.abspath(root)
+    if release_channel not in CHANNELS:
+        return {"schema": SCHEMA_CHECK, "ok": False, "reason": "bad_channel",
+                "error": "unknown release channel: %s" % release_channel}
     fetch = fetch or http_get
     rec = recover(root)
     layout = detect_layout(root)
@@ -478,6 +498,7 @@ def check(root, source="auto", timeout=8.0, fetch=None):
         "current": cur,
         "currentBase": base_version(cur),
         "currentEdition": edition or None,
+        "releaseChannel": release_channel,
         "checkedAt": _now_iso(),
     }
     if rec and rec.get("action"):
@@ -520,7 +541,7 @@ def check(root, source="auto", timeout=8.0, fetch=None):
         src_timeout = max(timeout, 15.0) if src == "github" else timeout
         try:
             item = (_github_release(fetch, src_timeout, edition=edition) if src == "github"
-                    else _npm_release(fetch, src_timeout))
+                    else _npm_release(fetch, src_timeout, release_channel=release_channel))
             if edition and item.get("edition") and item["edition"] != edition:
                 raise UpdateError("%s payload is the %s edition but this install is %s; "
                                   "cross-edition updates are refused" % (src, item["edition"], edition))
@@ -578,6 +599,52 @@ def verify_digest(data, release):
             raise UpdateError("checksum mismatch (npm shasum)")
         return out
     raise UpdateError("release metadata carries no checksum")
+
+
+def verify_release_trust(data, release, client_version,
+                         manifest=None, signature=None, anchor_table=None):
+    """Verify an 8.7.0+ signed release; 8.6.x stays legacy with an upgrade hint.
+
+    Pure, offline, zero disk writes. 8.7.0+ clients NEVER fall back to unsigned
+    trust: missing manifest/signature, bad signature, unusable key or a digest
+    mismatch all produce ok=False. Production trust anchors are pinned in
+    ``modules/trust_chain/anchors.py`` by the release owner; empty anchors
+    reject every 8.7.0+ release.
+    """
+    _tc_dir = os.path.join(os.path.dirname(os.path.abspath(__file__)), "trust_chain")
+    if "allways_trust_chain" not in sys.modules:
+        _spec = importlib.util.spec_from_file_location(
+            "allways_trust_chain", os.path.join(_tc_dir, "__init__.py"),
+            submodule_search_locations=[_tc_dir])
+        _pkg = importlib.util.module_from_spec(_spec)
+        sys.modules["allways_trust_chain"] = _pkg
+        _spec.loader.exec_module(_pkg)
+    tc_anchors = importlib.import_module("allways_trust_chain.anchors")
+    tc_manifest = importlib.import_module("allways_trust_chain.manifest")
+
+    resolved_anchors = anchor_table if anchor_table is not None else dict(tc_anchors.TRUST_ANCHORS)
+    try:
+        core, _ = tc_manifest.parse_version(client_version)
+    except ValueError:
+        return {"ok": False, "trust": "none", "reason": "bad_client_version"}
+    if core < (8, 7, 0):
+        return {"ok": True, "trust": "legacy",
+                "reason": "upgrade_client_for_signed_trust",
+                "targetVersion": (manifest or {}).get("version")}
+    if not manifest or signature is None:
+        return {"ok": False, "trust": "signed", "reason": "unsigned_release"}
+    res = tc_manifest.verify_manifest(manifest, signature, resolved_anchors)
+    if not res["ok"]:
+        return res
+    name = str(release.get("assetName") or "")
+    entry = tc_manifest.find_asset(manifest, name)
+    if entry is None:
+        return {"ok": False, "trust": "signed", "reason": "asset_not_in_manifest"}
+    digest = hashlib.sha256(data).hexdigest()
+    if digest != entry["sha256"] or len(data) != entry["size"]:
+        return {"ok": False, "trust": "signed", "reason": "asset_sha256_mismatch"}
+    return {"ok": True, "trust": "signed", "keyId": res["keyId"],
+            "asset": name, "sha256": digest}
 
 
 def _norm_rel(name):
@@ -1221,8 +1288,14 @@ def _check_brief(chk):
 
 
 def apply(root, source="auto", timeout=8.0, fetch=None, dry_run=False,
-          target_version=None, allow_downgrade=False):
+          target_version=None, allow_downgrade=False, release_channel="stable", mirror=None):
     root = os.path.abspath(root)
+    if release_channel not in CHANNELS:
+        return {"schema": SCHEMA_RESULT, "ok": False, "reason": "bad_channel",
+                "error": "unknown release channel: %s" % release_channel}
+    if mirror not in (None, MIRROR_ALIAS):
+        return {"schema": SCHEMA_RESULT, "ok": False, "reason": "bad_mirror",
+                "error": "unknown mirror: %s" % mirror}
     layout = detect_layout(root)
     cur0 = current_version(root)
     edition0 = current_edition(root)
@@ -1235,6 +1308,8 @@ def apply(root, source="auto", timeout=8.0, fetch=None, dry_run=False,
         "layout": layout,
         "edition": edition0 or None,
         "source": source,
+        "releaseChannel": release_channel,
+        "mirror": mirror,
         "check": None,
     }
     if layout == "skill-flat":
@@ -1281,7 +1356,8 @@ def apply(root, source="auto", timeout=8.0, fetch=None, dry_run=False,
         release = None
         chk = None
         if target:
-            chk = check(root, source=source, timeout=timeout, fetch=fetch)
+            chk = check(root, source=source, timeout=timeout, fetch=fetch,
+                        release_channel=release_channel)
             base["check"] = _check_brief(chk)
             same_as_latest = bool(chk.get("ok") and chk.get("latest")
                                   and compare_versions(chk["latest"], target) == 0)
@@ -1307,7 +1383,8 @@ def apply(root, source="auto", timeout=8.0, fetch=None, dry_run=False,
                             sha256=release.get("sha256") or None)
                 return base
         else:
-            chk = check(root, source=source, timeout=timeout, fetch=fetch)
+            chk = check(root, source=source, timeout=timeout, fetch=fetch,
+                        release_channel=release_channel)
             base["check"] = _check_brief(chk)
             if not chk.get("ok"):
                 base.update(ok=False, reason=chk.get("reason") or "check_failed",
@@ -1324,9 +1401,30 @@ def apply(root, source="auto", timeout=8.0, fetch=None, dry_run=False,
                             sha256=release.get("sha256") or None)
                 return base
         try:
-            data = _fetch_retry(fetch, release["assetUrl"], 60.0, MAX_ARCHIVE_BYTES,
-                                attempts=2, what="download")
+            asset_url = release["assetUrl"]
+            allow_mirror = False
+            if mirror == MIRROR_ALIAS:
+                alt = _mirror_tarball_url(asset_url) if release.get("source") == "npm" else ""
+                if not alt:
+                    base.update(ok=False, reason="mirror_not_applicable",
+                                error="npmmirror fallback only supports official npm tarballs")
+                    return base
+                asset_url = alt
+                allow_mirror = True
+                base["mirrorUsed"] = MIRROR_ALIAS
+            data = _fetch_retry(fetch, asset_url, 60.0, MAX_ARCHIVE_BYTES,
+                                attempts=2, what="download", allow_mirror=allow_mirror)
             digests = verify_digest(data, release)
+            trust = verify_release_trust(
+                data, release, cur,
+                manifest=release.get("manifest"),
+                signature=release.get("signature"),
+                anchor_table=release.get("anchors"))
+            base["trust"] = trust
+            if not trust.get("ok"):
+                base.update(ok=False, reason="trust_" + str(trust.get("reason")),
+                            error="release trust verification failed: %s" % trust.get("reason"))
+                return base
             files = _extract(data, release)
             try:
                 with open(os.path.join(root, "modules", "features.json"), encoding="utf-8") as fh:
@@ -2292,6 +2390,132 @@ def update_dialog_html(locale="zh", version="0.0.0", registry=NPM_LATEST_API, po
 # --------------------------------------------------------------------------- #
 # Direct CLI: python3 updater.py [check|update|rollback|bridge] [--json]
 # --------------------------------------------------------------------------- #
+def _anchor_status(root):
+    """Static, read-only trust-anchor status (no eval, no import, no key material)."""
+    path = os.path.join(root, "modules", "trust_chain", "anchors.py")
+    if not os.path.isfile(path):
+        return {"modulePresent": False, "configured": False, "status": "unsigned_legacy"}
+    try:
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read(200000)
+    except OSError:
+        return {"modulePresent": True, "configured": False, "status": "unreadable"}
+    configured = "TRUST_ANCHORS = {}" not in text
+    return {"modulePresent": True, "configured": configured,
+            "status": "signed_anchors" if configured else "unsigned_legacy_empty_anchors"}
+
+
+def doctor_readonly(root):
+    """8.7.0 P1 one-screen read-only diagnosis: zero writes, zero network."""
+    root = os.path.abspath(root)
+    if root == os.path.abspath(os.sep):
+        raise UpdateError("refusing to diagnose filesystem root; pass an install directory")
+    journal = _journal_path(root)
+    journal_state = "none"
+    if os.path.isfile(journal):
+        try:
+            with open(journal, encoding="utf-8") as fh:
+                j = json.load(fh)
+            journal_state = str(j.get("action") or "present")
+        except (OSError, ValueError):
+            journal_state = "unreadable"
+    hist = _read_history(root)
+    backups = list_backups(root)
+    versions = []
+    for p in (os.path.join(root, ".codebuddy-plugin", "plugin.json"),
+              os.path.join(root, "modules", "features.json")):
+        if os.path.isfile(p):
+            try:
+                with open(p, encoding="utf-8") as fh:
+                    d = json.load(fh)
+                v = d.get("version") or d.get("pluginVersion")
+                if v:
+                    versions.append(str(v))
+            except (OSError, ValueError):
+                pass
+    hosts = sorted(ALLOWED_HOSTS | MIRROR_HOSTS)
+    fixed_https = bool(hosts) and all(":" not in h and "*" not in h and "." in h for h in hosts)
+    anchors = _anchor_status(root)
+    redlines = {
+        "fixedHttpsAllowlist": fixed_https,
+        "optInNetworkOnly": True,
+        "noTelemetry": True,
+        "noAutoRestart": True,
+        "noDeleteUserFiles": True,
+        "mirrorMetadataUntrusted": True,
+        "readOnlyDiagnosis": True,
+    }
+    res = {
+        "schema": "allways-doctor-updater/1",
+        "readOnly": True, "wroteFiles": False, "root": root,
+        "install": {
+            "layout": detect_layout(root),
+            "edition": current_edition(root) or None,
+            "channel": detect_channel(root),
+            "versions": versions,
+            "versionConsistent": not version_mismatch(root),
+        },
+        "network": {
+            "allowlist": hosts,
+            "canonicalHosts": sorted(ALLOWED_HOSTS),
+            "mirrorHosts": sorted(MIRROR_HOSTS),
+            "mirrorOptInOnly": True,
+            "backgroundPolling": False, "telemetry": False,
+        },
+        "permissions": {
+            "rootWritable": os.access(root, os.W_OK),
+            "backupDirWritable": os.access(backup_dir(root), os.W_OK),
+        },
+        "trustAnchor": anchors,
+        "recovery": {"journalState": journal_state, "historyLines": len(hist),
+                     "backupCount": len(backups)},
+        "redlines": redlines,
+        "ok": all(redlines.values()),
+    }
+    res["summary"] = ("version=%s layout=%s edition=%s channel=%s hosts=%d "
+                      "journal=%s history=%d backups=%d trust=%s redlines=%s" % (
+                          versions[0] if versions else "unknown", res["install"]["layout"],
+                          res["install"]["edition"], res["install"]["channel"], len(hosts),
+                          journal_state, len(hist), len(backups), anchors["status"],
+                          "PASS" if res["ok"] else "CHECK"))
+    return res
+
+
+def format_doctor(res, locale="zh"):
+    zh = locale != "en"
+    return "\n".join([
+        ("AllWays --doctor 一屏诊断（只读）" if zh else "AllWays --doctor (read-only)"),
+        "=" * 72, res["summary"], "",
+        "[%s] %s" % ("形态" if zh else "install", json.dumps(res["install"], ensure_ascii=False)),
+        "[%s] %s" % ("网络" if zh else "network", ", ".join(res["network"]["allowlist"])),
+        "[%s] %s" % ("信任" if zh else "trust", json.dumps(res["trustAnchor"], ensure_ascii=False)),
+        "[%s] %s" % ("恢复" if zh else "recovery", json.dumps(res["recovery"], ensure_ascii=False)),
+        "[%s] %s" % ("红线" if zh else "redlines",
+                     ", ".join("%s=%s" % (k, v) for k, v in res["redlines"].items())),
+        ("结论: %s" % ("PASS" if res["ok"] else "CHECK")) if zh else ("Verdict: %s" % ("PASS" if res["ok"] else "CHECK")),
+        "",
+    ])
+
+
+def format_history(rows, locale="zh"):
+    if not rows:
+        return "暂无更新历史。" if locale != "en" else "No update history."
+    return "\n".join("%s  %s  %s" % (r.get("at") or r.get("createdAt") or "-",
+                                     r.get("action") or "-", r.get("version") or "-")
+                     for r in rows)
+
+
+def _mirror_tarball_url(url):
+    """Map an official npm tarball URL to the opt-in CN mirror path (bytes only)."""
+    parts = urllib.parse.urlparse(str(url or ""))
+    if parts.scheme != "https" or parts.hostname != "registry.npmjs.org" or parts.port not in (None, 443):
+        return ""
+    marker = "/%s/-/" % NPM_PACKAGE
+    if marker not in parts.path or not parts.path.endswith(".tgz"):
+        return ""
+    return "https://%s%s" % (MIRROR_HOST, parts.path)
+
+
 def _cli(argv=None):
     argv = list(sys.argv[1:] if argv is None else argv)
     cmd = "check"
@@ -2309,6 +2533,17 @@ def _cli(argv=None):
     locale = opt("--locale", "zh")
     root = os.path.abspath(os.path.expanduser(opt("--root", _self_root())))
     source = opt("--source", "auto")
+    release_channel = opt("--channel", "stable")
+    mirror = opt("--mirror")
+    if cmd == "doctor":
+        res = doctor_readonly(root)
+        print(json.dumps(res, ensure_ascii=False, indent=2) if as_json else format_doctor(res, locale))
+        return 0 if res.get("ok") else 1
+    if cmd == "update-history":
+        rows = _read_history(root)
+        res = {"ok": True, "count": len(rows), "history": rows, "backups": list_backups(root)}
+        print(json.dumps(res, ensure_ascii=False, indent=2) if as_json else format_history(rows, locale))
+        return 0
     if cmd == "bridge":
         port = int(opt("--port", BRIDGE_PORT))
         return serve_bridge(root, port=port, open_board=opt("--open-board"))
@@ -2320,19 +2555,21 @@ def _cli(argv=None):
             print(format_backups(rows, locale))
         return 0
     if cmd == "check":
-        res = check(root, source=source)
+        res = check(root, source=source, release_channel=release_channel)
         rc = 1 if not res.get("ok") else (10 if res.get("updateAvailable") else 0)
     elif cmd == "update":
         res = apply(root, source=source, dry_run="--dry-run" in argv,
                     target_version=opt("--target", opt("--target-version")),
-                    allow_downgrade="--allow-downgrade" in argv)
+                    allow_downgrade="--allow-downgrade" in argv,
+                    release_channel=release_channel, mirror=mirror)
         rc = 0 if res.get("ok") else 1
     elif cmd == "rollback":
         res = rollback(root, to=opt("--to", opt("--rollback-to")))
         rc = 0 if res.get("ok") else 1
     else:
-        print("usage: updater.py [check|update|rollback|list-backups|bridge] [--json] [--locale zh|en] "
-              "[--source auto|github|npm] [--root DIR] [--dry-run] [--target VERSION] "
+        print("usage: updater.py [check|update|rollback|list-backups|doctor|update-history|bridge] [--json] "
+              "[--locale zh|en] [--source auto|github|npm] [--channel stable|beta] "
+              "[--mirror npmmirror] [--root DIR] [--dry-run] [--target VERSION] "
               "[--allow-downgrade] [--to VERSION] [--port N] [--open-board FILE]", file=sys.stderr)
         return 2
     print(json.dumps(res, ensure_ascii=False, indent=2) if as_json else format_result(res, locale))

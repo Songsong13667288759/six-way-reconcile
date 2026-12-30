@@ -97,12 +97,12 @@ PATTERNS = [
                 r"auth[_-]?token|client[_-]?secret|token)\s*[:=：]\s*[\"']?([^\s\"',;]{6,})"),
      "assignment"),
     ("cn_id", "medium",
-     re.compile(r"(?<![0-9])[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])"
+     re.compile(r"(?<![0-9A-Za-z])[1-9]\d{5}(?:19|20)\d{2}(?:0[1-9]|1[0-2])"
                 r"(?:0[1-9]|[12]\d|3[01])\d{3}[0-9Xx](?![0-9A-Za-z])"), "token"),
     ("bank_card", "medium",
-     re.compile(r"(?<!\d)(?:62|4\d|5[1-5])\d{14,17}(?!\d)"), "token"),
+     re.compile(r"(?<![0-9A-Za-z])(?:62|4\d|5[1-5])\d{14,17}(?![0-9A-Za-z])"), "token"),
     ("phone_cn", "medium",
-     re.compile(r"(?<!\d)1[3-9]\d{9}(?!\d)"), "token"),
+     re.compile(r"(?<![0-9A-Za-z])1[3-9]\d{9}(?![0-9A-Za-z])"), "token"),
     ("email", "low",
      re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b"), "token"),
 ]

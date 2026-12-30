@@ -34,6 +34,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 import zipfile
 
@@ -100,6 +101,23 @@ def detect_layout(root):
     if os.path.isfile(_abs(root, "version.json")) or os.path.isfile(_abs(root, "SKILL.md")):
         return "skill"
     return "plugin"
+
+
+def detect_profile(root):
+    """'dual' = full plugin tree with both edition overlays; 'single' = single-edition release.
+
+    A broken dual tree (missing one overlay) still resolves to 'dual' so that
+    check_editions reports the real defect instead of being silently adapted.
+    """
+    if all(os.path.isfile(_abs(root, "editions/%s/overlay.json" % e)) for e in ("cn", "global")):
+        return "dual"
+    single = (
+        os.path.isfile(_abs(root, ".codebuddy-plugin/plugin.json"))
+        and os.path.isfile(_abs(root, "marketplace/listing.json"))
+        and os.path.isfile(_abs(root, "CHECKSUMS.sha256"))
+        and (os.path.isfile(_abs(root, "VENDOR.json")) or os.path.isfile(_abs(root, "RELEASE.json")))
+    )
+    return "single" if single else "dual"
 
 
 def catalog_rel(root):
@@ -382,6 +400,129 @@ def check_entrypoints(root, state):
         "id": "entrypoints", "name": "脚本入口与契约", "nameEn": "Script entrypoints & contract",
         "weight": 15, "status": status, "detail": detail, "detailEn": detail,
         "evidence": list(SKILL_SCRIPTS),
+    }
+
+
+def check_single_edition(root, state):
+    """Strict single-edition release consistency (10 pts), evidence from the package itself.
+
+    Used when detect_profile(root) == 'single': CN/Global main editions and
+    per-vendor standalone packages ship one edition only and therefore do not
+    carry editions/{cn,global}/overlay.json.
+    """
+    issues, details = [], []
+    expected = str(state.get("version", "?"))
+    manifest = state.get("manifest") or {}
+    pj_ver = str(manifest.get("version") or "")
+    suffix = pj_ver.split("+", 1)[1] if "+" in pj_ver else None
+    if suffix and suffix not in ("cn", "global"):
+        issues.append("plugin.json version suffix %r not in {cn,global}" % suffix)
+    if pj_ver:
+        details.append("plugin=%s" % pj_ver)
+
+    try:
+        lp = load_json(_abs(root, "marketplace/listing.json"))
+        if str(lp.get("pluginVersion")) != expected:
+            issues.append("listing pluginVersion %s != %s" % (lp.get("pluginVersion"), expected))
+        ed = lp.get("edition")
+        if ed not in ("cn", "global"):
+            issues.append("listing edition %r not in {cn,global}" % (ed,))
+        elif suffix and suffix != ed:
+            issues.append("plugin version suffix %s != listing edition %s" % (suffix, ed))
+        details.append("edition=%s" % ed)
+    except (OSError, ValueError) as exc:
+        issues.append("listing.json unreadable (%s)" % type(exc).__name__)
+        ed = None
+
+    found_meta = False
+    connectors = None
+    for name, tag in (("VENDOR.json", "VENDOR.json"), ("RELEASE.json", "RELEASE.json")):
+        p = _abs(root, name)
+        if not os.path.isfile(p):
+            continue
+        found_meta = True
+        try:
+            meta = load_json(p)
+            if str(meta.get("pluginVersion")) != expected:
+                issues.append("%s pluginVersion %s != %s" % (tag, meta.get("pluginVersion"), expected))
+            if tag == "VENDOR.json":
+                if meta.get("region"):
+                    details.append("region=%s" % meta["region"])
+            else:
+                if meta.get("edition") and ed and meta["edition"] != ed:
+                    issues.append("RELEASE.json edition %s != listing edition %s" % (meta["edition"], ed))
+                if meta.get("version") and pj_ver and meta["version"] != pj_ver:
+                    issues.append("RELEASE.json version %s != plugin.json %s" % (meta["version"], pj_ver))
+                connectors = meta.get("connectors")
+                details.append("release=%s" % meta.get("version"))
+        except (OSError, ValueError) as exc:
+            issues.append("%s unreadable (%s)" % (tag, type(exc).__name__))
+    if not found_meta:
+        issues.append("neither VENDOR.json nor RELEASE.json present")
+
+    ck = _abs(root, "CHECKSUMS.sha256")
+    ok = bad = 0
+    if os.path.isfile(ck):
+        try:
+            with open(ck, encoding="utf-8") as f:
+                for ln in f:
+                    ln = ln.strip()
+                    if not ln:
+                        continue
+                    parts = ln.split(None, 1)
+                    if len(parts) != 2 or not re.match(r"^[0-9a-fA-F]{64}$", parts[0]):
+                        bad += 1
+                        continue
+                    digest, rel = parts[0].lower(), parts[1].strip().lstrip("*")
+                    p = _abs(root, rel)
+                    if os.path.isfile(p):
+                        with open(p, "rb") as fp:
+                            actual = hashlib.sha256(fp.read()).hexdigest()
+                        if actual == digest:
+                            ok += 1
+                        else:
+                            bad += 1
+                    else:
+                        bad += 1
+            if ok == 0 or bad:
+                issues.append("CHECKSUMS %d/%d verified (%d failed)" % (ok, ok + bad, bad))
+            else:
+                details.append("checksums=%d/%d" % (ok, ok + bad))
+        except OSError as exc:
+            issues.append("CHECKSUMS unreadable (%s)" % type(exc).__name__)
+    else:
+        issues.append("CHECKSUMS.sha256 missing")
+
+    mcp_wired = False
+    mp = _abs(root, "mcp.json")
+    if os.path.isfile(mp):
+        try:
+            data = load_json(mp)
+            args = (((data.get("mcpServers") or {}).get("reconcile") or {}).get("args") or [])
+            if not any("mcp/server.py" in str(a) for a in args):
+                issues.append("mcp.json does not wire mcp/server.py")
+            else:
+                mcp_wired = True
+                details.append("mcp=wired")
+        except (OSError, ValueError) as exc:
+            issues.append("mcp.json unreadable (%s)" % type(exc).__name__)
+    elif ed == "global":
+        issues.append("global edition missing mcp.json")
+    else:
+        details.append("mcp=not-bundled(cn)")
+    if connectors is not None:
+        declared = "reconcile" in list(connectors)
+        if declared != mcp_wired:
+            issues.append("RELEASE.json connectors reconcile=%s != mcp wired=%s" % (declared, mcp_wired))
+
+    detail = ("single-edition profile · " + "; ".join(details)
+              + ("; " + "; ".join(issues) if issues else ""))
+    return {
+        "id": "editions", "name": "单版发行清单一致性", "nameEn": "Single-edition manifest consistency",
+        "weight": 10, "status": "FAIL" if issues else "PASS",
+        "detail": detail, "detailEn": detail,
+        "evidence": [".codebuddy-plugin/plugin.json", "VENDOR.json", "RELEASE.json",
+                     "marketplace/listing.json", "CHECKSUMS.sha256", "mcp.json"],
     }
 
 
@@ -817,7 +958,8 @@ def audit(root, locale="zh", checksums_path=None, tests_path=None):
     else:
         checks = [
             check_manifest(root, state, layout),
-            check_editions(root, state),
+            (check_single_edition(root, state) if detect_profile(root) == "single"
+             else check_editions(root, state)),
             check_catalog(root, state, layout),
             check_mcp(root, state),
             check_documentation(root, state, layout),
@@ -944,7 +1086,8 @@ def write_zip(zip_path, files):
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Release readiness & compliance evidence pack")
     ap.add_argument("root", nargs="?", default=ROOT, help="Plugin package root (default: bundled plugin root)")
-    ap.add_argument("--out-dir", default=".", help="Directory for the Markdown/JSON/ZIP outputs")
+    ap.add_argument("--out-dir", default=None,
+                    help="Directory for outputs (default: isolated temp dir; never the audited root)")
     ap.add_argument("--out", default=None, help="Output prefix (plain filename; defaults by locale)")
     ap.add_argument("--locale", choices=("zh", "en"), default="zh")
     ap.add_argument("--checksums", default=None, help="sha256sum-style checksums file to verify")
@@ -956,7 +1099,14 @@ def main(argv=None):
     if not os.path.isdir(root):
         print("ERROR: root directory does not exist: %s" % root, file=sys.stderr)
         return 2
-    out_dir = os.path.abspath(args.out_dir)
+    if args.out_dir is None:
+        out_dir = tempfile.mkdtemp(prefix="allways-release-evidence-")
+    else:
+        out_dir = os.path.abspath(args.out_dir)
+        if out_dir == root:
+            print("ERROR: --out-dir must not equal the audited root (prevents source-tree contamination)",
+                  file=sys.stderr)
+            return 2
     if not os.path.isdir(out_dir):
         try:
             os.makedirs(out_dir, exist_ok=True)
